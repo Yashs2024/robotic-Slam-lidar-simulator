@@ -10,8 +10,9 @@
 
 import { chromium } from '@playwright/test';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { resolve, dirname } from 'node:path';
-import { existsSync } from 'node:fs';
+import { resolve, dirname, join, extname } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -42,42 +43,75 @@ const ESSENTIAL_CTA_SELECTORS = [
   '.header-cta'
 ];
 
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.jpeg': 'image/jpeg',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon'
+};
+
 async function verifyViewports() {
   const startTime = Date.now();
   console.log('📐 Starting Multi-Viewport Horizontal Scroll & CTA Visibility Verification...');
+  const distDir = resolve(ROOT, 'dist');
+  const hasDist = existsSync(distDir);
+  let server = null;
+  let baseUrl = null;
+  if (hasDist) {
+    server = createServer((req, res) => {
+      const reqPath = new URL(req.url || '/', 'http://127.0.0.1').pathname;
+      const safePath = reqPath === '/' ? 'index.html' : reqPath.replace(/^\/+/, '');
+      const fullPath = resolve(distDir, safePath);
+      if (!fullPath.startsWith(distDir) || !existsSync(fullPath)) {
+        res.writeHead(404);
+        res.end('Not found');
+        return;
+      }
+      const ext = extname(fullPath).toLowerCase();
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+      res.end(readFileSync(fullPath));
+    });
+    await new Promise(r => server.listen(0, '127.0.0.1', r));
+    baseUrl = `http://127.0.0.1:${server.address().port}/`;
+  }
+
   const browser = await chromium.launch({ headless: true });
   let totalTests = 0;
   const failures = [];
 
+  try {
   // Execute all 4 pages in parallel for speed (<3s total)
   await Promise.all(
     TARGET_PAGES.map(async target => {
-      const targetFile = existsSync(resolve(ROOT, target.distPath))
-        ? resolve(ROOT, target.distPath)
-        : resolve(ROOT, target.relPath);
+      const pageUrl = baseUrl
+        ? new URL(target.relPath, baseUrl).href
+        : pathToFileURL(resolve(ROOT, target.relPath)).href;
 
-      const fileUrl = pathToFileURL(targetFile).href;
-      const page = await browser.newPage();
+      for (const vp of VIEWPORTS) {
+        totalTests++;
+        const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
 
-      // Block external fonts/CDNs to eliminate network latency & ensure offline determinism
-      await page.route('**/*', route => {
-        const url = route.request().url();
-        if (
-          url.includes('fonts.googleapis.com') ||
-          url.includes('fonts.gstatic.com') ||
-          url.includes('cdnjs.cloudflare.com')
-        ) {
-          return route.abort();
-        }
-        return route.continue();
-      });
+        // Block external fonts/CDNs to eliminate network latency & ensure offline determinism
+        await page.route('**/*', route => {
+          const url = route.request().url();
+          if (
+            url.includes('fonts.googleapis.com') ||
+            url.includes('fonts.gstatic.com') ||
+            url.includes('cdnjs.cloudflare.com')
+          ) {
+            return route.abort();
+          }
+          return route.continue();
+        });
 
-      try {
-        await page.goto(fileUrl, { waitUntil: 'domcontentloaded', timeout: 6000 });
-
-        for (const vp of VIEWPORTS) {
-          totalTests++;
-          await page.setViewportSize({ width: vp.width, height: vp.height });
+        try {
+          await page.goto(pageUrl, { waitUntil: 'domcontentloaded', timeout: 6000 });
 
           const metrics = await page.evaluate(ctas => {
             const doc = document.documentElement;
@@ -183,18 +217,21 @@ async function verifyViewports() {
           if (!hasFailure) {
             console.log(`  ✅  ${target.name} - ${vp.name} (${vp.width}px): ${metrics.clientWidth}px / ${metrics.scrollWidth}px (zero overflow, CTAs visible)`);
           }
+        } catch (err) {
+          const msg = `${target.name} (${vp.width}px) error: ${err.message}`;
+          console.error(`  ❌  ${msg}`);
+          failures.push({ page: target.name, viewport: vp.width, error: msg });
+        } finally {
+          await page.close();
         }
-      } catch (err) {
-        const msg = `${target.name} error: ${err.message}`;
-        console.error(`  ❌  ${msg}`);
-        failures.push({ page: target.name, error: msg });
-      } finally {
-        await page.close();
       }
     })
   );
 
-  await browser.close();
+  } finally {
+    await browser.close();
+    server?.close();
+  }
   const elapsed = Date.now() - startTime;
 
   console.log('\n' + '='.repeat(60));

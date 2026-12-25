@@ -7,899 +7,312 @@
 <link rel="canonical" href="https://vectrasim.vercel.app/" />
 <title>VectraSim Suite — Unified Robotics Simulation Platform</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23020509'/><circle cx='16' cy='16' r='11' fill='none' stroke='%2300F5FF' stroke-width='2'/><circle cx='16' cy='16' r='6' fill='none' stroke='%233b82f6' stroke-width='1.5' stroke-dasharray='3 2'/><circle cx='16' cy='16' r='2' fill='%2300F5FF'/><line x1='16' y1='3' x2='16' y2='8' stroke='%2300F5FF' stroke-width='2'/><line x1='16' y1='24' x2='16' y2='29' stroke='%2300F5FF' stroke-width='2'/><line x1='3' y1='16' x2='8' y2='16' stroke='%2300F5FF' stroke-width='2'/><line x1='24' y1='16' x2='29' y2='16' stroke='%2300F5FF' stroke-width='2'/></svg>">
-<meta name="description" content="Experience VectraSim Suite: a state-of-the-art, browser-based WebGL robotics simulation platform. Explore Autonomous Robotics, SLAM mapping, 6-DOF Kinematics, and Swarm Logistics entirely in your browser.">
+<meta name="description" content="A browser-based robotics workbench for robot arms, mobile navigation, and warehouse fleets.">
 <meta property="og:title" content="VectraSim Suite">
-<meta property="og:description" content="Advanced AI Robotics Simulation Environment.">
+<meta property="og:description" content="A browser-based robotics workbench for robot arms, mobile navigation, and warehouse fleets.">
 <meta property="og:type" content="website">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="src/ui_enhancements.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-/* ── CSS VARIABLES (must be first) ── */
+/* ── COHESIVE OVERLAY TOKENS (matches light editorial homepage) ── */
 :root{
-  --bg:#020509;--bg2:#06090F;--bg3:#0B0F1A;--bg4:#0E1420;
-  --blue:#3b82f6;--violet:#9B5DE5;--amber:#F59E0B;--cyan:#00F5FF;--green:#10B981;--mint:#00FFB2;
-  --blue-dim:rgba(59,130,246,0.15);--violet-dim:rgba(155,93,229,0.15);--amber-dim:rgba(245,158,11,0.15);--mint-dim:rgba(0,255,178,0.15);
-  --blue-glow:0 0 30px rgba(59,130,246,0.5);--violet-glow:0 0 30px rgba(155,93,229,0.5);--amber-glow:0 0 30px rgba(245,158,11,0.5);--mint-glow:0 0 30px rgba(0,255,178,0.5);
-  --cyan-glow:0 0 30px rgba(0,245,255,0.5);
-  --text:#E0E6ED;--muted:#4A5568;--border:rgba(0,245,255,0.1);
-  --font-display:'Orbitron',monospace;
-  --font-mono:'Share Tech Mono',monospace;
-  --font-body:'Rajdhani',sans-serif;
-  --text-xs: 12px;
-  --text-sm: 14px;
-  --text-md: 16px;
-  --text-lg: 18px;
-  --text-xl: 24px;
+  --bg:#f8f9f7;--bg2:#ffffff;--bg3:#edf2ef;--bg4:#e4ebe7;
+  --accent:#09674e;--accent-hover:#07533f;--accent-soft:rgba(9,103,78,0.08);
+  --blue:#2563eb;--violet:#6d28d9;--amber:#b45309;--cyan:#09674e;--green:#047857;
+  --ink:#16211e;--text:#16211e;--muted:#52615c;--border:#d4ddd8;
+  --font-display:'Space Grotesk',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Consolas,monospace;
+  --font-body:'Inter',system-ui,-apple-system,sans-serif;
 }
 
-/* ── LOGIN MODAL ── */
-#login-overlay{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-start;justify-content:flex-end;background:rgba(2,5,9,0.5);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity 0.4s ease;overflow:hidden;max-width:100%;}
+/* ── SIGN IN DRAWER (unified neutral light design) ── */
+#login-overlay{position:fixed;inset:0;z-index:9000;display:flex;align-items:stretch;justify-content:flex-end;background:rgba(8,14,18,0.48);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity 0.28s ease;overflow:hidden;max-width:100%;}
 #login-overlay:not(.open){visibility:hidden;}
 #login-overlay.open{opacity:1;pointer-events:all;}
-.login-box{background:var(--bg2);border-left:1px solid var(--border);width:100%;max-width:420px;height:100vh;padding:48px 40px;position:relative;transform:translateX(100%);transition:transform 0.4s cubic-bezier(0.16,1,0.3,1);}
+.login-box{background:var(--bg2);border-left:1px solid var(--border);color:var(--ink);width:100%;max-width:420px;min-height:100vh;padding:40px 34px;position:relative;overflow-y:auto;transform:translateX(100%);transition:transform 0.32s cubic-bezier(0.16,1,0.3,1);font-family:var(--font-body);box-shadow:-16px 0 48px rgba(8,14,18,0.16);}
 #login-overlay.open .login-box{transform:translateX(0);}
-.login-box::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
-.login-close{position:absolute;top:14px;right:16px;background:none;border:1px solid rgba(255,255,255,0.1);color:var(--muted);width:28px;height:28px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
-.login-close:hover{border-color:var(--cyan);color:var(--cyan);}
-.login-logo{font-family:var(--font-display);font-size:22px;font-weight:900;color:var(--cyan);letter-spacing:6px;text-shadow:var(--cyan-glow);margin-bottom:6px;}
-.login-sub{font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:3px;color:var(--muted);margin-bottom:32px;}
-.login-field{margin-bottom:16px;}
-.login-field label{display:block;font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:2px;color:var(--text-0);margin-bottom:7px;}
-.login-field input{width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(0,245,255,0.15);color:var(--text);font-family:var(--font-mono);font-size:var(--text-md);padding:11px 14px;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
-.login-field input:focus{border-color:rgba(0,245,255,0.5);box-shadow:0 0 20px rgba(0,245,255,0.1);}
-.login-field input::placeholder{color:var(--muted);font-size:var(--text-sm);}
-/* ── password show/hide toggle ── */
+.login-close{position:absolute;top:18px;right:18px;background:#f4f7f5;border:1px solid var(--border);border-radius:6px;color:var(--muted);width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.login-close:hover{border-color:var(--accent);color:var(--accent);background:#ffffff;}
+.login-logo{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--ink);letter-spacing:-0.02em;margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+.login-logo::before{content:'V';display:grid;place-items:center;width:24px;height:24px;border-radius:4px;background:var(--accent);color:#fff;font:700 14px/1 var(--font-mono);}
+.login-sub{font-size:14px;color:var(--muted);margin-bottom:22px;line-height:1.45;}
+.login-field{margin-bottom:14px;}
+.login-field label{display:block;font-size:12px;font-weight:600;letter-spacing:0.02em;color:var(--ink);margin-bottom:6px;}
+.login-field input{width:100%;background:#ffffff;border:1px solid #c6d1cc;border-radius:6px;color:var(--ink);font-family:var(--font-body);font-size:15px;padding:10px 12px;outline:none;transition:border-color 0.15s,box-shadow 0.15s;}
+.login-field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(9,103,78,0.14);}
+.login-field input::placeholder{color:#81908b;font-size:14px;}
 .pw-wrap{position:relative;display:flex;align-items:center;}
 .pw-wrap input{flex:1;padding-right:40px !important;}
-.pw-toggle{position:absolute;right:10px;background:none;border:none;cursor:pointer;padding:4px;display:flex;align-items:center;color:var(--muted);transition:color 0.2s;}
-.pw-toggle:hover{color:var(--cyan);}
+.pw-toggle{position:absolute;right:10px;background:none;border:none;cursor:pointer;padding:4px;display:flex;align-items:center;color:var(--muted);transition:color 0.15s;}
+.pw-toggle:hover{color:var(--accent);}
 .pw-toggle svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-.login-err{font-family:var(--font-mono);font-size: var(--text-sm);color:#ff4757;letter-spacing:1px;margin-bottom:12px;min-height:14px;}
-.login-btn{width:100%;background:var(--cyan);color:#000;font-family:var(--font-display);font-size:var(--text-sm);font-weight:900;letter-spacing:3px;padding:13px;border:none;cursor:pointer;transition:all 0.25s;margin-top:4px;}
-.login-btn:hover{box-shadow:0 0 40px rgba(0,245,255,0.6);transform:translateY(-1px);}
-.login-note{font-family:var(--font-mono);font-size: var(--text-sm);color:var(--muted);text-align:center;margin-top:16px;letter-spacing:1px;}
-.login-corner{position:absolute;width:12px;height:12px;}
-.login-corner.tl{top:6px;left:6px;border-top:1px solid var(--cyan);border-left:1px solid var(--cyan);}
-.login-corner.tr{top:6px;right:6px;border-top:1px solid var(--cyan);border-right:1px solid var(--cyan);}
-.login-corner.bl{bottom:6px;left:6px;border-bottom:1px solid var(--cyan);border-left:1px solid var(--cyan);}
-.login-corner.br{bottom:6px;right:6px;border-bottom:1px solid var(--cyan);border-right:1px solid var(--cyan);}
+.login-err{font-family:var(--font-mono);font-size:12px;color:#b91c1c;margin-bottom:10px;min-height:16px;}
+.login-btn{width:100%;background:var(--accent);color:#ffffff;font-family:var(--font-body);font-size:14px;font-weight:600;padding:11px 14px;border:1px solid var(--accent);border-radius:6px;cursor:pointer;transition:background 0.15s,border-color 0.15s;margin-top:4px;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+.login-btn:hover{background:var(--accent-hover);border-color:var(--accent-hover);}
+#btn-guest-access{margin-top:10px !important;background:#f4f7f5 !important;color:var(--ink) !important;border:1px solid #c6d1cc !important;}
+#btn-guest-access:hover{background:#e8efeb !important;border-color:var(--accent) !important;color:var(--accent) !important;}
+.login-note{font-size:13px;color:var(--muted);text-align:center;margin-top:16px;}
+.login-corner{display:none;}
 
-/* ── HUB OVERLAY ── */
-#hub-overlay{position:fixed;inset:0;z-index:8500;background:var(--bg);overflow-y:auto;overflow-x:hidden;max-width:100%;width:100%;opacity:0;pointer-events:none;transition:opacity 0.5s ease;}
-#hub-overlay.open{opacity:1;pointer-events:all;}
-.hub-inner{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 40px;}
-.hub-header{text-align:center;margin-bottom:56px;}
-.hub-greeting{font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:3px;color:var(--cyan);opacity:0.7;margin-bottom:10px;}
-.hub-title{font-family:var(--font-display);font-size:clamp(32px,5vw,52px);font-weight:900;letter-spacing:4px;color:var(--cyan);text-shadow:0 0 40px rgba(0,245,255,0.3);margin-bottom:8px;}
-.hub-sub{font-family:var(--font-body);font-size:13px;color:var(--muted);letter-spacing:2px;}
-.hub-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:960px;width:100%;margin-bottom:36px;}
-.hub-card{background:var(--bg3);border:1px solid var(--border);padding:32px 24px;text-decoration:none;transition:all 0.3s cubic-bezier(0.16,1,0.3,1);display:flex;flex-direction:column;position:relative;overflow:hidden;}
-.hub-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.3s;}
-.hub-card:hover{transform:translateY(-8px);}
-.hc-slam{background:rgba(59,130,246,0.04);}
-.hc-slam::before{background:radial-gradient(ellipse at top,rgba(59,130,246,0.12),transparent 70%);}
-.hc-slam:hover{border-color:rgba(59,130,246,0.5);box-shadow:0 20px 60px rgba(0,0,0,0.5),0 0 30px rgba(59,130,246,0.15);}
-.hc-nexus{background:rgba(155,93,229,0.04);}
-.hc-nexus::before{background:radial-gradient(ellipse at top,rgba(155,93,229,0.12),transparent 70%);}
-.hc-nexus:hover{border-color:rgba(155,93,229,0.5);box-shadow:0 20px 60px rgba(0,0,0,0.5),0 0 30px rgba(155,93,229,0.15);}
-.hc-hive{background:rgba(245,158,11,0.04);}
-.hc-hive::before{background:radial-gradient(ellipse at top,rgba(245,158,11,0.12),transparent 70%);}
-.hc-hive:hover{border-color:rgba(245,158,11,0.5);box-shadow:0 20px 60px rgba(0,0,0,0.5),0 0 30px rgba(245,158,11,0.15);}
-.hub-card:hover::before{opacity:1;}
-.hc-bar{height:2px;margin-bottom:18px;}
-.hc-slam .hc-bar{background:linear-gradient(90deg,var(--blue),transparent);}
-.hc-nexus .hc-bar{background:linear-gradient(90deg,var(--violet),transparent);}
-.hc-hive .hc-bar{background:linear-gradient(90deg,var(--amber),transparent);}
-.hc-icon{font-size:32px;margin-bottom:12px;}
-.hc-num{font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:3px;margin-bottom:8px;}
-.hc-slam .hc-num{color:rgba(59,130,246,0.5);}
-.hc-nexus .hc-num{color:rgba(155,93,229,0.5);}
-.hc-hive .hc-num{color:rgba(245,158,11,0.5);}
-.hc-name{font-family:var(--font-display);font-size:18px;font-weight:700;letter-spacing:3px;margin-bottom:4px;}
-.hc-slam .hc-name{color:var(--blue);}
-.hc-nexus .hc-name{color:var(--violet);}
-.hc-hive .hc-name{color:var(--amber);}
-.hc-desc{font-size:var(--text-sm);line-height:1.7;color:rgba(224,230,237,0.45);flex:1;margin-top:8px;}
-.hc-go{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-display);font-size: var(--text-xs);font-weight:700;letter-spacing:2px;margin-top:16px;padding:8px 16px;background:rgba(255,255,255,0.05);border-radius:4px;border:1px solid;transition:all 0.2s;}
-.hc-slam .hc-go{color:var(--blue);border-color:rgba(59,130,246,0.35);}
-.hc-slam:hover .hc-go{background:var(--blue);color:#000;box-shadow:var(--blue-glow);}
-.hc-nexus .hc-go{color:var(--violet);border-color:rgba(155,93,229,0.35);}
-.hc-nexus:hover .hc-go{background:var(--violet);color:#000;box-shadow:var(--violet-glow);}
-.hc-hive .hc-go{color:var(--amber);border-color:rgba(245,158,11,0.35);}
-.hc-hive:hover .hc-go{background:var(--amber);color:#000;box-shadow:var(--amber-glow);}
-.hub-signout{font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:2px;color:var(--muted);background:none;border:1px solid rgba(255,255,255,0.08);padding:8px 20px;cursor:pointer;transition:all 0.2s;}
-.hub-signout:hover{border-color:rgba(255,255,255,0.2);color:var(--text);}
-@media(max-width:768px){.hub-cards{grid-template-columns:1fr;}}
 /* ── AUTH TABS ── */
-.auth-tabs{display:flex;position:relative;border-bottom:1px solid rgba(0,245,255,0.12);margin-bottom:20px;margin-top:8px;z-index:10;}
-.auth-tab{flex:1;background:none;border:none;color:var(--muted,#4A5568);font-family:var(--font-display);font-size: var(--text-sm);font-weight:700;letter-spacing:3px;padding:10px 0;cursor:pointer;transition:color 0.2s;position:relative;z-index:1;}
-.auth-tab.active{color:var(--cyan,#00F5FF);}
-.auth-tab-ink{position:absolute;bottom:0;left:0;width:50%;height:2px;background:linear-gradient(90deg,var(--cyan,#00F5FF),rgba(0,245,255,0.4));transition:transform 0.28s cubic-bezier(0.4,0,0.2,1);}
-.auth-switch-link{color:var(--cyan,#00F5FF);cursor:pointer;font-weight:700;text-decoration:underline;text-underline-offset:3px;}
+.auth-tabs{display:flex;position:relative;border-bottom:1px solid var(--border);margin:20px 0 18px;z-index:10;}
+.auth-tab{flex:1;background:none;border:none;color:var(--muted);font-family:var(--font-body);font-size:14px;font-weight:600;padding:10px 0;cursor:pointer;transition:color 0.15s;position:relative;z-index:1;}
+.auth-tab.active{color:var(--accent);}
+.auth-tab-ink{position:absolute;bottom:-1px;left:0;width:50%;height:2px;background:var(--accent);transition:transform 0.25s cubic-bezier(0.16,1,0.3,1);}
+.auth-switch-link{color:var(--accent);cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px;}
 .auth-switch-link:hover{opacity:0.8;}
 
-/* body base — dark background is required for the whole dark glassmorphism theme */
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-html, body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-body);
-  min-height: 100vh;
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
-}
-/* cursor:none scoped to this page — custom JS cursor defined below */
-body { cursor: none; }
-/* Suppress horizontal scrollbar globally */
-::-webkit-scrollbar:horizontal { display: none; }
-
-/* ANIMATED DOT GRID BG */
-.dot-grid{
-  background-color: var(--bg);
-  background-image: radial-gradient(rgba(0,245,255,0.06) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
-/* ── STICKY NAV ── */
-#nav{
-  position:fixed;top:0;left:0;right:0;height:52px;
-  background:rgba(2,5,9,0.9);backdrop-filter:blur(20px);
-  border-bottom:1px solid var(--border);
-  display:flex;align-items:center;padding:0 48px;
-  z-index:900;opacity:1;transform:translateY(0);
-  transition:all 0.4s cubic-bezier(0.16,1,0.3,1);
-}
-#nav.hidden-nav{opacity:0.9;transform:translateY(0);background:rgba(2,5,9,0.7);backdrop-filter:blur(12px);}
-#nav.show{opacity:1;transform:translateY(0);background:rgba(2,5,9,0.95);backdrop-filter:blur(20px);}
-.nav-logo{font-family:var(--font-display);font-size:14px;font-weight:900;color:var(--cyan);letter-spacing:6px;text-decoration:none;text-shadow:var(--cyan-glow);}
-.nav-sep{width:1px;height:24px;background:var(--border);margin:0 24px;}
-.nav-links{display:flex;gap:24px;flex:1;}
-.nav-links a{font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:2px;color:var(--muted);text-decoration:none;padding:4px 14px;border:1px solid transparent;transition:all 0.2s;}
-.nav-links a:hover,.nav-links a.s{color:var(--cyan);border-color:var(--border);}
-.nav-links a.blue:hover{color:var(--blue);border-color:rgba(59,130,246,0.3);}
-.nav-links a.violet:hover{color:var(--violet);border-color:rgba(155,93,229,0.3);}
-.nav-links a.amber:hover{color:var(--amber);border-color:rgba(245,158,11,0.3);}
-.nav-links a.mint:hover{color:var(--mint);border-color:rgba(0,255,178,0.3);}
-.nav-r{display:flex;align-items:center;gap:16px;flex-shrink:0;}
-.btn{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-display);font-size: var(--text-sm);font-weight:700;letter-spacing:2px;padding:9px 22px;cursor:pointer;text-decoration:none;transition:all 0.25s;border:none;position:relative;overflow:hidden;}
-.btn::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.25s;}
-.btn:hover::before{opacity:1;}
-.btn-cyan{background:var(--cyan);color:#000;box-shadow:0 0 24px rgba(0,245,255,0.3);}
-.btn-tertiary{background:transparent;border:none;color:var(--muted);padding:9px 14px;}
-.btn-tertiary:hover{color:var(--text);}
-.btn-cyan::before{background:linear-gradient(135deg,rgba(255,255,255,0.2),transparent);}
-.btn-cyan:hover{box-shadow:0 0 48px rgba(0,245,255,0.6);transform:translateY(-1px);}
-.btn-sm{padding:6px 14px;font-size: var(--text-sm);}
-.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--cyan);}
-.btn-ghost:hover{border-color:var(--cyan);box-shadow:var(--cyan-glow);background:rgba(0,245,255,0.05);}
-
-/* ── STATUS TICKER ── */
-#ticker-bar{background:rgba(0,245,255,0.04);border-bottom:1px solid var(--border);height:26px;overflow:hidden;white-space:nowrap;position:relative;}
-#ticker-bar::before,#ticker-bar::after{content:'';position:absolute;top:0;width:80px;height:100%;z-index:2;}
-#ticker-bar::before{left:0;background:linear-gradient(90deg,var(--bg),transparent);}
-#ticker-bar::after{right:0;background:linear-gradient(-90deg,var(--bg),transparent);}
-#ticker-inner{display:inline-block;animation:tick 35s linear infinite;font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:2px;color:var(--cyan);opacity:0.7;line-height:26px;padding-left:100%;}
-@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-
-/* ── HERO ── */
-#hero{
-  min-height:100vh;
-  display:grid;
-  grid-template-columns:55fr 45fr;
-  position:relative;
-  overflow:hidden;
-  background: var(--bg);
-  width:100%;
-  max-width:100%;
-}
-
-/* HERO BG PULSE ORBS */
-.orb{position:absolute;border-radius:50%;filter:blur(120px);animation:orbPulse 6s ease-in-out infinite;pointer-events:none;}
-.orb1{width:500px;height:500px;top:-150px;left:-100px;background:rgba(59,130,246,0.07);animation-delay:0s;}
-.orb2{width:400px;height:400px;top:200px;right:-150px;background:rgba(155,93,229,0.07);animation-delay:2s;}
-.orb3{width:350px;height:350px;bottom:-100px;left:300px;background:rgba(245,158,11,0.05);animation-delay:4s;}
-@keyframes orbPulse{0%,100%{transform:scale(1);opacity:0.7}50%{transform:scale(1.15);opacity:1}}
-
-.hero-content{display:flex;flex-direction:column;justify-content:center;padding:100px 64px 80px;position:relative;z-index:2;}
-.hero-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:24px;}
-.eyebrow-line{width:32px;height:1px;background:linear-gradient(90deg,var(--cyan),transparent);}
-.eyebrow-text{font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:3px;color:var(--cyan);opacity:0.8;}
-.hero-pre{font-family:var(--font-display);font-size:13px;font-weight:400;letter-spacing:8px;color:rgba(224,230,237,0.4);margin-bottom:8px;}
-
-/* GLITCH TITLE — ghost layers use mix-blend-mode so they only show on dark backgrounds */
-.glitch-wrap{position:relative;margin-bottom:12px;}
-.hero-title{font-family:var(--font-display);font-size:clamp(64px,8vw,96px);font-weight:900;line-height:0.95;letter-spacing:4px;color:var(--cyan);text-shadow:0 0 60px rgba(0,245,255,0.4),0 0 120px rgba(0,245,255,0.15);position:relative;}
-.hero-title::before,.hero-title::after{content:attr(data-text);position:absolute;inset:0;font-family:var(--font-display);font-size:clamp(64px,8vw,96px);font-weight:900;letter-spacing:4px;mix-blend-mode:screen;}
-.hero-title::before{color:var(--blue);clip-path:polygon(0 0,100% 0,100% 40%,0 40%);animation:glitch1 4s infinite;opacity:0.5;}
-.hero-title::after{color:var(--violet);clip-path:polygon(0 60%,100% 60%,100% 100%,0 100%);animation:glitch2 4s infinite;opacity:0.5;}
-@keyframes glitch1{0%,90%,100%{transform:translate(0)}92%{transform:translate(-3px,1px)}94%{transform:translate(2px,-1px)}96%{transform:translate(-1px,2px)}}
-@keyframes glitch2{0%,90%,100%{transform:translate(0)}93%{transform:translate(3px,-2px)}95%{transform:translate(-2px,1px)}97%{transform:translate(1px,-1px)}}
-
-.hero-tagline{font-family:var(--font-body);font-size:clamp(14px,2vw,19px);font-weight:300;letter-spacing:5px;color:rgba(224,230,237,0.55);text-transform:uppercase;margin-bottom:24px;}
-.hero-desc{font-size:14px;line-height:1.9;color:rgba(224,230,237,0.55);max-width:520px;margin-bottom:36px;padding-left:18px;border-left:2px solid rgba(0,245,255,0.2);}
-.hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:36px;}
-.hero-pills{display:flex;flex-wrap:wrap;gap:7px;}
-.pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size: var(--text-xs);letter-spacing:1.5px;padding:4px 10px;border:none;border-radius:12px;color:var(--text);background:var(--bg3);cursor:default;}
-.pill .dot{width:5px;height:5px;border-radius:50%;}
-.dot-green{background:var(--green);box-shadow:0 0 6px var(--green);animation:blink 2s infinite;}
-.dot-blue{background:var(--blue);}
-.dot-violet{background:var(--violet);}
-.dot-amber{background:var(--amber);}
-.dot-mint{background:var(--mint);box-shadow:0 0 6px var(--mint);}
-.ac-mint{border-top:1px solid rgba(0,255,178,0.3);}
-.ac-mint::after{background:var(--mint);}
-.ac-mint:hover{border-color:rgba(0,255,178,0.5);box-shadow:0 10px 40px rgba(0,0,0,0.5),0 0 20px rgba(0,255,178,0.1);}
-.ac-mint .ac-name{color:var(--mint);}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
-
-/* HERO CANVAS */
-.hero-viz{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--bg2);border-left:1px solid var(--border);}
-#heroCanvas{width:100%;height:100%;display:block;}
-.hero-hud{position:absolute;top:20px;left:20px;font-family:var(--font-mono);font-size: var(--text-sm);color:rgba(0,245,255,0.6);letter-spacing:1px;line-height:1.9;pointer-events:none;}
-.hero-hud-r{position:absolute;top:20px;right:20px;font-family:var(--font-mono);font-size: var(--text-sm);color:rgba(155,93,229,0.6);letter-spacing:1px;line-height:1.9;text-align:right;pointer-events:none;}
-.hero-scan-line{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(0,245,255,0.4),transparent);animation:scan 4s linear infinite;pointer-events:none;}
-@keyframes scan{from{top:0}to{top:100%}}
-.corner{position:absolute;width:16px;height:16px;pointer-events:none;}
-.corner-tl{top:8px;left:8px;border-top:1px solid var(--cyan);border-left:1px solid var(--cyan);}
-.corner-tr{top:8px;right:8px;border-top:1px solid var(--cyan);border-right:1px solid var(--cyan);}
-.corner-bl{bottom:8px;left:8px;border-bottom:1px solid var(--cyan);border-left:1px solid var(--cyan);}
-.corner-br{bottom:8px;right:8px;border-bottom:1px solid var(--cyan);border-right:1px solid var(--cyan);}
-
-/* ── STATS BAR ── */
-#stats{padding:0 0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
-.stat-item{padding:28px 24px;border-right:1px solid var(--border);text-align:center;position:relative;transition:background 0.3s;cursor:default;}
-.stat-item:last-child{border-right:none;}
-.stat-item:hover{background:rgba(0,245,255,0.03);}
-.stat-val{font-family:var(--font-display);font-size:36px;font-weight:900;line-height:1;margin-bottom:6px;}
-.stat-val.c{color:var(--cyan);text-shadow:0 0 20px rgba(0,245,255,0.4);}
-.stat-val.b{color:var(--blue);text-shadow:0 0 20px rgba(59,130,246,0.4);}
-.stat-val.v{color:var(--violet);text-shadow:0 0 20px rgba(155,93,229,0.4);}
-.stat-val.a{color:var(--amber);text-shadow:0 0 20px rgba(245,158,11,0.4);}
-.stat-val.g{color:var(--green);text-shadow:0 0 20px rgba(16,185,129,0.4);}
-.stat-lbl{font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:2px;color:var(--text-0);}
-
-/* ── ENGINES SECTION ── */
-#engines{padding:100px 80px;background:var(--bg);}
-.section-header{margin-bottom:64px;position:relative;}
-.section-header h2{font-family:var(--font-display);font-size:clamp(28px,4vw,40px);font-weight:900;letter-spacing:4px;color:var(--text);margin-bottom:10px;}
-.section-header p{font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:2px;color:var(--muted);}
-.sh-accent{display:inline-flex;align-items:center;gap:12px;font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:3px;color:var(--cyan);margin-bottom:12px;}
-.sh-accent::before{content:'';display:block;width:20px;height:1px;background:var(--cyan);}
-.sh-rule{position:absolute;bottom:-20px;left:0;width:100px;height:2px;background:linear-gradient(90deg,var(--cyan),transparent);}
-
-/* ENGINE CARDS */
-.engine-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
-.engine-card{background:var(--bg3);border:1px solid var(--border);overflow:hidden;position:relative;transition:all 0.4s cubic-bezier(0.16,1,0.3,1);cursor:pointer;display:flex;flex-direction:column;}
-.engine-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.4s;}
-.engine-card.slam::before{background:radial-gradient(ellipse at top,var(--blue-dim),transparent 70%);}
-.engine-card.nexus::before{background:radial-gradient(ellipse at top,var(--violet-dim),transparent 70%);}
-.engine-card.hive::before{background:radial-gradient(ellipse at top,var(--amber-dim),transparent 70%);}
-.engine-card:hover{transform:translateY(-10px);}
-.engine-card.slam:hover{border-color:rgba(59,130,246,0.5);box-shadow:0 30px 80px rgba(0,0,0,0.6),0 0 40px rgba(59,130,246,0.2);}
-.engine-card.nexus:hover{border-color:rgba(155,93,229,0.5);box-shadow:0 30px 80px rgba(0,0,0,0.6),0 0 40px rgba(155,93,229,0.2);}
-.engine-card.hive:hover{border-color:rgba(245,158,11,0.5);box-shadow:0 30px 80px rgba(0,0,0,0.6),0 0 40px rgba(245,158,11,0.2);}
-.engine-card:hover::before{opacity:1;}
-.engine-card:hover .ec-canvas-label{opacity:1;}
-
-.ec-canvas-wrap{height:180px;overflow:hidden;background:#020407;position:relative;flex-shrink:0;}
-.ec-canvas-wrap canvas{width:100%;height:100%;}
-.ec-canvas-label{position:absolute;bottom:8px;right:10px;font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:2px;opacity:0.4;transition:opacity 0.3s;}
-
-/* Top accent bar */
-.ec-bar{height:2px;}
-.slam .ec-bar{background:linear-gradient(90deg,var(--blue),transparent);}
-.nexus .ec-bar{background:linear-gradient(90deg,var(--violet),transparent);}
-.hive .ec-bar{background:linear-gradient(90deg,var(--amber),transparent);}
-
-.ec-body{padding:24px;flex:1;display:flex;flex-direction:column;}
-.ec-num{font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:3px;margin-bottom:10px;}
-.slam .ec-num{color:rgba(59,130,246,0.6);}
-.nexus .ec-num{color:rgba(155,93,229,0.6);}
-.hive .ec-num{color:rgba(245,158,11,0.6);}
-.ec-name{font-family:var(--font-display);font-size:18px;font-weight:700;letter-spacing:3px;margin-bottom:5px;}
-.slam .ec-name{color:var(--blue);}
-.nexus .ec-name{color:var(--violet);}
-.hive .ec-name{color:var(--amber);}
-.ec-sub{font-family:var(--font-body);font-size:var(--text-md);letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:12px;}
-.ec-desc{font-size:var(--text-md);line-height:1.8;color:rgba(224,230,237,0.5);margin-bottom:24px;flex:1;}
-.ec-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;}
-.ec-tag{font-family:var(--font-mono);font-size: var(--text-xs);letter-spacing:1px;padding:4px 10px;border:none;border-radius:12px;cursor:default;}
-.slam .ec-tag{border-color:rgba(59,130,246,0.25);color:var(--blue);background:rgba(59,130,246,0.05);}
-.nexus .ec-tag{border-color:rgba(155,93,229,0.25);color:var(--violet);background:rgba(155,93,229,0.05);}
-.hive .ec-tag{border-color:rgba(245,158,11,0.25);color:var(--amber);background:rgba(245,158,11,0.05);}
-.ec-launch{display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid var(--border);flex-wrap:wrap;gap:8px;}
-.ec-launch-btn{font-family:var(--font-display);font-size: var(--text-sm);font-weight:700;letter-spacing:2px;padding:8px 18px;text-decoration:none;transition:all 0.2s;border:1px solid;}
-.slam .ec-launch-btn{color:var(--blue);border-color:rgba(59,130,246,0.4);}
-.slam .ec-launch-btn:hover{background:var(--blue);color:#000;box-shadow:var(--blue-glow);}
-.nexus .ec-launch-btn{color:var(--violet);border-color:rgba(155,93,229,0.4);}
-.nexus .ec-launch-btn:hover{background:var(--violet);color:#000;box-shadow:var(--violet-glow);}
-.hive .ec-launch-btn{color:var(--amber);border-color:rgba(245,158,11,0.4);}
-.hive .ec-launch-btn:hover{background:var(--amber);color:#000;box-shadow:var(--amber-glow);}
-.ec-status{font-family:var(--font-mono);font-size: var(--text-xs);letter-spacing:1px;color:var(--amber);display:flex;align-items:center;gap:5px;}
-.ec-status::before{content:'●';animation:blink 2s infinite;}
-
-/* ── ALGORITHMS ── */
-#algos{padding:100px 80px;background:var(--bg2);position:relative;overflow:hidden;}
-#algos::before{content:'';position:absolute;top:-200px;right:-200px;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(155,93,229,0.04),transparent 70%);pointer-events:none;}
-.algo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:8px;}
-.algo-card{background:var(--bg3);border:1px solid var(--border);padding:20px;position:relative;transition:all 0.3s;overflow:hidden;cursor:pointer;}
-.ac-go{position:absolute;bottom:20px;right:20px;font-size:16px;opacity:0;transition:opacity 0.2s;}
-.algo-card:hover .ac-go{opacity:1;}
-.algo-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;transform:scaleX(0);transform-origin:left;transition:transform 0.3s;}
-.algo-card:hover::after{transform:scaleX(1);}
-.algo-card:hover{transform:translateY(-4px);}
-.ac-blue{border-top:1px solid rgba(59,130,246,0.3);}
-.ac-blue::after{background:var(--blue);}
-.ac-blue:hover{border-color:rgba(59,130,246,0.5);box-shadow:0 10px 40px rgba(0,0,0,0.5),0 0 20px rgba(59,130,246,0.1);}
-.ac-violet{border-top:1px solid rgba(155,93,229,0.3);}
-.ac-violet::after{background:var(--violet);}
-.ac-violet:hover{border-color:rgba(155,93,229,0.5);box-shadow:0 10px 40px rgba(0,0,0,0.5),0 0 20px rgba(155,93,229,0.1);}
-.ac-amber{border-top:1px solid rgba(245,158,11,0.3);}
-.ac-amber::after{background:var(--amber);}
-.ac-amber:hover{border-color:rgba(245,158,11,0.5);box-shadow:0 10px 40px rgba(0,0,0,0.5),0 0 20px rgba(245,158,11,0.1);}
-.ac-cyan{border-top:1px solid rgba(0,245,255,0.3);}
-.ac-cyan::after{background:var(--cyan);}
-.ac-cyan:hover{border-color:rgba(0,245,255,0.5);box-shadow:0 10px 40px rgba(0,0,0,0.5),0 0 20px rgba(0,245,255,0.1);}
-.ac-icon{font-size:24px;margin-bottom:12px;display:block;}
-.ac-name{font-family:var(--font-display);font-size: var(--text-sm);font-weight:700;letter-spacing:2px;margin-bottom:6px;}
-.ac-blue .ac-name{color:var(--blue);}
-.ac-violet .ac-name{color:var(--violet);}
-.ac-amber .ac-name{color:var(--amber);}
-.ac-cyan .ac-name{color:var(--cyan);}
-.ac-desc{font-size:var(--text-sm);line-height:1.7;color:var(--muted);}
-.ac-loc{display:inline-block;margin-top:8px;font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:1px;padding:2px 6px;background:rgba(255,255,255,0.03);border:1px solid var(--border);color:rgba(224,230,237,0.3);}
-
-/* ── TECH STACK ── */
-#stack{padding:80px;background:var(--bg);position:relative;}
-.stack-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:12px;}
-.stack-chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:1.5px;padding:8px 16px;border:1px solid var(--border);background:var(--bg3);color:var(--text);transition:all 0.2s;position:relative;}
-.stack-chip:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(0,245,255,0.04);box-shadow:var(--cyan-glow);transform:translateY(-2px);}
-.stack-chip .si{font-size:14px;display:inline-flex;align-items:center;justify-content:center;line-height:1;}
-
-/* CIRCUIT LINE */
-.circuit{display:flex;align-items:center;margin:48px auto;width:80%;max-width:800px;}
-.cline{flex:1;height:1px;background:var(--border);}
-.cnode{width:6px;height:6px;background:var(--cyan);box-shadow:0 0 10px var(--cyan);}
-.cdot{width:3px;height:3px;background:var(--muted);margin:0 12px;border-radius:50%;}
-
-/* ── PROJECT META ── */
-#meta{padding:80px;background:var(--bg2);display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start;}
-.meta-left{}
-.meta-left h2{font-family:var(--font-display);font-size:clamp(42px,6vw,68px);font-weight:900;line-height:0.95;letter-spacing:4px;color:var(--cyan);text-shadow:0 0 60px rgba(0,245,255,0.3);margin-bottom:20px;}
-.meta-left p{font-size:13px;line-height:1.9;color:rgba(224,230,237,0.5);max-width:400px;margin-bottom:28px;}
-.meta-links{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
-.meta-link{font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:2px;padding:8px 16px;border:1px solid var(--border);color:var(--cyan);text-decoration:none;background:transparent;transition:all 0.2s;}
-.meta-link:hover{border-color:var(--cyan);box-shadow:var(--cyan-glow);background:rgba(0,245,255,0.05);}
-.meta-note{font-family:var(--font-mono);font-size: var(--text-sm);color:var(--muted);letter-spacing:1px;}
-.info-card{background:var(--bg3);border:1px solid var(--border);padding:24px;}
-.ic-title{font-family:var(--font-display);font-size: var(--text-sm);letter-spacing:3px;color:var(--cyan);padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--border);}
-.kv{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.03);font-family:var(--font-mono);font-size: var(--text-sm);}
-.kv:last-child{border-bottom:none;}
-.kv .k{color:var(--text-0);}
-.kv .v{color:var(--text-0);font-weight:600;}
-.kv .v.c{color:var(--cyan);}
-.kv .v.b{color:var(--blue);}
-.kv .v.vi{color:var(--violet);}
-.kv .v.a{color:var(--amber);}
-.kv .v.g{color:var(--green);display:flex;align-items:center;gap:5px;}
-.kv .v.g::before{content:'●';animation:blink 2s infinite;}
-
-footer{padding:20px 80px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
-.footer-logo{font-family:var(--font-display);font-size:var(--text-md);font-weight:900;color:var(--cyan);letter-spacing:4px;text-shadow:0 0 20px rgba(0,245,255,0.3);}
-.footer-text{font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:2px;color:var(--muted);}
-.footer-build{font-family:var(--font-mono);font-size: var(--text-sm);color:rgba(0,245,255,0.3);letter-spacing:1px;}
-
-/* ── REVEAL ANIMATIONS ── */
-.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.7s cubic-bezier(0.16,1,0.3,1),transform 0.7s cubic-bezier(0.16,1,0.3,1);}
-.reveal.in{opacity:1;transform:none;}
-.rd1{transition-delay:0.08s;}.rd2{transition-delay:0.16s;}.rd3{transition-delay:0.24s;}.rd4{transition-delay:0.32s;}
-
-/* ── HERO INITIAL ANIMATION ── */
-.hero-content > *{opacity:0;transform:translateY(20px);animation:heroIn 0.7s cubic-bezier(0.16,1,0.3,1) forwards;}
-.hero-eyebrow{animation-delay:0.2s;}
-.hero-pre{animation-delay:0.3s;}
-.glitch-wrap{animation-delay:0.4s;}
-.hero-tagline{animation-delay:0.5s;}
-.hero-desc{animation-delay:0.6s;}
-.hero-btns{animation-delay:0.7s;}
-.hero-pills{animation-delay:0.8s;}
-@keyframes heroIn{to{opacity:1;transform:none}}
-
-
-.site-footer {
-  padding: 24px 32px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  background: var(--bg2);
-  width: 100%;
-  max-width: 100%;
-  overflow-x: hidden;
-}
-.site-footer > div {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-/* ── RESPONSIVE NAVIGATION & LAYOUT BREAKPOINTS ── */
-
-/* Tier 2: Medium Laptops (1151px - 1280px) — Compact Desktop Nav */
-@media (max-width: 1280px) and (min-width: 1151px) {
-  #nav {
-    padding: 0 24px;
-  }
-  .nav-sep {
-    margin: 0 16px;
-  }
-  .nav-links {
-    gap: 14px;
-  }
-  .nav-links a {
-    padding: 4px 8px;
-    font-size: 11px;
-    letter-spacing: 1px;
-  }
-  .nav-r {
-    gap: 10px;
-  }
-  .nav-r .btn-sm {
-    padding: 6px 10px;
-    font-size: 11px;
-  }
-}
-
-/* Tier 3: Tablets & Small Desktops (<= 1150px, including 1024px iPad landscape) */
-@media (max-width: 1150px) {
-  .nav-links,
-  .nav-sep {
-    display: none;
-  }
-  #nav {
-    padding: 0 24px;
-    justify-content: space-between;
-    overflow: visible; /* Prevent clipping of button glows and focus rings */
-  }
-  .nav-r {
-    gap: 12px;
-  }
-}
-
-@media(max-width:1024px){
-  #nav {
-    padding: 0 20px;
-  }
-  #hero{grid-template-columns:1fr;}
-  .hero-content{padding:100px 32px 40px;}
-  .hero-viz{height:350px;}
-  #stats{grid-template-columns:repeat(3,1fr);}
-  #engines{padding:60px 32px;}
-  .engine-cards{grid-template-columns:repeat(2,1fr);gap:16px;}
-  #algos{padding:60px 32px;}
-  .algo-grid{grid-template-columns:1fr 1fr;}
-  #stack{padding:60px 32px;}
-  #meta{grid-template-columns:1fr;padding:60px 32px;}
-  footer{padding:20px 32px;flex-direction:column;gap:8px;text-align:center;}
-}
-
-/* Tier 4: Tablet Portrait & Large Mobile (<= 768px) */
-@media (max-width: 768px) {
-  .nav-links,
-  .nav-sep {
-    display: none;
-  }
-  #nav {
-    padding: 0 16px;
-    justify-content: space-between;
-  }
-  .nav-r {
-    gap: 8px;
-  }
-  #btnDonate {
-    display: none;
-  }
-  .contact-card {
-    padding: 20px 14px;
-  }
-  .site-footer {
-    flex-direction: column;
-    padding: 24px 16px;
-    text-align: center;
-  }
-  #contact > div > div:nth-child(4) {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 640px) {
-  .hero-content {
-    padding: 80px 16px 32px;
-    max-width: 100%;
-    min-width: 0;
-  }
-  .hero-title, .hero-title::before, .hero-title::after {
-    font-size: clamp(34px, 10vw, 54px);
-    letter-spacing: 2px;
-  }
-  .glitch-wrap {
-    max-width: 100%;
-    overflow: hidden;
-  }
-  #stats {
-    grid-template-columns: repeat(2, 1fr);
-    max-width: 100%;
-  }
-  .stat-item {
-    padding: 16px 8px;
-  }
-  .stat-lbl {
-    font-size: 11px;
-    letter-spacing: 1px;
-    word-break: break-word;
-  }
-  #engines {
-    padding: 50px 16px;
-  }
-  .algo-grid {
-    grid-template-columns: 1fr;
-  }
-  .ac-loc {
-    word-break: break-all;
-    max-width: 100%;
-  }
-  #contact {
-    padding: 50px 16px;
-  }
-  .hub-inner {
-    padding: 40px 16px;
-  }
-  .login-box {
-    padding: 36px 20px;
-  }
-}
-
-@media (max-width: 480px) {
-  #nav-signin {
-    display: none;
-  }
-  .nav-logo {
-    font-size: 12px;
-    letter-spacing: 3px;
-  }
-  #nav-enter {
-    padding: 5px 10px;
-    font-size: 11px;
-    letter-spacing: 1px;
-  }
-}
-
-@media (max-width: 360px) {
-  #stats {
-    grid-template-columns: 1fr;
-  }
-}
-</style>
-  <link rel="stylesheet" href="./src/theme.css">
-  <!-- Supabase: initialized via Vite env vars (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY) — no keys hardcoded here -->
+/* ── HUB OVERLAY (unified light neutral launcher) ── */
+#hub-overlay{position:fixed;inset:0;z-index:8500;background:var(--bg);color:var(--ink);overflow-y:auto;overflow-x:hidden;max-width:100%;width:100%;opacity:0;pointer-events:none;transition:opacity 0.28s ease;font-family:var(--font-body);}
+#hub-overlay:not(.open){visibility:hidden;}
+#hub-overlay.open{opacity:1;pointer-events:all;}
+.hub-inner{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 24px;}
+.hub-header{text-align:center;margin-bottom:40px;}
+.hub-greeting{font-family:var(--font-mono);font-size:12px;letter-spacing:0.08em;color:var(--accent);margin-bottom:8px;}
+.hub-title{font-family:var(--font-display);font-size:clamp(28px,4vw,42px);font-weight:700;letter-spacing:-0.02em;color:var(--ink);margin-bottom:8px;}
+.hub-sub{font-size:15px;color:var(--muted);}
+.hub-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;max-width:980px;width:100%;margin-bottom:32px;}
+.hub-card{background:#ffffff;border:1px solid var(--border);border-radius:8px;padding:28px 24px;text-decoration:none;color:var(--ink);transition:border-color 0.15s,box-shadow 0.15s,transform 0.15s;display:flex;flex-direction:column;align-items:flex-start;}
+.hub-card:hover{border-color:var(--accent);box-shadow:0 12px 32px rgba(8,14,18,0.08);transform:translateY(-2px);}
+.hc-bar{display:none;}
+.hc-icon{width:40px;height:40px;margin-bottom:14px;color:var(--accent) !important;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);border-radius:8px;}
+.hc-icon svg{width:22px;height:22px;}
+.hc-num{font-family:var(--font-mono);font-size:11px;letter-spacing:0.08em;color:var(--muted);margin-bottom:6px;}
+.hc-name{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--ink);margin-bottom:6px;}
+.hc-desc{font-size:14px;line-height:1.55;color:var(--muted);flex:1;margin:0;}
+.hc-go{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--accent);margin-top:18px;padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:#f8f9f7;transition:all 0.15s;}
+.hub-card:hover .hc-go{background:var(--accent);color:#fff;border-color:var(--accent);}
+.hub-signout{font-family:var(--font-body);font-size:13px;font-weight:500;color:var(--muted);background:#ffffff;border:1px solid var(--border);border-radius:6px;padding:9px 18px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;}
+.hub-signout:hover{border-color:var(--ink);color:var(--ink);}
+@media(max-width:768px){.hub-cards{grid-template-columns:1fr;}}
+</style><link rel="stylesheet" href="./src/home.css">
   <script type="module" src="./src/supabase-client.js"></script>
 </head>
-<body class="dot-grid">
-
-<!-- CURSOR -->
-<div id="cursor"></div>
-<div id="cursor-ring"></div>
-
-<!-- NAV -->
-<nav id="nav">
-  <a href="#" class="nav-logo">VECTRASIM</a>
-  <div class="nav-sep"></div>
-  <div class="nav-links">
-    <a href="#engines">ENGINES</a>
-    <a href="#algos">ALGORITHMS</a>
-    <a href="#stack">STACK</a>
-    <a href="#" onclick="authGate('src/slam_landing.html');return false;" class="blue">SLAM</a>
-    <a href="#" onclick="authGate('src/nexus_landing.html');return false;" class="violet">NEXUS</a>
-    <a href="#" onclick="authGate('src/hive_landing.html');return false;" class="amber">HIVE</a>
-  </div>
-  <div class="nav-r">
-    <a href="#" class="btn btn-tertiary btn-sm" id="btnDonate">DONATE</a>
-    <a href="#" class="btn btn-ghost btn-sm" id="nav-signin">SIGN IN</a>
-    <a href="#" class="btn btn-ghost btn-sm" id="nav-enter">ENTER HUB</a>
-  </div>
-</nav>
-
-<!-- DONATE MODAL -->
-<div id="donateModal" style="position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;background:rgba(2,5,9,0.85);backdrop-filter:blur(16px);opacity:0;transition:opacity 0.3s ease;">
-  <div style="background:linear-gradient(145deg,rgba(11,15,26,0.98),rgba(6,9,15,0.99));border:1px solid rgba(245,158,11,0.3);width:100%;max-width:400px;padding:32px;position:relative;text-align:center;box-shadow:var(--amber-glow);transform:scale(0.9);transition:transform 0.3s ease;">
-    <button id="donateClose" style="position:absolute;top:14px;right:16px;background:none;border:1px solid rgba(255,255,255,0.1);color:var(--muted);width:28px;height:28px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;">&times;</button>
-    <div style="font-family:var(--font-display);font-size:20px;font-weight:900;color:var(--amber);letter-spacing:4px;text-shadow:var(--amber-glow);margin-bottom:6px;">SUPPORT VECTRASIM</div>
-    <div style="font-family:var(--font-mono);font-size:var(--text-sm);letter-spacing:2px;color:var(--muted);margin-bottom:20px;">SCAN QR TO DONATE</div>
-    <div style="margin:0 auto 20px;width:220px;height:220px;border:1px solid rgba(245,158,11,0.2);padding:10px;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;">
-      <img src="./public/donate.jpeg" alt="Donate QR Code" style="max-width:100%;max-height:100%;object-fit:contain;border:1px solid rgba(255,255,255,0.05);">
+<body>
+<header class="mast"><div class="wrap mast-row"><a class="brand" href="#top"><span aria-hidden="true">V</span> VectraSim</a><nav aria-label="Main navigation"><a href="#engines">Simulators</a><a href="#algos">Engineering</a><a href="#contact">About</a><button id="nav-signin">Sign in</button></nav></div></header>
+<main id="top">
+<section class="hero">
+  <picture style="display:contents">
+    <source srcset="./nexus-arm-view.webp" type="image/webp">
+    <img class="hero-image" src="./nexus-arm-view.png" alt="NEXUS 6-DOF robotic arm lifting an 8 kg box after verifying parallel finger-pad contact">
+  </picture>
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <h1>VectraSim</h1>
+      <p>A browser-based robotics workbench for robot arms, mobile navigation, and warehouse fleets.</p>
+      <div class="actions">
+        <a class="primary" href="./nexus.html" onclick="ensureGuest()">Try the arm demo <span aria-hidden="true">↗</span></a>
+        <a class="secondary" href="#engines">Explore all three simulators <span aria-hidden="true">↓</span></a>
+      </div>
+      <p class="hero-note">No login required · Runs in your browser</p>
     </div>
-    <p style="font-family:var(--font-body);font-size:13px;line-height:1.6;color:rgba(224,230,237,0.6);margin-bottom:0;">Your support helps keep VectraSim Suite running and updated with new features and simulation engines!</p>
+  </div>
+  <p class="hero-caption">NEXUS lifting the 8 kg box after verifying finger-pad contact.</p>
+</section>
+
+<div class="proof-strip">
+  <div class="wrap proof-row">
+    <div class="proof-meta">
+      <strong>Yash Surve</strong>
+      <span class="proof-sep" aria-hidden="true">·</span>
+      <span>Robotics Software · Kinematics · Navigation · WebGL</span>
+      <span class="proof-stack">ES Modules · Three.js · DLS IK · EKF / MCL · Space-Time A* · Playwright</span>
+    </div>
+    <div class="proof-links">
+      <a href="https://github.com/Yashs2024/robotic-Slam-lidar-simulator">GitHub ↗</a>
+      <a href="https://www.linkedin.com/in/yash-surve-3b6a72253">LinkedIn ↗</a>
+      <a href="mailto:yashusurve2005@gmail.com">Email ↗</a>
+    </div>
   </div>
 </div>
 
-<!-- TICKER -->
-<div id="ticker-bar">
-  <span id="ticker-inner">
-    ◆ VECTRASIM SUITE ONLINE &nbsp;|&nbsp; 3 SIMULATION ENGINES ACTIVE &nbsp;|&nbsp; SLAM LIDAR MAPPING &nbsp;|&nbsp; NEXUS 6-DOF ARM KINEMATICS &nbsp;|&nbsp; HIVE SWARM LOGISTICS &nbsp;|&nbsp; YOSHIKAWA MANIPULABILITY &nbsp;|&nbsp; SPACE-TIME A* MAPF &nbsp;|&nbsp; EKF SENSOR FUSION &nbsp;|&nbsp; VITE 7.3.1 BUILD &nbsp;|&nbsp; PLAYWRIGHT E2E TESTED &nbsp;&nbsp;&nbsp;&nbsp;
-    ◆ VECTRASIM SUITE ONLINE &nbsp;|&nbsp; 3 SIMULATION ENGINES ACTIVE &nbsp;|&nbsp; SLAM LIDAR MAPPING &nbsp;|&nbsp; NEXUS 6-DOF ARM KINEMATICS &nbsp;|&nbsp; HIVE SWARM LOGISTICS &nbsp;|&nbsp; YOSHIKAWA MANIPULABILITY &nbsp;|&nbsp; SPACE-TIME A* MAPF &nbsp;|&nbsp; EKF SENSOR FUSION &nbsp;|&nbsp; VITE 7.3.1 BUILD &nbsp;|&nbsp; PLAYWRIGHT E2E TESTED &nbsp;&nbsp;&nbsp;&nbsp;
-  </span>
-</div>
-
-<!-- HERO -->
-<section id="hero">
-  <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
-
-  <div class="hero-content">
-    <div class="hero-pre">Unified Platform</div>
-    <div class="glitch-wrap">
-      <h1 class="hero-title" data-text="VECTRASIM">VECTRASIM</h1>
-    </div>
-    <div class="hero-tagline">Suite — Three Engines. One Platform.</div>
-    <p class="hero-desc">A browser-based robotics simulation suite featuring SLAM mapping with LiDAR, 6-DOF robotic arm kinematics, and multi-robot warehouse logistics. Built with Vanilla JS, Three.js, and HTML5 Canvas — no framework required.</p>
-    <div class="hero-btns">
-      <a href="#" class="btn btn-cyan" id="hero-enter-btn" onclick="(function(e){e.preventDefault();var s=typeof getSession==='function'&&getSession();if(s)openHub(s);else openLogin();})(event)"><svg class="btn-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>ENTER HUB</a>
-      <a href="#engines" class="btn btn-tertiary"><svg class="btn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>Explore Engines</a>
-    </div>
-    <div class="hero-pills">
-      <span class="pill"><span class="dot dot-green"></span>3 Engines Live</span>
-      <span class="pill"><span class="dot dot-blue"></span>SLAM</span>
-      <span class="pill"><span class="dot dot-violet"></span>NEXUS</span>
-      <span class="pill"><span class="dot dot-amber"></span>HIVE</span>
-      <span class="pill">Zero Framework</span>
-      <span class="pill">60fps Simulation</span>
-    </div>
+<section class="wrap section" id="engines">
+  <div class="section-head">
+    <span class="sec-num">01</span>
+    <h2>What you can test.</h2>
   </div>
-
-  <div class="hero-viz">
-    <canvas id="heroCanvas"></canvas>
-    <div class="hero-hud">
-      SYS: ONLINE<br>
-      AGENTS: 12 ACTIVE<br>
-      FPS: 60.0<br>
-      MAP: 512×512<br>
-      BUILD: v3.0.0
-    </div>
-    <div class="hero-hud-r">
-      SLAM ■ ACTIVE<br>
-      NEXUS ■ ACTIVE<br>
-      HIVE ■ ACTIVE<br>
-      AUTH: SESSION<br>
-      ENV: BROWSER
-    </div>
-    <div class="hero-scan-line"></div>
-    <div class="corner corner-tl"></div>
-    <div class="corner corner-tr"></div>
-    <div class="corner corner-bl"></div>
-    <div class="corner corner-br"></div>
-  </div>
-</section>
-
-<!-- STATS -->
-<section id="stats">
-  <div class="stat-item"><div class="stat-val c" data-target="4">0</div><div class="stat-lbl">SIM ENGINES</div></div>
-  <div class="stat-item"><div class="stat-val b" data-target="21">0</div><div class="stat-lbl">ALGORITHM MODULES</div></div>
-  <div class="stat-item"><div class="stat-val v" data-target="6">0</div><div class="stat-lbl">DOF ARM</div></div>
-  <div class="stat-item"><div class="stat-val a" data-target="4">0</div><div class="stat-lbl">SWARM ROBOTS</div></div>
-  <div class="stat-item"><div class="stat-val g" style="font-size:26px;padding-top:5px">60fps</div><div class="stat-lbl">SIMULATION SPEED</div></div>
-</section>
-
-<!-- ENGINES -->
-<section id="engines">
-  <div class="section-header reveal">
-    <div class="sh-accent">Simulation Engines</div>
-    <h2>Three Worlds to Explore</h2>
-    <p>Each engine is a fully self-contained simulation environment.</p>
-    <div class="sh-rule"></div>
-  </div>
-
-  <div class="engine-cards">
-    <!-- SLAM -->
-    <div class="engine-card slam reveal" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){this.querySelector('.ec-launch-btn').click();}" onclick="this.querySelector('.ec-launch-btn').click();">
-      <div class="ec-bar"></div>
-      <div class="ec-canvas-wrap">
-        <canvas id="slamCanvas" width="400" height="180"></canvas>
-        <div class="ec-canvas-label" style="color:var(--blue)">LIVE PREVIEW</div>
+  <div class="engines">
+    <article class="engine-row">
+      <div class="engine-copy">
+        <div class="engine-name"><b>NEXUS</b><span>Arm kinematics</span></div>
+        <h3>Can the arm reach your target?</h3>
+        <p>Run a phased pick-and-place cycle across a box, canister, or gear, or switch to manual kinematics to solve a custom target pose and inspect achieved error.</p>
+        <div class="metric-line">Verified: pad gap <code>1.60 u</code> · pallet landing <code>0.000 u</code> · missed grasps rejected</div>
+        <a class="link" href="./nexus.html" onclick="ensureGuest()">Launch NEXUS ↗</a>
       </div>
-      <div class="ec-body">
-        <div class="ec-num">ENGINE 01</div>
-        <div class="ec-name">SLAM</div>
-        <div class="ec-sub">LiDAR Mapping Simulator</div>
-        <p class="ec-desc">Simultaneous Localization and Mapping with 360° LiDAR raycasting, Bayesian occupancy grids, particle filter MCL, and autonomous frontier exploration. Three drive models, three pathfinding algorithms.</p>
-        <div class="ec-tags">
-          <span class="ec-tag">A* PATHFINDING</span>
-          <span class="ec-tag">PARTICLE FILTER</span>
-          <span class="ec-tag">LOOP CLOSURE</span>
-          <span class="ec-tag">3D POINT CLOUD</span>
-          <span class="ec-tag">MCL</span>
+      <figure class="preview">
+        <picture style="display:contents">
+          <source srcset="./sim-nexus.webp" type="image/webp">
+          <img src="./sim-nexus.png" alt="NEXUS 6-DOF pick-and-place simulator showing the compact task panel and robotic arm lifting the cargo box">
+        </picture>
+      </figure>
+    </article>
+    <article class="engine-row">
+      <div class="engine-copy">
+        <div class="engine-name"><b>SLAM</b><span>Mobile navigation</span></div>
+        <h3>How far does the robot’s estimated position drift?</h3>
+        <p>Drive through a mapped environment with live LiDAR scans and compare raw odometry against EKF sensor fusion and ground truth.</p>
+        <div class="metric-line">Replay: <code>3 m</code> route · <code>5%</code> encoder bias → <code>0.15 m</code> analytic odometry drift</div>
+        <a class="link" href="./slam.html" onclick="ensureGuest()">Launch SLAM ↗</a>
+      </div>
+      <figure class="preview">
+        <picture style="display:contents">
+          <source srcset="./sim-slam.webp" type="image/webp">
+          <img src="./sim-slam.png" alt="SLAM simulator showing the industrial AMR, live LiDAR rays, believed-pose drift ghost, and sensor controls">
+        </picture>
+      </figure>
+    </article>
+    <article class="engine-row">
+      <div class="engine-copy">
+        <div class="engine-name"><b>HIVE</b><span>Warehouse fleets</span></div>
+        <h3>Which dispatch strategy completes more orders?</h3>
+        <p>Send urgent orders to four autonomous robots, inspect each assignment, and compare four allocation policies on the same order stream.</p>
+        <div class="metric-line">Seed 42 (180 s): Nearest / Battery <code>34</code> vs Priority / Auction <code>32</code> orders</div>
+        <a class="link" href="./hive.html" onclick="ensureGuest()">Launch HIVE ↗</a>
+      </div>
+      <figure class="preview">
+        <picture style="display:contents">
+          <source srcset="./sim-hive.webp" type="image/webp">
+          <img src="./sim-hive.png" alt="HIVE 3D warehouse fleet simulator showing four lifting AMRs, instanced high-bay racking, and dispatch controls">
+        </picture>
+      </figure>
+    </article>
+  </div>
+</section>
+
+<section class="engineering" id="algos">
+  <div class="wrap section">
+    <div class="section-head">
+      <span class="sec-num">02</span>
+      <h2>Inside the simulation.</h2>
+    </div>
+    <div class="evidence-grid">
+      <div class="evidence-card">
+        <h3>How close did the arm get?</h3>
+        <p>Starting from the poised ready pose, damped least squares solved target <code>(12, 8, 0)</code> in 7 iterations. The error of <strong>0.0089 model units</strong> is the straight-line 3D distance between the requested point and the arm’s final unrounded wrist-flange position — about 2.2% of the 0.4-unit stop tolerance.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>NEXUS · Ready-pose inverse kinematics</caption>
+            <thead><tr><th scope="col">Pose</th><th scope="col">X</th><th scope="col">Y</th><th scope="col">Z</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Target</th><td>12.000</td><td>8.000</td><td>0.000</td></tr>
+              <tr><th scope="row">Achieved</th><td>11.993</td><td>7.997</td><td>-0.004</td></tr>
+            </tbody>
+          </table>
         </div>
-        <div class="ec-launch">
-          <a href="#" onclick="authGate('src/slam_landing.html');return false;" class="ec-launch-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display:inline-block;vertical-align:middle;margin-right:6px;" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>LAUNCH SLAM</a>
-          <span class="ec-status">LOGIN REQUIRED</span>
+        <a class="link" href="./nexus.html" onclick="ensureGuest()">Repeat with Solve IK ↗</a>
+      </div>
+
+      <div class="evidence-card">
+        <h3>Measured grasp &amp; release verification</h3>
+        <p>Pick-and-place lifts an object only after checking the actual rendered finger-pad positions in world space. On release, objects detach at their real world position and settle vertically.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>NEXUS · Automated Playwright checks</caption>
+            <thead><tr><th scope="col">Object</th><th scope="col">Pad gap</th><th scope="col">Outcome (x, y, z)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Box (8.0 kg)</th><td>1.60 u</td><td>8.500, 1.100, -4.500</td></tr>
+              <tr><th scope="row">Canister (6.0 kg)</th><td>1.24 u</td><td>8.500, 1.000, -4.500</td></tr>
+              <tr><th scope="row">Gear (4.5 kg)</th><td>2.10 u</td><td>8.500, 0.550, -4.500</td></tr>
+              <tr><th scope="row">Offset +1.80 u</th><td>Rejected</td><td>Left at 10.30, 0.80, 4.50</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
 
-    <!-- NEXUS -->
-    <div class="engine-card nexus reveal rd1" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){this.querySelector('.ec-launch-btn').click();}" onclick="this.querySelector('.ec-launch-btn').click();">
-      <div class="ec-bar"></div>
-      <div class="ec-canvas-wrap">
-        <canvas id="nexusCanvas" width="400" height="180"></canvas>
-        <div class="ec-canvas-label" style="color:var(--violet)">LIVE PREVIEW</div>
-      </div>
-      <div class="ec-body">
-        <div class="ec-num">ENGINE 02</div>
-        <div class="ec-name">NEXUS</div>
-        <div class="ec-sub">Robot Kinematics Engine</div>
-        <p class="ec-desc">6-DOF robot arm with forward/inverse kinematics, LSPB trajectory planning, Teach Mode, and dynamic torque analysis per joint.</p>
-        <div class="ec-tags">
-          <span class="ec-tag">FK / IK SOLVER</span>
-          <span class="ec-tag">TEACH MODE</span>
-          <span class="ec-tag">LSPB TRAJECTORY</span>
-          <span class="ec-tag">CCD IK SOLVER</span>
-          <span class="ec-tag">THREE.JS</span>
-        </div>
-        <div class="ec-launch">
-          <a href="#" onclick="authGate('src/nexus_landing.html');return false;" class="ec-launch-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display:inline-block;vertical-align:middle;margin-right:6px;" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>LAUNCH NEXUS</a>
-          <span class="ec-status">LOGIN REQUIRED</span>
-        </div>
-      </div>
+    <div class="charts-grid" aria-label="Measured solver and benchmark charts">
+      <figure class="chart-slot">
+        <div id="chart-ik"></div>
+        <figcaption>Measured from <code>solveIK_DLS()</code> in <code>nexus.html</code> (Ready pose → <code>(12, 8, 0)</code>); the ~1.2 u/iter slope reflects <code>maxStepCart = 1.2</code>.</figcaption>
+      </figure>
+      <figure class="chart-slot">
+        <div id="chart-drift"></div>
+        <figcaption>Sampled from <code>slam.html</code>’s 180-step open-room replay (5% bias, noise-free scans, robot-frame polar only). Split-and-merge TLS corners, Mahalanobis gating (<code>d² &lt; 9.21</code>), and Joseph-form covariance cut RMSE by 97.8% (σ = 1.5 px noisy self-test: <code>0.0170 m</code>, −80.4%).</figcaption>
+      </figure>
+      <figure class="chart-slot span-full">
+        <div id="chart-hive"></div>
+        <figcaption>Computed by <code>src/dispatch.js</code> (<code>seed 42 · 180 s</code>, isolated task assignment excluding traffic and charging).</figcaption>
+      </figure>
     </div>
 
-    <!-- HIVE -->
-    <div class="engine-card hive reveal rd2" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){this.querySelector('.ec-launch-btn').click();}" onclick="this.querySelector('.ec-launch-btn').click();">
-      <div class="ec-bar"></div>
-      <div class="ec-canvas-wrap">
-        <canvas id="hiveCanvas" width="400" height="180"></canvas>
-        <div class="ec-canvas-label" style="color:var(--amber)">LIVE PREVIEW</div>
-      </div>
-      <div class="ec-body">
-        <div class="ec-num">ENGINE 03</div>
-        <div class="ec-name">HIVE</div>
-        <div class="ec-sub">Swarm Logistics Simulator</div>
-        <p class="ec-desc">Multi-robot warehouse with 4 autonomous agents across 3 industrial scenarios — Warehouse, Assembly, and Mapping. Isometric 2.5D engine, battery management, collision avoidance, live analytics.</p>
-        <div class="ec-tags">
-          <span class="ec-tag">ISOMETRIC 2.5D</span>
-          <span class="ec-tag">BATTERY SIM</span>
-          <span class="ec-tag">TASK SCHEDULER</span>
-          <span class="ec-tag">FRONTIER EXPLORE</span>
-          <span class="ec-tag">HEATMAP</span>
-        </div>
-        <div class="ec-launch">
-          <a href="#" onclick="authGate('src/hive_landing.html');return false;" class="ec-launch-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display:inline-block;vertical-align:middle;margin-right:6px;" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>LAUNCH HIVE</a>
-          <span class="ec-status">LOGIN REQUIRED</span>
-        </div>
-      </div>
+    <div class="specs">
+      <details>
+        <summary>NEXUS · Arm kinematics &amp; singularity damping</summary>
+        <p>Includes joint jogging (2–6 DOF), forward and inverse kinematics, Denavit-Hartenberg editing, teach-and-play trajectories, payload and torque telemetry, and null-space posture optimization. Near kinematic singularities (when Yoshikawa manipulability drops toward zero), Levenberg-Marquardt damping keeps joint updates bounded so the arm stays stable instead of spiking in velocity.</p>
+        <a class="link" href="./src/nexus_landing.html" onclick="ensureGuest()">Explore NEXUS features →</a>
+      </details>
+      <details>
+        <summary>SLAM · LiDAR raycasting &amp; localization</summary>
+        <p>Casts rays client-side against environment walls with configurable noise to build a Bayesian log-odds occupancy grid in real time. Compare raw odometry against EKF sensor fusion and Monte Carlo particle localization, and plan routes with A* and Dijkstra in 3D (Bug2 and scan-matching loop closure live in the modular 2D source).</p>
+        <a class="link" href="./src/slam_landing.html" onclick="ensureGuest()">Explore SLAM features →</a>
+      </details>
+      <details>
+        <summary>HIVE · Space-Time A* &amp; dispatch benchmarks</summary>
+        <p>Coordinates four autonomous mobile robots using a space-time <code>(x, y, t)</code> vertex and edge reservation table so planned routes avoid head-on collisions and cell swaps. In the isolated seed-42, 180 s dispatch benchmark (excluding traffic and charging), Nearest and Battery-Aware completed 34 orders each (11.3/min), while Priority and Auction completed 32 each (10.7/min).</p>
+        <a class="link" href="./src/hive_landing.html" onclick="ensureGuest()">Explore HIVE features →</a>
+      </details>
+    </div>
+
+    <div class="limits-box">
+      <h3>Known limitations &amp; verification</h3>
+      <p>All three engines run client-side in a browser with WebGL 2.0 and hardware acceleration enabled; no account or backend is required. To keep the math inspectable: NEXUS is a kinematic simulation (no rigid-body solver), SLAM’s replay uses noise-free recorded scans with truth-assisted initialization (live mode adds uniform noise), and HIVE’s seed-42 comparison models dispatch without traffic or charging. Automated checks run via <code>npm run verify</code> (build, sitemap/404, 20 HTTP viewport tests), <code>npm run verify:engines</code>, and Playwright specs in <code>smoke/</code>.</p>
     </div>
   </div>
 </section>
 
-<!-- ALGORITHMS -->
-<section id="algos">
-  <div class="section-header reveal">
-    <div class="sh-accent">Algorithm Library</div>
-    <h2>Implemented From Scratch</h2>
-    <p>Every core algorithm is hand-coded in vanilla JavaScript.</p>
-    <div class="sh-rule"></div>
-  </div>
-
-  <div class="algo-grid">
-    <div class="algo-card ac-blue reveal"><span class="ac-icon" style="display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><div class="ac-name">A* PATHFINDING</div><p class="ac-desc">TypedArray-optimized with wall proximity penalties and diagonal movement.</p><span class="ac-loc">AStar.js + hive.html</span><span class="ac-go">→</span></div>
-    <div class="algo-card ac-blue reveal rd1"><span class="ac-icon" style="display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3l-7.6-7.6a2.828 2.828 0 1 0-4 4l7.6 7.6a2.828 2.828 0 1 0 4-4z"/><path d="M14.5 10.5l1 1"/><path d="M11.5 13.5l1 1"/><path d="M8.5 16.5l1 1"/></svg></span><div class="ac-name">DIJKSTRA'S</div><p class="ac-desc">Optimal shortest path without heuristic for guaranteed minimum cost.</p><span class="ac-loc">Dijkstra.js</span><span class="ac-go">→</span></div>
-    <div class="algo-card ac-blue reveal rd2"><span class="ac-icon" style="display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="14" x="8" y="6" rx="4"/><path d="m19 7-3 2"/><path d="m5 7 3 2"/><path d="m19 19-3-2"/><path d="m5 19 3-2"/><path d="M20 13h-4"/><path d="M4 13h4"/><path d="m9 4 1 2"/><path d="m15 4-1 2"/></svg></span><div class="ac-name">BUG2 ALGORITHM</div><p class="ac-desc">Reactive wall-following navigation for obstacle-dense environments.</p><span class="ac-loc">BugAlgorithm.js</span><span class="ac-go">→</span></div>
-    <div class="algo-card ac-blue reveal rd3"><span class="ac-icon" style="display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span><div class="ac-name">FRONTIER EXPLORE</div><p class="ac-desc">Autonomous frontier cell detection for complete unknown area mapping.</p><span class="ac-loc">FrontierExplorer.js</span><span class="ac-go">→</span></div>
-    <div class="algo-card ac-cyan reveal"><span class="ac-icon" style="display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg></span><div class="ac-name">BAYESIAN GRID</div><p class="ac-desc">Log-odds occupancy mapping with Bresenham ray voting for SLAM.</p><span class="ac-loc">Mapper.js</span><span class="ac-go">→</span></div>
-    <div class="algo-card ac-cyan reveal rd1"><span class="ac-icon" style="display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><div class="ac-name">PARTICLE FILTER</div><p class="ac-desc">Monte Carlo Localization with 50–500 configurable particles.</p><span class="ac-loc">ParticleFilter.js</span><span class="ac-go">→</span></div>
-    <div class="algo-card ac-cyan reveal rd2"><span class="ac-icon" style="display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></span><div class="ac-name">LOOP CLOSURE</div><p class="ac-desc">Scan-matching keyframe system for drift correction over long traversals.</p><span class="ac-loc">LoopClosureDetector.js</span><span class="ac-go">→</span></div>
-    <div class="algo-card ac-cyan reveal rd3"><span class="ac-icon" style="display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/></svg></span><div class="ac-name">LIDAR RAYCASTING</div><p class="ac-desc">2D raycasting with 30–360 rays, Gaussian noise, and ray visualization.</p><span class="ac-loc">Lidar.js</span><span class="ac-go">→</span></div>
-    <div class="algo-card ac-violet reveal"><span class="ac-icon" style="display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 9h.01"/><path d="M15 9h.01"/><path d="M9 15h6"/></svg></span><div class="ac-name">FORWARD KINEMATICS</div><p class="ac-desc">DH parameter chain evaluation for 2–6 configurable joint configurations.</p><span class="ac-loc">nexus.html</span><span class="ac-go">→</span></div>
-    <div class="algo-card ac-violet reveal rd1"><span class="ac-icon" style="display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><div class="ac-name">INVERSE KINEMATICS</div><p class="ac-desc">Numerical Jacobian IK solver for end-effector position targeting.</p><span class="ac-loc">nexus.html</span><span class="ac-go">→</span></div>
-    <div class="algo-card ac-violet reveal rd2"><span class="ac-icon" style="display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span><div class="ac-name">LSPB TRAJECTORY</div><p class="ac-desc">Linear Segment with Parabolic Blend for smooth joint trajectory planning.</p><span class="ac-loc">nexus.html</span><span class="ac-go">→</span></div>
-    <div class="algo-card ac-violet reveal rd3"><span class="ac-icon" style="display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l10 18H2Z"/></svg></span><div class="ac-name">YOSHIKAWA MANIPULABILITY</div><p class="ac-desc">Analytical dexterity index w = √(det(JJᵀ)) with Damped Least Squares IK singularity damping.</p><span class="ac-loc">nexus.html</span><span class="ac-go">→</span></div>
-    <div class="algo-card ac-amber reveal rd4"><span class="ac-icon" style="display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg></span><div class="ac-name">SPACE-TIME A* (MAPF)</div><p class="ac-desc">4D multi-agent path finding with dynamic corridor conflict resolution and priority yielding.</p><span class="ac-loc">hive.html</span><span class="ac-go">→</span></div>
-    <div class="algo-card ac-cyan reveal"><span class="ac-icon" style="display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><div class="ac-name">EKF SENSOR FUSION</div><p class="ac-desc">Extended Kalman Filter state estimation with 1σ/2σ/3σ dynamic covariance uncertainty ellipses.</p><span class="ac-loc">slam.html</span><span class="ac-go">→</span></div>
-  </div>
-</section>
-
-<!-- TECH STACK -->
-<section id="stack">
-  <div class="section-header reveal" style="text-align:center;">
-    <div class="sh-accent" style="justify-content:center;">TECHNOLOGY</div>
-    <h2>ZERO DEPENDENCIES. PURE WEB.</h2>
-    <p>EVERY PIXEL DRAWN WITH NATIVE BROWSER APIS</p>
-  </div>
-
-  <div class="stack-row reveal">
-    <span class="stack-chip"><span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>HTML5</span>
-    <span class="stack-chip"><span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg></span>CSS3</span>
-    <span class="stack-chip"><span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>Vanilla JS</span>
-    <span class="stack-chip"><span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span>Canvas 2D API</span>
-    <span class="stack-chip"><span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg></span>Three.js r183</span>
-    <span class="stack-chip"><span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>Chart.js 3.9.1</span>
-  </div>
-  <div class="stack-row reveal rd1">
-    <span class="stack-chip"><span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>Vite 7.3.1</span>
-    <span class="stack-chip"><span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>GSAP 3.12.2</span>
-    <span class="stack-chip"><span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>nipplejs</span>
-    <span class="stack-chip"><span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span>Web Audio API</span>
-    <span class="stack-chip"><span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v7.31L4.2 18.5a2 2 0 0 0 1.66 3h12.28a2 2 0 0 0 1.66-3L14 9.31V2"/><line x1="8.5" y1="2" x2="15.5" y2="2"/></svg></span>Playwright E2E</span>
-    <span class="stack-chip"><span class="si"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L2 20h20L12 2z"/></svg></span>Vercel Deploy</span>
-  </div>
-
-  <div class="circuit reveal rd2">
-    <div class="cline"></div><div class="cdot"></div>
-    <div class="cnode"></div><div class="cdot"></div>
-    <div class="cnode"></div><div class="cdot"></div>
-    <div class="cnode"></div><div class="cdot"></div>
-    <div class="cline"></div>
-  </div>
-</section>
-
-<!-- META / CTA -->
-<section id="meta">
-  <div class="meta-left reveal">
-    <h2>READY<br>TO RUN?</h2>
-    <p>Open the Hub, authenticate with any credentials, and choose your simulation engine. No setup required — the entire platform runs in your browser.</p>
-    <div class="meta-links">
-      <a href="#" class="meta-link" onclick="(function(e){e.preventDefault();var s=typeof getSession==='function'&&getSession();if(s)openHub(s);else openLogin();})(event)"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display:inline-block;vertical-align:middle;margin-right:6px;" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>LAUNCH HUB</a>
-      <a href="https://github.com/Yashs2024/Slam-lidar-simulator" class="meta-link" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:6px;" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>GITHUB</a>
-      <a href="https://www.linkedin.com/in/yash-surve-3b6a72253" class="meta-link" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;margin-right:6px;" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>LINKEDIN</a>
+<section class="wrap section about" id="contact">
+  <div class="about-decisions">
+    <div class="section-head">
+      <span class="sec-num">03</span>
+      <h2>About the project</h2>
     </div>
-    <div class="meta-note">Sign in or create a free account to access all simulators</div>
+    <p>I built VectraSim over nine months to study three robotics problems directly in the browser: manipulator kinematics and grasping, mobile localization, and multi-robot task allocation. Key engineering decisions:</p>
+    <ul class="decision-list">
+      <li><strong>Zero-framework ES modules + Three.js</strong> so anyone can launch all three engines immediately without installing ROS or creating an account.</li>
+      <li><strong>World-space grasp verification over timer hacks</strong> after discovering the original objects sat outside vertical-wrist reach — replacing forced attachment with exact wrist-decoupled IK, pad checks, and honest miss reporting.</li>
+      <li><strong>Automated checks behind every claim</strong> with deterministic replay/benchmark scripts and Playwright WebGL verification across desktop and mobile.</li>
+    </ul>
   </div>
-  <div class="info-card reveal rd1">
-    <div class="ic-title">PROJECT MANIFEST</div>
-    <div class="kv"><span class="k">Platform</span><span class="v c">VectraSim Suite v3.0</span></div>
-    <div class="kv"><span class="k">Engine 01</span><span class="v b">SLAM Simulator</span></div>
-    <div class="kv"><span class="k">Engine 02</span><span class="v vi">NEXUS Arm Engine</span></div>
-    <div class="kv"><span class="k">Engine 03</span><span class="v a">HIVE Logistics</span></div>
-    <div class="kv"><span class="k">Build Tool</span><span class="v">Vite 7.3.1</span></div>
-    <div class="kv"><span class="k">Renderer</span><span class="v">Canvas 2D + Three.js</span></div>
-    <div class="kv"><span class="k">Auth</span><span class="v">Mock (sessionStorage)</span></div>
-    <div class="kv"><span class="k">Deploy</span><span class="v">Vercel Static</span></div>
-    <div class="kv"><span class="k">Author</span><span class="v c">Yash Surve</span></div>
-    <div class="kv"><span class="k">Status</span><span class="v g">OPERATIONAL</span></div>
-  </div>
+  <aside class="builder-card">
+    <span class="builder-kicker">Built by</span>
+    <h3>Yash Surve</h3>
+    <p class="builder-role">B.E. Automation &amp; Robotics · MESWCOE, Pune</p>
+    <p class="builder-avail">Graduating in 4 months — seeking Robotics Software, Simulation &amp; Autonomy roles in Pune, Bengaluru, Mumbai, and across India.</p>
+    <div class="builder-actions">
+      <a class="builder-btn primary-dark" href="https://github.com/Yashs2024/robotic-Slam-lidar-simulator">GitHub Repository ↗</a>
+      <a class="builder-btn" href="https://www.linkedin.com/in/yash-surve-3b6a72253">LinkedIn ↗</a>
+      <a class="builder-btn" href="mailto:yashusurve2005@gmail.com">Email Yash ↗</a>
+    </div>
+  </aside>
 </section>
-
-<!-- AUTH MODAL (Sign In / Sign Up) -->
+</main>
+<footer class="wrap foot">VectraSim <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></footer>
 <div id="login-overlay">
   <div class="login-box">
     <div class="login-corner tl"></div><div class="login-corner tr"></div>
     <div class="login-corner bl"></div><div class="login-corner br"></div>
     <button class="login-close" id="login-close-btn" aria-label="Close modal"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
 
-    <div class="login-logo">VECTRASIM</div>
+    <div class="login-logo">VectraSim</div>
 
     <!-- Tabs -->
     <div class="auth-tabs" role="tablist">
-      <button class="auth-tab active" id="tab-signin" role="tab" aria-selected="true" onclick="switchTab('signin')">SIGN IN</button>
-      <button class="auth-tab" id="tab-signup" role="tab" aria-selected="false" onclick="switchTab('signup')">SIGN UP</button>
+      <button class="auth-tab active" id="tab-signin" role="tab" aria-selected="true" onclick="switchTab('signin')">Sign in</button>
+      <button class="auth-tab" id="tab-signup" role="tab" aria-selected="false" onclick="switchTab('signup')">Create account</button>
       <div class="auth-tab-ink" id="auth-tab-ink"></div>
     </div>
 
     <!-- Sign In Form -->
     <div id="form-signin">
-      <div class="login-sub">WELCOME BACK, OPERATOR</div>
+      <div class="login-sub">Optional account for saving custom DH configurations. Guests can launch all simulators directly.</div>
       <div class="login-field">
-        <label>EMAIL ADDRESS</label>
+        <label for="si-email">Email address</label>
         <input type="email" id="si-email" placeholder="you@example.com" autocomplete="email">
       </div>
       <div class="login-field">
-        <label>PASSWORD</label>
+        <label for="si-pass">Password</label>
         <div class="pw-wrap">
           <input type="password" id="si-pass" placeholder="Your password" autocomplete="current-password">
           <button type="button" class="pw-toggle" onclick="togglePwVis('si-pass',this)" aria-label="Show password" tabindex="-1">
@@ -908,24 +321,24 @@ footer{padding:20px 80px;border-top:1px solid var(--border);display:flex;align-i
         </div>
       </div>
       <div class="login-err" id="si-err"></div>
-      <button class="login-btn" id="si-submit"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display:inline-block;vertical-align:middle;margin-right:6px;" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>SIGN IN</button>
-      <button type="button" class="login-btn" id="btn-guest-access" style="margin-top:10px;background:rgba(0,245,255,0.12);color:var(--cyan);border:1px solid rgba(0,245,255,0.4);"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;display:inline-block;vertical-align:middle;" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>QUICK DEMO / GUEST ACCESS</button>
-      <div class="login-note">No account? <span class="auth-switch-link" onclick="switchTab('signup')">Create one &rarr;</span></div>
+      <button class="login-btn" id="si-submit">Sign in</button>
+      <button type="button" class="login-btn" id="btn-guest-access">Continue as guest</button>
+      <div class="login-note">No account? <span class="auth-switch-link" onclick="switchTab('signup')">Create one →</span></div>
     </div>
 
     <!-- Sign Up Form -->
     <div id="form-signup" style="display:none">
-      <div class="login-sub">CREATE YOUR ACCOUNT</div>
+      <div class="login-sub">Create an optional account to save custom configurations.</div>
       <div class="login-field">
-        <label>FULL NAME</label>
-        <input type="text" id="su-name" placeholder="Yash Surve" autocomplete="name">
+        <label for="su-name">Full name</label>
+        <input type="text" id="su-name" placeholder="Your name" autocomplete="name">
       </div>
       <div class="login-field">
-        <label>EMAIL ADDRESS</label>
+        <label for="su-email">Email address</label>
         <input type="email" id="su-email" placeholder="you@example.com" autocomplete="email">
       </div>
       <div class="login-field">
-        <label>PASSWORD</label>
+        <label for="su-pass">Password</label>
         <div class="pw-wrap">
           <input type="password" id="su-pass" placeholder="Min 6 characters" autocomplete="new-password">
           <button type="button" class="pw-toggle" onclick="togglePwVis('su-pass',this)" aria-label="Show password" tabindex="-1">
@@ -934,7 +347,7 @@ footer{padding:20px 80px;border-top:1px solid var(--border);display:flex;align-i
         </div>
       </div>
       <div class="login-field">
-        <label>CONFIRM PASSWORD</label>
+        <label for="su-pass2">Confirm password</label>
         <div class="pw-wrap">
           <input type="password" id="su-pass2" placeholder="Repeat password" autocomplete="new-password">
           <button type="button" class="pw-toggle" onclick="togglePwVis('su-pass2',this)" aria-label="Show password" tabindex="-1">
@@ -943,8 +356,8 @@ footer{padding:20px 80px;border-top:1px solid var(--border);display:flex;align-i
         </div>
       </div>
       <div class="login-err" id="su-err"></div>
-      <button class="login-btn" id="su-submit"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display:inline-block;vertical-align:middle;margin-right:6px;" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>CREATE ACCOUNT</button>
-      <div class="login-note">Already registered? <span class="auth-switch-link" onclick="switchTab('signin')">Sign in &rarr;</span></div>
+      <button class="login-btn" id="su-submit">Create account</button>
+      <div class="login-note">Already registered? <span class="auth-switch-link" onclick="switchTab('signin')">Sign in →</span></div>
     </div>
   </div>
 </div>
@@ -953,102 +366,39 @@ footer{padding:20px 80px;border-top:1px solid var(--border);display:flex;align-i
 <div id="hub-overlay">
   <div class="hub-inner">
     <div class="hub-header">
-      <div class="hub-greeting" id="hub-greeting">WELCOME BACK, OPERATOR</div>
-      <div class="hub-title">SELECT ENGINE</div>
-      <div class="hub-sub">CHOOSE YOUR SIMULATION ENVIRONMENT</div>
+      <div class="hub-greeting" id="hub-greeting">VectraSim</div>
+      <div class="hub-title">Choose a simulator</div>
+      <div class="hub-sub">Pick an environment to launch directly in your browser.</div>
     </div>
     <div class="hub-cards">
       <a href="src/slam_landing.html" class="hub-card hc-slam">
         <div class="hc-bar"></div>
         <div class="hc-icon" style="color:var(--blue);display:flex;align-items:center;justify-content:center;"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke-opacity="0.3"/><circle cx="12" cy="12" r="6" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><path d="M12 12l6-6" stroke="currentColor" stroke-width="2"/><path d="m19 5 2-2"/></svg></div>
-        <div class="hc-num">ENGINE 01</div>
+        <div class="hc-num">01 · Mobile Navigation</div>
         <div class="hc-name">SLAM</div>
-        <p class="hc-desc">LiDAR mapping, Monte Carlo localization, frontier exploration, and three pathfinding algorithms.</p>
-        <span class="hc-go"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display:inline-block;vertical-align:middle;margin-right:6px;" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>LAUNCH SLAM</span>
+        <p class="hc-desc">LiDAR mapping, Monte Carlo localization, frontier exploration, and A* and Dijkstra.</p>
+        <span class="hc-go"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display:inline-block;vertical-align:middle;margin-right:6px;" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Open SLAM</span>
       </a>
       <a href="src/nexus_landing.html" class="hub-card hc-nexus">
         <div class="hc-bar"></div>
         <div class="hc-icon" style="color:var(--violet);display:flex;align-items:center;justify-content:center;"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="19" width="16" height="3" rx="1"/><circle cx="12" cy="16" r="3"/><line x1="12" y1="13" x2="12" y2="9"/><circle cx="12" cy="8" r="2.5"/><line x1="14.5" y1="8" x2="19" y2="5"/><circle cx="19.5" cy="4.5" r="2"/><path d="M19 2l3 3M21 2l-3 3"/></svg></div>
-        <div class="hc-num">ENGINE 02</div>
+        <div class="hc-num">02 · Arm Kinematics</div>
         <div class="hc-name">NEXUS</div>
         <p class="hc-desc">6-DOF robot arm with forward/inverse kinematics, LSPB trajectory planning, and Teach Mode.</p>
-        <span class="hc-go"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display:inline-block;vertical-align:middle;margin-right:6px;" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>LAUNCH NEXUS</span>
+        <span class="hc-go"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display:inline-block;vertical-align:middle;margin-right:6px;" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Open NEXUS</span>
       </a>
       <a href="src/hive_landing.html" class="hub-card hc-hive">
         <div class="hc-bar"></div>
         <div class="hc-icon" style="color:var(--amber);display:flex;align-items:center;justify-content:center;"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/><circle cx="12" cy="7" r="1.5" fill="currentColor"/><circle cx="7" cy="14" r="1.5" fill="currentColor"/><circle cx="17" cy="14" r="1.5" fill="currentColor"/></svg></div>
-        <div class="hc-num">ENGINE 03</div>
+        <div class="hc-num">03 · Warehouse Fleets</div>
         <div class="hc-name">HIVE</div>
-        <p class="hc-desc">Multi-robot warehouse logistics with isometric 2.5D rendering, battery sim, and task scheduling.</p>
-        <span class="hc-go"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display:inline-block;vertical-align:middle;margin-right:6px;" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>LAUNCH HIVE</span>
+        <p class="hc-desc">Multi-robot warehouse logistics with 3D rendering, battery sim, and task scheduling.</p>
+        <span class="hc-go"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display:inline-block;vertical-align:middle;margin-right:6px;" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Open HIVE</span>
       </a>
     </div>
-    <button class="hub-signout" id="hub-signout"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;display:inline-block;vertical-align:middle;" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>SIGN OUT</button>
+    <button class="hub-signout" id="hub-signout"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;display:inline-block;vertical-align:middle;" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign out</button>
   </div>
 </div>
-
-<!-- CONTACT / CONNECT SECTION -->
-<section id="contact" style="padding:80px;background:var(--bg);border-top:1px solid var(--border);">
-  <div style="max-width:900px;margin:0 auto;text-align:center;">
-    <div class="sh-accent" style="justify-content:center;margin-bottom:12px;">CONNECT</div>
-    <h2 style="font-family:var(--font-display);font-size:clamp(28px,4vw,40px);font-weight:900;letter-spacing:4px;color:var(--text);margin-bottom:12px;">GET IN TOUCH</h2>
-    <p style="font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:2px;color:var(--muted);margin-bottom:52px;">OPEN TO COLLABORATIONS, FEEDBACK, AND OPPORTUNITIES</p>
-
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:720px;margin:0 auto 52px;">
-      <!-- GitHub -->
-      <a href="https://github.com/Yashs2024" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:14px;padding:32px 20px;border:1px solid var(--border);background:var(--bg3);transition:all 0.3s;position:relative;overflow:hidden;" class="contact-card">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-        <div>
-          <div style="font-family:var(--font-display);font-size: var(--text-sm);font-weight:700;letter-spacing:2px;color:var(--cyan);margin-bottom:4px;">GITHUB</div>
-          <div style="font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:1px;color:var(--muted);">@Yashs2024</div>
-        </div>
-      </a>
-
-      <!-- LinkedIn -->
-      <a href="https://www.linkedin.com/in/yash-surve-3b6a72253" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:14px;padding:32px 20px;border:1px solid var(--border);background:var(--bg3);transition:all 0.3s;position:relative;overflow:hidden;" class="contact-card">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-        <div>
-          <div style="font-family:var(--font-display);font-size: var(--text-sm);font-weight:700;letter-spacing:2px;color:var(--blue);margin-bottom:4px;">LINKEDIN</div>
-          <div style="font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:1px;color:var(--muted);">Yash Surve</div>
-        </div>
-      </a>
-
-      <!-- Email -->
-      <a href="mailto:yashusurve2005@gmail.com" style="text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:14px;padding:32px 20px;border:1px solid var(--border);background:var(--bg3);transition:all 0.3s;position:relative;overflow:hidden;" class="contact-card">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--violet)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        <div>
-          <div style="font-family:var(--font-display);font-size: var(--text-sm);font-weight:700;letter-spacing:2px;color:var(--violet);margin-bottom:4px;">CONTACT</div>
-          <div style="font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:1px;color:var(--muted);word-break:break-all;overflow-wrap:anywhere;">yashusurve2005@gmail.com</div>
-        </div>
-      </a>
-    </div>
-  </div>
-</section>
-
-<style>
-.contact-card:hover{transform:translateY(-6px);border-color:rgba(0,245,255,0.25);box-shadow:0 16px 48px rgba(0,0,0,0.5);}
-.contact-card:nth-child(1):hover{border-color:rgba(0,245,255,0.3);box-shadow:0 16px 48px rgba(0,0,0,0.5),0 0 20px rgba(0,245,255,0.08);}
-.contact-card:nth-child(2):hover{border-color:rgba(59,130,246,0.3);box-shadow:0 16px 48px rgba(0,0,0,0.5),0 0 20px rgba(59,130,246,0.08);}
-.contact-card:nth-child(3):hover{border-color:rgba(155,93,229,0.3);box-shadow:0 16px 48px rgba(0,0,0,0.5),0 0 20px rgba(155,93,229,0.08);}
-@media(max-width:640px){
-  #contact{padding:60px 24px;}
-  #contact>div>div:nth-child(4){grid-template-columns:1fr;}
-  .engine-cards{grid-template-columns:1fr;}
-}
-</style>
-
-<footer class="site-footer">
-  <span style="font-family:var(--font-display);font-size:var(--text-md);font-weight:900;color:var(--cyan);letter-spacing:4px;text-shadow:0 0 20px rgba(0,245,255,0.3);">VECTRASIM</span>
-  <div style="display:flex;gap:20px;align-items:center;">
-    <a href="privacy.html" style="font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:2px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--muted)'">PRIVACY</a>
-    <a href="terms.html" style="font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:2px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--muted)'">TERMS</a>
-    <a href="https://github.com/Yashs2024" target="_blank" rel="noopener noreferrer" style="font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:2px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='var(--cyan)'" onmouseout="this.style.color='var(--muted)'">GITHUB</a>
-    <a href="https://www.linkedin.com/in/yash-surve-3b6a72253" target="_blank" rel="noopener noreferrer" style="font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:2px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='var(--blue)'" onmouseout="this.style.color='var(--muted)'">LINKEDIN</a>
-    <a href="mailto:yashusurve2005@gmail.com" style="font-family:var(--font-mono);font-size: var(--text-sm);letter-spacing:2px;color:var(--muted);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='var(--violet)'" onmouseout="this.style.color='var(--muted)'">CONTACT</a>
-  </div>
-  <span style="font-family:var(--font-mono);font-size: var(--text-sm);color:rgba(0,245,255,0.3);letter-spacing:1px;">BUILD v3.0.0 · VITE + VERCEL</span>
-</footer>
-
 <script>
 // ══════════════════════════
 // VECTRASIM AUTH SYSTEM v2.1
@@ -1096,9 +446,16 @@ function getSession() {
     return s || null;
   } catch(e) { return null; }
 }
+function ensureGuest() {
+  const existing = getSession();
+  if (existing) return existing;
+  const guest = {id:'guest-'+Date.now(), name:'OPERATOR', email:'guest@vectrasim.local', isGuest:true};
+  saveSession(guest);
+  return guest;
+}
 function saveSession(user) {
   // Store only non-sensitive metadata — JWT token is intentionally NOT stored client-side
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id: user.id, name: user.name, email: user.email, ts: Date.now() }));
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id: user.id, name: user.name, email: user.email, isGuest: Boolean(user.isGuest), ts: Date.now() }));
 }
 function clearSession() { sessionStorage.removeItem(SESSION_KEY); }
 
@@ -1112,8 +469,8 @@ function closeLogin() {
   _authTarget = null;
 }
 function openHub(user) {
-  const name = (user.name || user.email.split('@')[0]).toUpperCase();
-  document.getElementById('hub-greeting').textContent = `WELCOME, ${name}`;
+  const display = user.name || user.email.split('@')[0];
+  document.getElementById('hub-greeting').textContent = (user.isGuest || user.id?.startsWith('guest-')) ? 'VectraSim' : `Welcome back, ${display}`;
   document.getElementById('hub-overlay').classList.add('open');
   updateNavForLoggedIn(user);
 }
@@ -1142,7 +499,7 @@ function updateNavForLoggedIn(user) {
   const btn = document.getElementById('nav-enter');
   const si = document.getElementById('nav-signin');
   if(btn) { btn.textContent = 'HUB'; btn.onclick = (e) => { e.preventDefault(); openHub(user); }; }
-  if(si) { si.textContent = 'SIGN OUT'; si.onclick = (e) => { e.preventDefault(); doSignOut(); }; }
+  if(si) si.textContent = user.isGuest || user.id?.startsWith('guest-') ? 'Sign in' : 'Sign out';
 }
 async function doSignOut() {
   try {
@@ -1152,7 +509,7 @@ async function doSignOut() {
   const btn = document.getElementById('nav-enter');
   const si = document.getElementById('nav-signin');
   if(btn) { btn.textContent = 'ENTER HUB'; btn.onclick = null; }
-  if(si) { si.textContent = 'SIGN IN'; si.onclick = null; }
+  if(si) { si.textContent = 'Sign in'; si.onclick = null; }
   closeHub();
 }
 
@@ -1165,7 +522,8 @@ window.authGate = function(url) {
     window.location.href = safeUrl;
   } else {
     _authTarget = safeUrl;
-    openLogin(safeUrl);
+    ensureGuest();
+    window.location.href = safeUrl;
   }
 };
 
@@ -1175,7 +533,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (session) {
       setTimeout(() => openHub(session), 100);
     } else {
-      setTimeout(() => openLogin(), 100);
+      setTimeout(() => openHub(ensureGuest()), 100);
     }
   }
 });
@@ -1399,7 +757,7 @@ document.getElementById('hub-signout').addEventListener('click', doSignOut);
     const localSess = getSession();
     if (localSess) {
       updateNavForLoggedIn(localSess);
-      openHub(localSess);
+
       // In background, silently refresh the Supabase server session
       try {
         if (window.supabase) {
@@ -1442,679 +800,55 @@ document.getElementById('hub-signout').addEventListener('click', doSignOut);
 })();
 
 // Wire ENTER HUB / SIGN IN nav buttons (initial state — not logged in)
-document.getElementById('nav-enter').addEventListener('click', e => {
-  e.preventDefault();
-  const s = getSession();
-  if (s) openHub(s); else openLogin();
-});
+
 document.getElementById('nav-signin').addEventListener('click', e => {
   e.preventDefault();
   const s = getSession();
-  if (s) doSignOut(); else openLogin();
+  if (s && !s.isGuest && !s.id?.startsWith('guest-')) doSignOut(); else openLogin();
 });
-
-// Wire Donate modal
-const dModal = document.getElementById('donateModal');
-const dBox = dModal.querySelector('div');
-document.getElementById('btnDonate').addEventListener('click', (e) => {
-  e.preventDefault();
-  dModal.style.display = 'flex';
-  setTimeout(() => {
-    dModal.style.opacity = '1';
-    dBox.style.transform = 'scale(1)';
-  }, 10);
-});
-const closeDModal = () => {
-  dModal.style.opacity = '0';
-  dBox.style.transform = 'scale(0.9)';
-  setTimeout(() => {
-    dModal.style.display = 'none';
-  }, 300);
-};
-document.getElementById('donateClose').addEventListener('click', closeDModal);
-dModal.addEventListener('click', (e) => {
-  if (e.target === dModal) closeDModal();
-});
-
-// Wire hero buttons
-document.querySelectorAll('.btn-cyan').forEach(el => {
-  if ((el.textContent || '').includes('ENTER HUB') || (el.textContent || '').includes('LAUNCH HUB')) {
-    el.addEventListener('click', e => { e.preventDefault(); const s=getSession(); if(s) openHub(s); else openLogin(); });
-  }
-});
-document.querySelectorAll('.meta-link').forEach(el => {
-  if ((el.textContent || '').includes('LAUNCH HUB')) {
-    el.addEventListener('click', e => { e.preventDefault(); const s=getSession(); if(s) openHub(s); else openLogin(); });
-  }
-});
-
-// ── CURSOR ──
-const cursor=document.getElementById('cursor');
-const ring=document.getElementById('cursor-ring');
-let mx=0,my=0,rx=0,ry=0;
-document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
-(function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);})();
-document.querySelectorAll('a,button,.engine-card,.algo-card,.stack-chip').forEach(el=>{
-  el.addEventListener('mouseenter',()=>{cursor.style.transform='translate(-50%,-50%) scale(2.5)';ring.style.transform='translate(-50%,-50%) scale(1.5)';ring.style.borderColor='rgba(0,245,255,0.8)';});
-  el.addEventListener('mouseleave',()=>{cursor.style.transform='translate(-50%,-50%) scale(1)';ring.style.transform='translate(-50%,-50%) scale(1)';ring.style.borderColor='rgba(0,245,255,0.5)';});
-});
-
-// ── NAV SHOW ON SCROLL ──
-// Nav starts visible. When hero is fully in view (at top), we dim it via hidden-nav so it
-// doesn't compete visually with the hero title. It becomes fully opaque once user scrolls past.
-const nav=document.getElementById('nav');
-const heroEl=document.getElementById('hero');
-nav.classList.add('hidden-nav'); // start hidden on the hero viewport
-new IntersectionObserver(entries=>{
-  if(entries[0].isIntersecting){
-    nav.classList.add('hidden-nav');
-    nav.classList.remove('show');
-  } else {
-    nav.classList.remove('hidden-nav');
-    nav.classList.add('show');
-  }
-},{threshold:0.1}).observe(heroEl);
-
-// ── REVEAL OBSERVER ──
-const revEls=document.querySelectorAll('.reveal');
-const revObs=new IntersectionObserver(entries=>{
-  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revObs.unobserve(e.target);}});
-},{threshold:0.12});
-revEls.forEach(el=>revObs.observe(el));
-
-// ── STAT COUNTERS ──
-const statVals=document.querySelectorAll('.stat-val[data-target]');
-const stObs=new IntersectionObserver(entries=>{
-  entries.forEach(e=>{
-    if(!e.isIntersecting)return;
-    const el=e.target,t=+el.dataset.target;
-    let s=null;
-    function ct(ts){
-      if(!s)s=ts;
-      const p=Math.min((ts-s)/900,1);
-      el.textContent=Math.floor(p*t);
-      if(p<1)requestAnimationFrame(ct);
-    }
-    requestAnimationFrame(ct);
-    stObs.unobserve(el);
-  });
-},{threshold:0.5});
-statVals.forEach(el=>stObs.observe(el));
-
-// ══════════════════════════
-//  HERO CANVAS — tri-panel
-// ══════════════════════════
-(function(){
-  const cv=document.getElementById('heroCanvas');
-  const ctx=cv.getContext('2d');
-  let W,H;
-
-  function resize(){
-    W=cv.parentElement.clientWidth;H=cv.parentElement.clientHeight;
-    cv.width=W;cv.height=H;
-  }
-  resize();window.addEventListener('resize',resize);
-
-  // SLAM particles
-  const rays=[];for(let i=0;i<64;i++)rays.push({a:Math.random()*Math.PI*2,len:20+Math.random()*80,noise:Math.random()*6-3});
-  const slamBot={x:0,y:0,angle:0,speed:0.6,trail:[]};
-  const mapCells=new Map();
-  
-  // NEXUS arm joints
-  const joints=[
-    {angle:0,speed:0.008,len:40},{angle:0.5,speed:-0.012,len:35},
-    {angle:-0.3,speed:0.009,len:28},{angle:0.8,speed:-0.007,len:22},
-    {angle:-0.4,speed:0.011,len:16},{angle:0.2,speed:-0.009,len:10},
-  ];
-
-  // HIVE bots
-  const hiveBots=[
-    {x:0.1,y:0.2,tx:0.6,ty:0.5,color:'#1E90FF',trail:[]},
-    {x:0.8,y:0.1,tx:0.3,ty:0.7,color:'#00E676',trail:[]},
-    {x:0.3,y:0.8,tx:0.7,ty:0.3,color:'#FF6B35',trail:[]},
-    {x:0.7,y:0.7,tx:0.2,ty:0.4,color:'#B44FFF',trail:[]},
-  ];
-
-  let t=0;
-
-  function drawSLAM(ox,oy,pw,ph){
-    // BG
-    ctx.fillStyle='#020408';ctx.fillRect(ox,oy,pw,ph);
-    // Grid
-    ctx.strokeStyle='rgba(59,130,246,0.06)';ctx.lineWidth=0.5;
-    for(let x=ox;x<ox+pw;x+=16){ctx.beginPath();ctx.moveTo(x,oy);ctx.lineTo(x,oy+ph);ctx.stroke();}
-    for(let y=oy;y<oy+ph;y+=16){ctx.beginPath();ctx.moveTo(ox,y);ctx.lineTo(ox+pw,y);ctx.stroke();}
-    
-    // Robot position
-    const bx=ox+pw*0.45+Math.sin(t*0.4)*pw*0.25;
-    const by=oy+ph*0.5+Math.cos(t*0.3)*ph*0.25;
-    slamBot.x=bx;slamBot.y=by;
-    
-    // Map cells
-    if(Math.random()<0.3){
-      const cx=Math.floor((bx-ox)/16)*16+ox;
-      const cy=Math.floor((by-oy)/16)*16+oy;
-      for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++){
-        mapCells.set(`${cx+dx*16},${cy+dy*16}`,Math.random()>0.3?0.6:0.2);
-      }
-    }
-    mapCells.forEach((v,k)=>{
-      const [x,y]=k.split(',').map(Number);
-      if(x>=ox&&x<ox+pw-16&&y>=oy&&y<oy+ph-16){
-        ctx.fillStyle=`rgba(59,130,246,${v*0.3})`;ctx.fillRect(x,y,15,15);
-      }
-    });
-    
-    // LiDAR rays
-    rays.forEach((r,i)=>{
-      r.a+=0.003;
-      const ex=bx+Math.cos(r.a)*(r.len+Math.sin(t*2+i)*r.noise);
-      const ey=by+Math.sin(r.a)*(r.len+Math.sin(t*2+i)*r.noise);
-      if(ex<ox||ex>ox+pw||ey<oy||ey>oy+ph)return;
-      ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(ex,ey);
-      ctx.strokeStyle=`rgba(59,130,246,${0.15+Math.random()*0.1})`;ctx.lineWidth=0.7;ctx.stroke();
-      ctx.beginPath();ctx.arc(ex,ey,1.5,0,Math.PI*2);
-      ctx.fillStyle='rgba(59,130,246,0.7)';ctx.fill();
-    });
-    
-    // Trail
-    slamBot.trail.push({x:bx,y:by});if(slamBot.trail.length>40)slamBot.trail.shift();
-    if(slamBot.trail.length>1){
-      ctx.beginPath();ctx.moveTo(slamBot.trail[0].x,slamBot.trail[0].y);
-      slamBot.trail.forEach(p=>ctx.lineTo(p.x,p.y));
-      ctx.strokeStyle='rgba(0,245,255,0.2)';ctx.lineWidth=1.5;ctx.setLineDash([3,4]);ctx.stroke();ctx.setLineDash([]);
-    }
-    // Robot
-    ctx.beginPath();ctx.arc(bx,by,7,0,Math.PI*2);
-    ctx.fillStyle='#3b82f6';ctx.shadowBlur=20;ctx.shadowColor='#3b82f6';ctx.fill();ctx.shadowBlur=0;
-    
-    // Label
-    ctx.font=`8px 'Share Tech Mono'`;ctx.fillStyle='rgba(59,130,246,0.7)';ctx.textAlign='left';
-    ctx.fillText('SLAM ENGINE',ox+8,oy+14);
-    ctx.fillStyle='rgba(59,130,246,0.4)';ctx.fillText('LIDAR • MCL • A*',ox+8,oy+24);
-  }
-
-  function drawNEXUS(ox,oy,pw,ph){
-    ctx.fillStyle='#030209';ctx.fillRect(ox,oy,pw,ph);
-    // Grid
-    ctx.strokeStyle='rgba(155,93,229,0.06)';ctx.lineWidth=0.5;
-    for(let x=ox;x<ox+pw;x+=20){ctx.beginPath();ctx.moveTo(x,oy);ctx.lineTo(x,oy+ph);ctx.stroke();}
-    for(let y=oy;y<oy+ph;y+=20){ctx.beginPath();ctx.moveTo(ox,y);ctx.lineTo(ox+pw,y);ctx.stroke();}
-    
-    // Base
-    const bx=ox+pw/2,by=oy+ph*0.75;
-    ctx.beginPath();ctx.rect(bx-20,by,40,8);
-    ctx.fillStyle='rgba(155,93,229,0.3)';ctx.shadowBlur=12;ctx.shadowColor='#9B5DE5';ctx.fill();ctx.shadowBlur=0;
-    
-    // Arm segments
-    joints.forEach(j=>j.angle+=j.speed);
-    let ax=bx,ay=by,cumAngle=-Math.PI/2;
-    joints.forEach((j,i)=>{
-      cumAngle+=j.angle+Math.sin(t*0.5+i)*0.3;
-      const ex=ax+Math.cos(cumAngle)*j.len,ey=ay+Math.sin(cumAngle)*j.len;
-      // Segment
-      ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ex,ey);
-      ctx.strokeStyle=`rgba(155,93,229,${0.8-i*0.1})`;ctx.lineWidth=4-i*0.4;
-      ctx.shadowBlur=8;ctx.shadowColor='#9B5DE5';ctx.stroke();ctx.shadowBlur=0;
-      // Joint
-      ctx.beginPath();ctx.arc(ax,ay,3.5-i*0.3,0,Math.PI*2);
-      ctx.fillStyle='#9B5DE5';ctx.shadowBlur=12;ctx.shadowColor='#9B5DE5';ctx.fill();ctx.shadowBlur=0;
-      ax=ex;ay=ey;
-    });
-    // End effector
-    ctx.beginPath();ctx.arc(ax,ay,5,0,Math.PI*2);
-    ctx.fillStyle='#00F5FF';ctx.shadowBlur=16;ctx.shadowColor='#00F5FF';ctx.fill();ctx.shadowBlur=0;
-    
-    // Boids swarm
-    for(let i=0;i<8;i++){
-      const boidX=ox+pw*0.5+Math.cos(t*0.4+i*0.8)*pw*0.3;
-      const boidY=oy+ph*0.3+Math.sin(t*0.3+i*0.7)*ph*0.2;
-      ctx.beginPath();ctx.arc(boidX,boidY,2.5,0,Math.PI*2);
-      ctx.fillStyle='rgba(155,93,229,0.6)';ctx.fill();
-    }
-    
-    ctx.font=`8px 'Share Tech Mono'`;ctx.fillStyle='rgba(155,93,229,0.7)';ctx.textAlign='left';
-    ctx.fillText('NEXUS ENGINE',ox+8,oy+14);
-    ctx.fillStyle='rgba(155,93,229,0.4)';ctx.fillText('FK • IK • BOIDS',ox+8,oy+24);
-  }
-
-  function drawHIVE(ox,oy,pw,ph){
-    ctx.fillStyle='#02050A';ctx.fillRect(ox,oy,pw,ph);
-    const TW=18,TH=9,GC=10,GR=7;
-    const iox=ox+pw/2,ioy=oy+ph*0.2;
-    function iso(gx,gy){return{x:iox+(gx-gy)*(TW/2),y:ioy+(gx+gy)*(TH/2)};}
-    
-    // Grid tiles
-    for(let x=0;x<GC;x++)for(let y=0;y<GR;y++){
-      const s=iso(x,y),hw=TW/2,hh=TH/2;
-      ctx.beginPath();ctx.moveTo(s.x,s.y-hh);ctx.lineTo(s.x+hw,s.y);ctx.lineTo(s.x,s.y+hh);ctx.lineTo(s.x-hw,s.y);ctx.closePath();
-      ctx.fillStyle='#07100A';ctx.strokeStyle='rgba(245,158,11,0.07)';ctx.lineWidth=0.5;
-      ctx.fill();ctx.stroke();
-    }
-    
-    hiveBots.forEach(b=>{
-      const dx=b.tx-b.x,dy=b.ty-b.y,d=Math.sqrt(dx*dx+dy*dy);
-      if(d<0.05){b.tx=Math.random();b.ty=Math.random();}
-      else{b.x+=dx/d*0.006;b.y+=dy/d*0.006;}
-      const gx=b.x*GC,gy=b.y*GR;
-      const s=iso(gx,gy);
-      b.trail.push({x:s.x,y:s.y});if(b.trail.length>20)b.trail.shift();
-      if(b.trail.length>1){
-        ctx.beginPath();ctx.moveTo(b.trail[0].x,b.trail[0].y);
-        b.trail.forEach(p=>ctx.lineTo(p.x,p.y));
-        ctx.strokeStyle=b.color+'44';ctx.lineWidth=1.2;ctx.setLineDash([2,3]);ctx.stroke();ctx.setLineDash([]);
-      }
-      ctx.beginPath();ctx.arc(s.x,s.y-3,5,0,Math.PI*2);
-      ctx.fillStyle=b.color;ctx.shadowBlur=14;ctx.shadowColor=b.color;ctx.fill();ctx.shadowBlur=0;
-    });
-    
-    ctx.font=`8px 'Share Tech Mono'`;ctx.fillStyle='rgba(245,158,11,0.7)';ctx.textAlign='left';
-    ctx.fillText('HIVE ENGINE',ox+8,oy+14);
-    ctx.fillStyle='rgba(245,158,11,0.4)';ctx.fillText('A* • SWARM • ISO',ox+8,oy+24);
-  }
-
-  function frame(ts){
-    t=ts*0.001;
-    ctx.clearRect(0,0,W,H);
-    ctx.fillStyle='#020509';ctx.fillRect(0,0,W,H);
-    
-    // Three panels stacked vertically
-    const PAD=2,HPAD=4;
-    const ph=Math.floor((H-HPAD*2)/3)-PAD;
-    
-    // Draw panels
-    drawSLAM(0,HPAD,W,ph);
-    
-    // Divider
-    ctx.fillStyle='rgba(0,245,255,0.15)';ctx.fillRect(0,HPAD+ph,W,1);
-    drawNEXUS(0,HPAD+ph+PAD,W,ph);
-    
-    ctx.fillStyle='rgba(0,245,255,0.15)';ctx.fillRect(0,HPAD+ph*2+PAD*2,W,1);
-    drawHIVE(0,HPAD+ph*2+PAD*2,W,ph);
-    
-    // Vignette
-    const vg=ctx.createRadialGradient(W/2,H/2,H*0.1,W/2,H/2,H*0.7);
-    vg.addColorStop(0,'transparent');vg.addColorStop(1,'rgba(2,5,9,0.6)');
-    ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
-    
-    animId = requestAnimationFrame(frame);
-  }
-  
-  let animId = null;
-  const heroObs = new IntersectionObserver(entries => {
-    if (entries[0].isIntersecting) {
-      if (!animId) animId = requestAnimationFrame(frame);
-    } else {
-      if (animId) { cancelAnimationFrame(animId); animId = null; }
-    }
-  });
-  heroObs.observe(cv);
-})();
-
-// ══════════════════════════════════
-// ENGINE CARD MINI CANVASES — Enhanced
-// ══════════════════════════════════════
-
-/* ── SLAM ENGINE ── */
-(function slamMini(){
-  const cv = document.getElementById('slamCanvas');
-  if (!cv) return;
-  const ctx = cv.getContext('2d');
-  cv.width = cv.offsetWidth || 400; cv.height = 180;
-  const W = cv.width, H = cv.height;
-
-  const BLUE = '#3b82f6';
-  const CYAN = '#00f5ff';
-  let t = 0, sweep = 0;
-  const trail = [];
-  const cells = new Map();
-  const particles = [];
-  const RAY_COUNT = 64;
-
-  function easeInOut(x){ return x < 0.5 ? 2*x*x : 1-Math.pow(-2*x+2,2)/2; }
-
-  function botX(){ return W*0.5 + Math.sin(t*0.45)*W*0.3 + Math.cos(t*0.28)*W*0.1; }
-  function botY(){ return H*0.5 + Math.cos(t*0.37)*H*0.28 + Math.sin(t*0.21)*H*0.08; }
-
-  function frame(){
-    t += 0.014; sweep += 0.025;
-    const bx = botX(), by = botY();
-
-    // Fade trail
-    ctx.fillStyle = 'rgba(2,6,14,0.18)';
-    ctx.fillRect(0,0,W,H);
-
-    // Grid cells (mapped area)
-    cells.forEach((alpha, k) => {
-      const [cx,cy] = k.split(',').map(Number);
-      if(cx < 0 || cy < 0 || cx >= W || cy >= H) return;
-      ctx.fillStyle = `rgba(59,130,246,${alpha * 0.13})`;
-      ctx.fillRect(cx, cy, 11, 11);
-      cells.set(k, alpha * 0.998); // fade
-    });
-
-    // Add cells near bot
-    if(Math.random() < 0.35){
-      const gx = Math.floor(bx/12)*12, gy = Math.floor(by/12)*12;
-      for(let dx=-3;dx<=3;dx++) for(let dy=-3;dy<=3;dy++){
-        const key = `${gx+dx*12},${gy+dy*12}`;
-        cells.set(key, (cells.get(key)||0)*0.5 + 0.9);
-      }
-    }
-
-    // Rotating lidar sweep (full rays)
-    for(let i = 0; i < RAY_COUNT; i++){
-      const angle = (i / RAY_COUNT) * Math.PI * 2 + sweep;
-      const len = 28 + Math.sin(angle * 3.7 + t) * 18;
-      const ex = bx + Math.cos(angle) * len;
-      const ey = by + Math.sin(angle) * len;
-      const alpha = 0.08 + 0.12 * Math.sin(angle - sweep);
-      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey);
-      ctx.strokeStyle = `rgba(59,130,246,${alpha})`; ctx.lineWidth = 0.7; ctx.stroke();
-      // endpoint dot
-      if(ex > 0 && ex < W && ey > 0 && ey < H){
-        ctx.beginPath(); ctx.arc(ex, ey, 1.2, 0, Math.PI*2);
-        ctx.fillStyle = `rgba(59,130,246,${alpha*5})`; ctx.fill();
-      }
-    }
-
-    // Sweep arc glow
-    ctx.save();
-    ctx.translate(bx, by);
-    const grad = ctx.createConicalGradient ? null : null;
-    ctx.beginPath();
-    ctx.moveTo(0,0);
-    ctx.arc(0,0,55,sweep-0.55,sweep+0.02);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(59,130,246,0.06)';
-    ctx.fill();
-    ctx.restore();
-
-    // Motion trail of bot
-    trail.push({x:bx, y:by});
-    if(trail.length > 45) trail.shift();
-    if(trail.length > 2){
-      ctx.beginPath(); ctx.moveTo(trail[0].x, trail[0].y);
-      trail.forEach(p => ctx.lineTo(p.x, p.y));
-      ctx.strokeStyle = 'rgba(0,245,255,0.18)'; ctx.lineWidth = 1.5;
-      ctx.setLineDash([3,5]); ctx.stroke(); ctx.setLineDash([]);
-    }
-
-    // Occasional particle burst
-    if(Math.random() < 0.06){
-      for(let p=0;p<3;p++) particles.push({x:bx,y:by,vx:(Math.random()-0.5)*2.5,vy:(Math.random()-0.5)*2.5,life:1});
-    }
-    for(let i=particles.length-1;i>=0;i--){
-      const p = particles[i]; p.x+=p.vx; p.y+=p.vy; p.vx*=0.93; p.vy*=0.93; p.life-=0.035;
-      if(p.life<=0){particles.splice(i,1);continue;}
-      ctx.beginPath(); ctx.arc(p.x,p.y,1.4*p.life,0,Math.PI*2);
-      ctx.fillStyle=`rgba(0,245,255,${p.life*0.6})`; ctx.fill();
-    }
-
-    // Robot glowing dot
-    const grd = ctx.createRadialGradient(bx,by,0,bx,by,14);
-    grd.addColorStop(0, 'rgba(59,130,246,0.45)');
-    grd.addColorStop(1, 'rgba(59,130,246,0)');
-    ctx.beginPath(); ctx.arc(bx,by,14,0,Math.PI*2); ctx.fillStyle=grd; ctx.fill();
-    ctx.beginPath(); ctx.arc(bx,by,5,0,Math.PI*2);
-    ctx.fillStyle = BLUE; ctx.shadowBlur=22; ctx.shadowColor=BLUE; ctx.fill();
-    ctx.beginPath(); ctx.arc(bx,by,2.5,0,Math.PI*2);
-    ctx.fillStyle='#fff'; ctx.shadowBlur=0; ctx.fill(); ctx.shadowBlur=0;
-
-    requestAnimationFrame(frame);
-  }
-  frame();
-})();
-
-/* ── NEXUS ENGINE — 6-DOF Arm ── */
-(function nexusMini(){
-  const cv = document.getElementById('nexusCanvas');
-  if(!cv) return;
-  const ctx = cv.getContext('2d');
-  cv.width = cv.offsetWidth || 400; cv.height = 180;
-  const W = cv.width, H = cv.height;
-  const VIOLET = '#9B5DE5', CYAN = '#00F5FF';
-
-  let t = 0;
-  const particles = [];
-  // 6 joints: angle offset, speed, length
-  const joints = [
-    {a:0,   s:0.009,  l:40},
-    {a:0.4, s:-0.013, l:34},
-    {a:-0.3,s:0.010,  l:26},
-    {a:0.7, s:-0.008, l:18},
-    {a:-0.2,s:0.012,  l:12},
-    {a:0.3, s:-0.009, l:8 }
-  ];
-  const JOINT_COLORS = ['#c084fc','#a855f7','#9B5DE5','#7c3aed','#6d28d9','#5b21b6'];
-
-  function frame(){
-    t += 0.014;
-    // Dim fade
-    ctx.fillStyle = 'rgba(3,2,12,0.22)'; ctx.fillRect(0,0,W,H);
-
-    // Background dot grid
-    for(let x=0;x<W;x+=22) for(let y=0;y<H;y+=22){
-      ctx.fillStyle='rgba(155,93,229,0.04)'; ctx.fillRect(x,y,1,1);
-    }
-
-    joints.forEach(j => j.a += j.s);
-
-    // Base circle glow
-    const bx = W/2, by = H*0.82;
-    const bGrad = ctx.createRadialGradient(bx,by,0,bx,by,18);
-    bGrad.addColorStop(0,'rgba(155,93,229,0.3)');
-    bGrad.addColorStop(1,'rgba(155,93,229,0)');
-    ctx.beginPath(); ctx.arc(bx,by,18,0,Math.PI*2); ctx.fillStyle=bGrad; ctx.fill();
-    ctx.beginPath(); ctx.arc(bx,by,5,0,Math.PI*2);
-    ctx.fillStyle=VIOLET; ctx.shadowBlur=16; ctx.shadowColor=VIOLET; ctx.fill(); ctx.shadowBlur=0;
-
-    // Draw arm segments
-    let ax = bx, ay = by, ca = -Math.PI/2;
-    const pts = [{x:ax,y:ay}];
-    joints.forEach((j,i) => {
-      ca += j.a + Math.sin(t*0.55 + i*0.8)*0.3;
-      const ex = ax + Math.cos(ca)*j.l;
-      const ey = ay + Math.sin(ca)*j.l;
-      const alpha = 1 - i*0.08;
-      const lw = 5 - i*0.55;
-      ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(ex,ey);
-      ctx.strokeStyle = JOINT_COLORS[i];
-      ctx.lineWidth = lw; ctx.shadowBlur=12; ctx.shadowColor=JOINT_COLORS[i];
-      ctx.stroke(); ctx.shadowBlur=0;
-      pts.push({x:ex,y:ey});
-      ax=ex; ay=ey;
-    });
-
-    // Joint dots
-    pts.forEach((p,i) => {
-      const r = 4.5 - i*0.5;
-      ctx.beginPath(); ctx.arc(p.x,p.y,Math.max(r,1.5),0,Math.PI*2);
-      ctx.fillStyle=i<pts.length-1 ? VIOLET : CYAN;
-      ctx.shadowBlur=14; ctx.shadowColor=i<pts.length-1?VIOLET:CYAN; ctx.fill(); ctx.shadowBlur=0;
-    });
-
-    // End-effector plasma particles
-    if(Math.random()<0.12){
-      for(let k=0;k<4;k++) particles.push({x:ax,y:ay,vx:(Math.random()-0.5)*3,vy:(Math.random()-0.5)*3,life:1,cyan:Math.random()<0.5});
-    }
-    for(let i=particles.length-1;i>=0;i--){
-      const p=particles[i]; p.x+=p.vx; p.y+=p.vy; p.vx*=0.9; p.vy*=0.9; p.life-=0.04;
-      if(p.life<=0){particles.splice(i,1);continue;}
-      const col = p.cyan ? `rgba(0,245,255,${p.life*0.8})` : `rgba(196,132,252,${p.life*0.7})`;
-      ctx.beginPath(); ctx.arc(p.x,p.y,2*p.life,0,Math.PI*2); ctx.fillStyle=col; ctx.fill();
-    }
-
-    requestAnimationFrame(frame);
-  }
-  frame();
-})();
-
-/* ── HIVE ENGINE — Swarm Bots ── */
-(function hiveMini(){
-  const cv = document.getElementById('hiveCanvas');
-  if(!cv) return;
-  const ctx = cv.getContext('2d');
-  cv.width = cv.offsetWidth || 400; cv.height = 180;
-  const W = cv.width, H = cv.height;
-  const AMBER = '#f59e0b';
-  const TW=24, TH=12, GC=13, GR=9;
-  const iox = W/2, ioy = H*0.14;
-  function iso(gx,gy){ return {x: iox+(gx-gy)*(TW/2), y: ioy+(gx+gy)*(TH/2)}; }
-
-  const bots = [
-    {x:1, y:1, tx:9, ty:5, c:'#1E90FF', tr:[], pulse:0},
-    {x:11,y:1, tx:3, ty:6, c:'#00E676', tr:[], pulse:0.5},
-    {x:1, y:7, tx:10,ty:2, c:'#FF6B35', tr:[], pulse:1.0},
-    {x:10,y:7, tx:2, ty:3, c:'#B44FFF', tr:[], pulse:1.5}
-  ];
-  let t = 0, shimmer = 0;
-  // Grid brightness map
-  const gmap = Array.from({length:GC}, ()=>Array(GR).fill(0));
-
-  function frame(){
-    t+=0.016; shimmer+=0.03;
-    ctx.fillStyle='rgba(2,6,12,0.22)'; ctx.fillRect(0,0,W,H);
-
-    // Draw isometric grid with shimmer
-    for(let x=0;x<GC;x++) for(let y=0;y<GR;y++){
-      const s=iso(x,y), hw=TW/2, hh=TH/2;
-      const gv = gmap[x][y];
-      gmap[x][y] *= 0.97; // decay
-      const bright = gv + 0.025 * (0.5+0.5*Math.sin(shimmer+(x+y)*0.4));
-      ctx.beginPath();
-      ctx.moveTo(s.x, s.y-hh); ctx.lineTo(s.x+hw, s.y);
-      ctx.lineTo(s.x, s.y+hh); ctx.lineTo(s.x-hw, s.y);
-      ctx.closePath();
-      ctx.fillStyle=`rgba(10,22,10,${0.6+gv*0.3})`;
-      ctx.strokeStyle=`rgba(245,158,11,${0.06+bright*0.3})`;
-      ctx.lineWidth=0.6; ctx.fill(); ctx.stroke();
-    }
-
-    // Update bots
-    bots.forEach(b => {
-      b.pulse += 0.07;
-      const dx=b.tx-b.x, dy=b.ty-b.y, d=Math.sqrt(dx*dx+dy*dy);
-      if(d < 0.15){
-        b.tx=Math.floor(Math.random()*(GC-2))+1;
-        b.ty=Math.floor(Math.random()*(GR-2))+1;
-      } else {
-        b.x += dx/d*0.065; b.y += dy/d*0.065;
-      }
-      const s = iso(b.x, b.y);
-      // Light up nearby grid cells
-      const gx=Math.round(b.x), gy=Math.round(b.y);
-      for(let dx2=-1;dx2<=1;dx2++) for(let dy2=-1;dy2<=1;dy2++){
-        const nx=gx+dx2, ny=gy+dy2;
-        if(nx>=0&&nx<GC&&ny>=0&&ny<GR) gmap[nx][ny]=Math.min(gmap[nx][ny]+0.4,1);
-      }
-      // Trail
-      b.tr.push({x:s.x,y:s.y});
-      if(b.tr.length>22) b.tr.shift();
-      if(b.tr.length>2){
-        ctx.beginPath(); ctx.moveTo(b.tr[0].x,b.tr[0].y);
-        b.tr.forEach(p=>ctx.lineTo(p.x,p.y));
-        ctx.strokeStyle=b.c+'44'; ctx.lineWidth=1.4;
-        ctx.setLineDash([2,4]); ctx.stroke(); ctx.setLineDash([]);
-      }
-      // Bot body — elevated dot
-      const pulsed = 5 + 1.5*Math.sin(b.pulse);
-      const bGrad = ctx.createRadialGradient(s.x,s.y-4,0,s.x,s.y-4,pulsed+5);
-      bGrad.addColorStop(0, b.c+'aa'); bGrad.addColorStop(1, b.c+'00');
-      ctx.beginPath(); ctx.arc(s.x,s.y-4,pulsed+5,0,Math.PI*2); ctx.fillStyle=bGrad; ctx.fill();
-      ctx.beginPath(); ctx.arc(s.x,s.y-4,pulsed,0,Math.PI*2);
-      ctx.fillStyle=b.c; ctx.shadowBlur=16; ctx.shadowColor=b.c; ctx.fill(); ctx.shadowBlur=0;
-    });
-
-    requestAnimationFrame(frame);
-  }
-  frame();
-})();
+document.addEventListener('keydown', event => { if(event.key === 'Escape') { closeLogin(); closeHub(); } });
 </script>
+<script type="module">
+  import {
+    renderIKConvergenceChart,
+    renderDriftReplayChart,
+    renderHiveBenchmarkChart
+  } from './src/components/engineering-charts.js';
 
-<!-- UI Enhancements -->
-<div id="vectra-progress-container">
-    <div id="vectra-progress-bar" style="--progress-gradient: linear-gradient(90deg, var(--cyan), var(--violet), var(--amber));"></div>
-</div>
+  // Verified telemetry measured directly from NEXUS solveIK_DLS(), SLAM open-room replay, and src/dispatch.js
+  const ikEl = document.getElementById('chart-ik');
+  const driftEl = document.getElementById('chart-drift');
+  const hiveEl = document.getElementById('chart-hive');
 
-<div id="vectra-cookie-banner" style="--theme-color: var(--cyan); --theme-glow: rgba(0,245,255,0.4);">
-    <div class="cookie-text">
-        [TELEMETRY NOTICE]<br>
-        Cookies are utilized to store local simulator preferences and session telemetry. 
-        Data remains localized in compliance with privacy protocols.
-    </div>
-    <div class="cookie-actions">
-        <button id="cookie-essential-btn" class="cookie-btn cookie-essential">ESSENTIAL ONLY</button>
-        <button id="cookie-accept-btn" class="cookie-btn cookie-accept">ACCEPT ALL</button>
-    </div>
-</div>
+  if (ikEl) {
+    renderIKConvergenceChart(ikEl, [
+      { iter: 1, error: 6.545961 },
+      { iter: 2, error: 5.324621 },
+      { iter: 3, error: 4.113639 },
+      { iter: 4, error: 2.913133 },
+      { iter: 5, error: 1.723103 },
+      { iter: 6, error: 0.54506 },
+      { iter: 7, error: 0.008866 }
+    ], { tolerance: 0.4, unit: 'u', badge: 'tol 0.4 u · 7 iters' });
+  }
 
-<a href="#" id="vectra-scroll-top" style="--theme-color: var(--cyan); --theme-glow: rgba(0,245,255,0.4);">
-    <span class="top-text">TOP</span>
-</a>
+  if (driftEl) {
+    renderDriftReplayChart(driftEl, {
+      distanceM:  [0, 0.017, 0.167, 0.317, 0.467, 0.617, 0.7, 0.767, 0.917, 1.067, 1.217, 1.367, 1.517, 1.667, 1.817, 1.967, 2.117, 2.267, 2.417, 2.567, 2.717, 2.867, 3],
+      odomErrorM: [0, 0.0008, 0.0083, 0.0158, 0.0233, 0.0308, 0.035, 0.0383, 0.0458, 0.0533, 0.0608, 0.0683, 0.0758, 0.0833, 0.0908, 0.0983, 0.1058, 0.1133, 0.1208, 0.1283, 0.1358, 0.1433, 0.15],
+      ekfErrorM:  [0, 0.0011, 0.001, 0.0018, 0.0017, 0.0024, 0.0039, 0.0002, 0.0016, 0.0012, 0.0028, 0.0001, 0.0015, 0.0021, 0.0011, 0.0029, 0.0016, 0.0022, 0.0015, 0.0018, 0.0019, 0.0025, 0.003]
+    }, {
+      badge: '3.0 m · 5% bias',
+      rmseText: 'RMSE: Odom <strong>0.0870 m</strong> · EKF <strong>0.0019 m</strong>'
+    });
+  }
 
-<!-- FAQ Section -->
-<section class="faq-section" style="--theme-color: var(--cyan); --theme-glow: rgba(0,245,255,0.4);">
-    <div class="faq-header">
-        <h2 class="faq-title">SYSTEM INQUIRIES</h2>
-        <div class="faq-subtitle">// FREQUENTLY ASKED QUESTIONS //</div>
-    </div>
-    <div class="faq-list">
-        <div class="faq-item">
-            <div class="faq-question">
-                What are the WebGL requirements for the simulators?
-                <span class="faq-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
-            </div>
-            <div class="faq-answer-wrapper">
-                <div class="faq-answer">
-                    <div class="faq-answer-inner">
-                        RoboAI Suite requires a modern browser with WebGL 2.0 support. Hardware acceleration must be enabled in your browser settings to ensure 60fps performance during 3D point cloud rendering and 6-DOF kinematics.
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="faq-item">
-            <div class="faq-question">
-                How does LiDAR raycasting operate client-side?
-                <span class="faq-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
-            </div>
-            <div class="faq-answer-wrapper">
-                <div class="faq-answer">
-                    <div class="faq-answer-inner">
-                        The SLAM simulator uses a highly optimized 2D line-line intersection algorithm. It casts 360 rays from the robot's center against all wall line segments in the environment grid. Gaussian noise is injected into the distance readings to simulate real-world sensor inaccuracies.
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="faq-item">
-            <div class="faq-question">
-                How does NEXUS handle kinematics singularity?
-                <span class="faq-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
-            </div>
-            <div class="faq-answer-wrapper">
-                <div class="faq-answer">
-                    <div class="faq-answer-inner">
-                        The inverse kinematics (IK) solver uses Damped Least Squares (DLS) with Levenberg-Marquardt damping. When the Jacobian determinant approaches zero (Yoshikawa manipulability index drops), the damping factor prevents joint velocities from tending to infinity, ensuring stable trajectories near singularity zones.
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="faq-item">
-            <div class="faq-question">
-                What is Space-Time A* in HIVE Logistics?
-                <span class="faq-icon" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
-            </div>
-            <div class="faq-answer-wrapper">
-                <div class="faq-answer">
-                    <div class="faq-answer-inner">
-                        Space-Time A* is a 4D pathfinding algorithm (x, y, rotation, time) used in HIVE. It manages a global reservation table so autonomous mobile robots (AMRs) can plan collision-free paths by factoring in the projected future positions of all other active units in the swarm.
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<script src="src/ui_enhancements.js"></script>
-</body>
-</html>
+  if (hiveEl) {
+    renderHiveBenchmarkChart(hiveEl, [
+      { key: 'nearest',  label: 'Nearest',  orders: 34 },
+      { key: 'battery',  label: 'Battery',  orders: 34 },
+      { key: 'priority', label: 'Priority', orders: 32 },
+      { key: 'auction',  label: 'Auction',  orders: 32 }
+    ], { durationSec: 180, badge: 'seed 42 · 180 s' });
+  }
+</script></body></html>

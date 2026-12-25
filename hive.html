@@ -165,6 +165,8 @@
             font-family: var(--font-mono);
             font-size: 10.5px;
             color: var(--muted);
+            white-space: nowrap;
+            flex-shrink: 0;
         }
         .pill-stat .val {
             color: var(--white);
@@ -897,9 +899,9 @@
             border: 1px solid var(--border-bright);
             border-radius: 10px;
             padding: 22px;
-            max-width: 580px;
-            width: 90%;
-            max-height: 80vh;
+            max-width: 720px;
+            width: 92%;
+            max-height: 86vh;
             overflow-y: auto;
             position: relative;
             box-shadow: 0 0 50px rgba(0, 240, 255, 0.15), 0 20px 60px rgba(0, 0, 0, 0.7);
@@ -1336,7 +1338,7 @@
                 <option value="assembly">🔧 CONVEYOR ASSEMBLY</option>
                 <option value="mapping">🗺 MAPPING EXPLORATION</option>
             </select>
-            <div class="pill-stat">FLEET: <span class="val cyan" id="stat-active">4</span></div>
+            <div class="pill-stat">BUSY: <span class="val cyan" id="stat-active">0 / 4</span></div>
             <div class="pill-stat">DONE: <span class="val green" id="stat-done">0</span></div>
             <div class="pill-stat">BATT: <span class="val" id="stat-battery">100%</span></div>
             <div class="pill-stat">YIELDS: <span class="val amber" id="stat-yields">0</span></div>
@@ -1352,7 +1354,7 @@
                 <option value="top">📐 OVERHEAD (TOP)</option>
             </select>
 
-            <button class="btn-primary" id="quad-cam-toggle-btn" onclick="toggleQuadCamPanel()">⊞ 4-CAM GRID</button>
+            <button class="btn-primary" id="quad-cam-toggle-btn" style="white-space:nowrap;flex-shrink:0;" onclick="toggleQuadCamPanel()">⊞ 4-CAM GRID</button>
 
             <select id="speed-select" style="width:68px;">
                 <option value="2">0.5×</option>
@@ -1622,6 +1624,8 @@
                     <span>ACTIVE: <strong id="cmp-active-name">NEAREST-ROBOT</strong></span>
                     <span style="color:var(--muted);font-size:8px;margin-left:auto;" id="cmp-active-live-tag">● LIVE RECORDING</span>
                 </div>
+                <p id="trial-status" aria-live="polite">No run yet</p>
+                <small>Dispatch only · seed 42 · 180 simulated seconds · no traffic or charging</small>
 
                 <!-- Comprehensive Scorecard Table -->
                 <div class="cmp-table-container">
@@ -1638,38 +1642,38 @@
                         <tbody>
                             <tr>
                                 <td>Throughput (t/m)</td>
-                                <td id="td-th-nearest" class="col-active">7.4</td>
-                                <td id="td-th-battery">8.6</td>
-                                <td id="td-th-priority">9.1</td>
-                                <td id="td-th-auction" class="best-tag">9.8 ★</td>
+                                <td id="td-th-nearest" class="col-active">—</td>
+                                <td id="td-th-battery">—</td>
+                                <td id="td-th-priority">—</td>
+                                <td id="td-th-auction" class="">—</td>
                             </tr>
                             <tr>
                                 <td>Fleet Idle %</td>
-                                <td id="td-idle-nearest" class="col-active">28.5%</td>
-                                <td id="td-idle-battery">22.1%</td>
-                                <td id="td-idle-priority">18.4%</td>
-                                <td id="td-idle-auction" class="best-tag">13.9% ★</td>
+                                <td id="td-idle-nearest" class="col-active">—</td>
+                                <td id="td-idle-battery">—</td>
+                                <td id="td-idle-priority">—</td>
+                                <td id="td-idle-auction" class="">—</td>
                             </tr>
                             <tr>
                                 <td>Deadlocks</td>
-                                <td id="td-dl-nearest" class="col-active">5</td>
-                                <td id="td-dl-battery">3</td>
-                                <td id="td-dl-priority">3</td>
-                                <td id="td-dl-auction" class="best-tag">1 ★</td>
+                                <td id="td-dl-nearest" class="col-active">—</td>
+                                <td id="td-dl-battery">—</td>
+                                <td id="td-dl-priority">—</td>
+                                <td id="td-dl-auction" class="">—</td>
                             </tr>
                             <tr>
                                 <td>Yield Counts</td>
-                                <td id="td-yd-nearest" class="col-active">11</td>
-                                <td id="td-yd-battery">8</td>
-                                <td id="td-yd-priority">9</td>
-                                <td id="td-yd-auction" class="best-tag">6 ★</td>
+                                <td id="td-yd-nearest" class="col-active">—</td>
+                                <td id="td-yd-battery">—</td>
+                                <td id="td-yd-priority">—</td>
+                                <td id="td-yd-auction" class="">—</td>
                             </tr>
                             <tr>
                                 <td>Completed</td>
-                                <td id="td-done-nearest" class="col-active">18</td>
-                                <td id="td-done-battery">21</td>
-                                <td id="td-done-priority">23</td>
-                                <td id="td-done-auction">25</td>
+                                <td id="td-done-nearest" class="col-active">—</td>
+                                <td id="td-done-battery">—</td>
+                                <td id="td-done-priority">—</td>
+                                <td id="td-done-auction">—</td>
                             </tr>
                         </tbody>
                     </table>
@@ -1683,23 +1687,23 @@
                     </div>
                     <div class="cmp-meter-row">
                         <div class="cmp-meter-label">NEAREST</div>
-                        <div class="cmp-meter-track"><div class="cmp-meter-fill" id="bar-th-nearest" style="width:62%;background:var(--cyan);"></div></div>
-                        <div class="cmp-meter-val" id="val-th-nearest">7.4</div>
+                        <div class="cmp-meter-track"><div class="cmp-meter-fill" id="bar-th-nearest" style="width:0%;background:var(--cyan);"></div></div>
+                        <div class="cmp-meter-val" id="val-th-nearest">—</div>
                     </div>
                     <div class="cmp-meter-row">
                         <div class="cmp-meter-label">BATTERY</div>
-                        <div class="cmp-meter-track"><div class="cmp-meter-fill" id="bar-th-battery" style="width:72%;background:var(--amber);"></div></div>
-                        <div class="cmp-meter-val" id="val-th-battery">8.6</div>
+                        <div class="cmp-meter-track"><div class="cmp-meter-fill" id="bar-th-battery" style="width:0%;background:var(--amber);"></div></div>
+                        <div class="cmp-meter-val" id="val-th-battery">—</div>
                     </div>
                     <div class="cmp-meter-row">
                         <div class="cmp-meter-label">PRIORITY</div>
-                        <div class="cmp-meter-track"><div class="cmp-meter-fill" id="bar-th-priority" style="width:76%;background:var(--red);"></div></div>
-                        <div class="cmp-meter-val" id="val-th-priority">9.1</div>
+                        <div class="cmp-meter-track"><div class="cmp-meter-fill" id="bar-th-priority" style="width:0%;background:var(--red);"></div></div>
+                        <div class="cmp-meter-val" id="val-th-priority">—</div>
                     </div>
                     <div class="cmp-meter-row">
                         <div class="cmp-meter-label">AUCTION</div>
-                        <div class="cmp-meter-track"><div class="cmp-meter-fill" id="bar-th-auction" style="width:82%;background:var(--green);"></div></div>
-                        <div class="cmp-meter-val" id="val-th-auction">9.8</div>
+                        <div class="cmp-meter-track"><div class="cmp-meter-fill" id="bar-th-auction" style="width:0%;background:var(--green);"></div></div>
+                        <div class="cmp-meter-val" id="val-th-auction">—</div>
                     </div>
                 </div>
 
@@ -1710,23 +1714,23 @@
                     </div>
                     <div class="cmp-meter-row">
                         <div class="cmp-meter-label">NEAREST</div>
-                        <div class="cmp-meter-track"><div class="cmp-meter-fill" id="bar-idle-nearest" style="width:28%;background:var(--cyan);"></div></div>
-                        <div class="cmp-meter-val" id="val-idle-nearest">28.5%</div>
+                        <div class="cmp-meter-track"><div class="cmp-meter-fill" id="bar-idle-nearest" style="width:0%;background:var(--cyan);"></div></div>
+                        <div class="cmp-meter-val" id="val-idle-nearest">—</div>
                     </div>
                     <div class="cmp-meter-row">
                         <div class="cmp-meter-label">BATTERY</div>
-                        <div class="cmp-meter-track"><div class="cmp-meter-fill" id="bar-idle-battery" style="width:22%;background:var(--amber);"></div></div>
-                        <div class="cmp-meter-val" id="val-idle-battery">22.1%</div>
+                        <div class="cmp-meter-track"><div class="cmp-meter-fill" id="bar-idle-battery" style="width:0%;background:var(--amber);"></div></div>
+                        <div class="cmp-meter-val" id="val-idle-battery">—</div>
                     </div>
                     <div class="cmp-meter-row">
                         <div class="cmp-meter-label">PRIORITY</div>
-                        <div class="cmp-meter-track"><div class="cmp-meter-fill" id="bar-idle-priority" style="width:18%;background:var(--red);"></div></div>
-                        <div class="cmp-meter-val" id="val-idle-priority">18.4%</div>
+                        <div class="cmp-meter-track"><div class="cmp-meter-fill" id="bar-idle-priority" style="width:0%;background:var(--red);"></div></div>
+                        <div class="cmp-meter-val" id="val-idle-priority">—</div>
                     </div>
                     <div class="cmp-meter-row">
                         <div class="cmp-meter-label">AUCTION</div>
-                        <div class="cmp-meter-track"><div class="cmp-meter-fill" id="bar-idle-auction" style="width:14%;background:var(--green);"></div></div>
-                        <div class="cmp-meter-val" id="val-idle-auction">13.9%</div>
+                        <div class="cmp-meter-track"><div class="cmp-meter-fill" id="bar-idle-auction" style="width:0%;background:var(--green);"></div></div>
+                        <div class="cmp-meter-val" id="val-idle-auction">—</div>
                     </div>
                 </div>
 
@@ -1789,6 +1793,12 @@
          ═══════════════════════════════════════════════════════════ -->
     <script type="module">
     import * as THREE from 'three';
+    import {auctionBid, pickRobot, prioritize, trial} from './src/dispatch.js';
+    import { createDispatchChart } from './src/components/dispatch-chart.js';
+    import { createPlaybackBar } from './src/components/playback-bar.js';
+    import { SoundManager } from './src/SoundManager.js';
+    const _hiveSound = new SoundManager({ volume: 0.45 });
+    window._hiveSound = _hiveSound;
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     // ── CONFIGURATION & STATE ─────────────────────────────
@@ -2057,64 +2067,327 @@
         buildChargingStations();
     }
 
-    // High-Bay Industrial Racks
+    // High-Bay Industrial Racks (InstancedMesh — 9 draw calls for entire warehouse)
     function buildRackingSystem() {
-        const rackMat = new THREE.MeshStandardMaterial({ color: 0x222E42, roughness: 0.6, metalness: 0.5 });
-        const beamMat = new THREE.MeshStandardMaterial({ color: 0xFF6B00, roughness: 0.4, metalness: 0.4 });
-        const palletMat = new THREE.MeshStandardMaterial({ color: 0x78491E, roughness: 0.9 });
-        const crateColors = [0x1E90FF, 0xFFB800, 0x00FF9D, 0xFF3366, 0x64748B, 0x9333EA];
+        // Dispose any previous racking group cleanly on rebuild/reset
+        const existing = scene.getObjectByName('warehouseRacking');
+        if (existing) {
+            existing.traverse((obj) => {
+                if (obj.geometry) obj.geometry.dispose();
+                if (obj.material) {
+                    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                    mats.forEach((m) => {
+                        if (m.map) m.map.dispose();
+                        m.dispose();
+                    });
+                }
+            });
+            scene.remove(existing);
+        }
 
-        shelfTiles.forEach(st => {
-            const w = gridToWorld(st.x, st.y);
-            const rackG = new THREE.Group();
-            rackG.position.set(w.x, 0, w.z);
+        const rackGroup = new THREE.Group();
+        rackGroup.name = 'warehouseRacking';
+        scene.add(rackGroup);
 
-            // Upright posts
-            const postGeo = new THREE.BoxGeometry(0.12, 5.2, 0.12);
-            [-TILE_SIZE * 0.45, TILE_SIZE * 0.45].forEach(ox => {
-                [-TILE_SIZE * 0.45, TILE_SIZE * 0.45].forEach(oz => {
-                    const post = new THREE.Mesh(postGeo, rackMat);
-                    post.position.set(ox, 2.6, oz);
-                    post.castShadow = true;
-                    rackG.add(post);
+        if (!Array.isArray(shelfTiles) || shelfTiles.length === 0) return rackGroup;
+
+        // Deterministic Mulberry32 PRNG (zero Math.random() flicker)
+        const createRng = (seed) => {
+            let a = seed >>> 0;
+            return () => {
+                a |= 0;
+                a = (a + 0x6d2b79f5) | 0;
+                let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        };
+
+        // Spatial lookup for row orientation & aisle-end detection
+        const tileKey = (x, y) => `${x},${y}`;
+        const occupied = new Set(shelfTiles.map((t) => tileKey(t.x, t.y)));
+
+        const contiguousSpan = (x, y, dx, dy) => {
+            let span = 1;
+            let cx = x + dx;
+            let cy = y + dy;
+            while (occupied.has(tileKey(cx, cy))) { span++; cx += dx; cy += dy; }
+            cx = x - dx;
+            cy = y - dy;
+            while (occupied.has(tileKey(cx, cy))) { span++; cx -= dx; cy -= dy; }
+            return span;
+        };
+
+        // Structural constants
+        const RACK_H = 5.2;
+        const TIERS = [1.2, 2.6, 4.0];
+        const HALF = TILE_SIZE * 0.5;
+        const POST_W = 0.13;
+        const POST_OFF = HALF - POST_W * 0.5 - 0.04;
+        const BEAM_H = 0.14;
+        const BEAM_D = 0.085;
+        const DECK_H = 0.036;
+        const PALLET_H = 0.14;
+
+        // 1. Procedural textures via existing _hiveTex()
+        const uprightTex = _hiveTex(64, 256, (ctx, w, h) => {
+            ctx.fillStyle = '#222e42';
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#0e1522';
+            for (let y = 10; y < h; y += 22) {
+                ctx.fillRect(14, y, 10, 10);
+                ctx.fillRect(40, y, 10, 10);
+            }
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+            ctx.fillRect(0, 0, 4, h);
+        });
+        uprightTex.wrapS = THREE.RepeatWrapping;
+        uprightTex.wrapT = THREE.RepeatWrapping;
+        uprightTex.repeat.set(1, 5);
+
+        const wireDeckTex = _hiveTex(128, 128, (ctx, w, h) => {
+            ctx.fillStyle = '#313c4e';
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#3b485c';
+            for (let y = 0; y < h; y += 32) ctx.fillRect(0, y + 3, w, 24);
+            ctx.strokeStyle = 'rgba(203, 213, 225, 0.42)';
+            ctx.lineWidth = 2;
+            for (let i = 0; i <= w; i += 16) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke();
+            }
+        });
+        wireDeckTex.wrapS = THREE.RepeatWrapping;
+        wireDeckTex.wrapT = THREE.RepeatWrapping;
+        wireDeckTex.repeat.set(2, 2);
+
+        const palletTex = _hiveTex(128, 128, (ctx, w, h) => {
+            ctx.fillStyle = '#8d6a43';
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#47331f';
+            for (let y = 20; y < h; y += 25) ctx.fillRect(0, y, w, 5);
+            ctx.fillStyle = 'rgba(255, 240, 215, 0.08)';
+            for (let y = 0; y < h; y += 25) ctx.fillRect(0, y + 2, w, 4);
+        });
+
+        // Neutral white tote texture so setColorAt() tints stay crisp & saturated
+        const toteTex = _hiveTex(128, 128, (ctx, w, h) => {
+            ctx.fillStyle = '#f2f5f8';
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+            ctx.fillRect(0, 14, w, 8);
+            ctx.fillRect(0, h - 18, w, 8);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(18, 34, 58, 38);
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(18, 34, 58, 38);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+            for (let bx = 24; bx < 70; bx += 6) ctx.fillRect(bx, 48, bx % 12 === 0 ? 3 : 2, 18);
+        });
+
+        const hazardTex = _hiveTex(128, 128, (ctx, w, h) => {
+            ctx.fillStyle = '#eab308';
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#111827';
+            ctx.fillRect(0, 0, w, 18);
+            ctx.fillRect(0, h - 22, w, 22);
+            for (let x = -h; x < w + h; x += 32) {
+                ctx.beginPath();
+                ctx.moveTo(x, 38); ctx.lineTo(x + 14, 38);
+                ctx.lineTo(x - 4, 72); ctx.lineTo(x - 18, 72);
+                ctx.closePath();
+                ctx.fill();
+            }
+        });
+        hazardTex.wrapS = THREE.RepeatWrapping;
+        hazardTex.wrapT = THREE.ClampToEdgeWrapping;
+
+        // 2. Shared PBR materials
+        const matUpright  = new THREE.MeshStandardMaterial({ color: 0xffffff, map: uprightTex, metalness: 0.68, roughness: 0.42 });
+        const matBrace    = new THREE.MeshStandardMaterial({ color: 0x2c3b54, metalness: 0.66, roughness: 0.46 });
+        const matBeam     = new THREE.MeshStandardMaterial({ color: 0xff6b00, metalness: 0.34, roughness: 0.38 });
+        const matDeck     = new THREE.MeshStandardMaterial({ map: wireDeckTex, metalness: 0.52, roughness: 0.56 });
+        const matPallet   = new THREE.MeshStandardMaterial({ map: palletTex, metalness: 0.06, roughness: 0.84 });
+        const matCrate    = new THREE.MeshStandardMaterial({ color: 0xffffff, map: toteTex, metalness: 0.14, roughness: 0.46 });
+        const matCrateRim = new THREE.MeshStandardMaterial({ color: 0x161f2e, metalness: 0.25, roughness: 0.52 });
+        const matBollard  = new THREE.MeshStandardMaterial({ map: hazardTex, metalness: 0.36, roughness: 0.38 });
+        const matEndGuard = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.38, roughness: 0.40 });
+
+        // 3. Collect instance matrices & colors across all shelfTiles
+        const mUprights = [], mBraces = [], mBeams = [], mDecks = [], mPallets = [];
+        const mCrates = [], mCrateRims = [], mBollards = [], mEndGuards = [];
+        const SKU_PALETTE = [0x3b82f6, 0xf59e0b, 0x10b981, 0xe11d48, 0x64748b, 0x8b5cf6];
+
+        const dummy = new THREE.Object3D();
+        dummy.rotation.order = 'YXZ';
+
+        const pushLocal = (arr, wx, wz, rotY, lx, ly, lz, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1, colorHex = null) => {
+            const cosY = Math.cos(rotY);
+            const sinY = Math.sin(rotY);
+            dummy.position.set(wx + lx * cosY + lz * sinY, ly, wz - lx * sinY + lz * cosY);
+            dummy.rotation.set(rx, rotY + ry, rz);
+            dummy.scale.set(sx, sy, sz);
+            dummy.updateMatrix();
+            arr.push({ matrix: dummy.matrix.clone(), color: colorHex });
+        };
+
+        const braceSpanZ = POST_OFF * 2;
+        const braceSegments = [
+            { y0: 0.18, y1: TIERS[0] },
+            { y0: TIERS[0], y1: TIERS[1] },
+            { y0: TIERS[1], y1: TIERS[2] },
+            { y0: TIERS[2], y1: RACK_H - 0.16 }
+        ];
+
+        shelfTiles.forEach((st) => {
+            const wp = gridToWorld(st.x, st.y);
+            const rng = createRng((st.x * 73856093) ^ (st.y * 19349663) ^ 0x9e3779b9);
+
+            const spanX = contiguousSpan(st.x, st.y, 1, 0);
+            const spanZ = contiguousSpan(st.x, st.y, 0, 1);
+            const rowAlongZ = spanZ > spanX;
+            const rotY = rowAlongZ ? Math.PI * 0.5 : 0;
+
+            // Four vertical steel uprights per bay
+            [[-POST_OFF, -POST_OFF], [POST_OFF, -POST_OFF], [-POST_OFF, POST_OFF], [POST_OFF, POST_OFF]].forEach(([ox, oz]) => {
+                pushLocal(mUprights, wp.x, wp.z, rotY, ox, RACK_H * 0.5, oz);
+            });
+
+            // Alternating diagonal side-frame cross-bracing
+            [-POST_OFF, POST_OFF].forEach((ox) => {
+                braceSegments.forEach((seg, idx) => {
+                    const dh = seg.y1 - seg.y0;
+                    const diagLen = Math.hypot(braceSpanZ, dh);
+                    const tiltX = (idx % 2 === 0 ? 1 : -1) * Math.atan2(dh, braceSpanZ);
+                    pushLocal(mBraces, wp.x, wp.z, rotY, ox, (seg.y0 + seg.y1) * 0.5, 0, tiltX, 0, 0, 1, 1, diagLen);
                 });
             });
 
-            // 3 Horizontal beam shelves
-            [1.2, 2.6, 4.0].forEach((tierY, tierIdx) => {
-                const beam = new THREE.Mesh(new THREE.BoxGeometry(TILE_SIZE * 0.96, 0.08, TILE_SIZE * 0.96), beamMat);
-                beam.position.y = tierY;
-                rackG.add(beam);
-
-                // Cargo pallets & boxes
-                const pal = new THREE.Mesh(new THREE.BoxGeometry(TILE_SIZE * 0.65, 0.1, TILE_SIZE * 0.65), palletMat);
-                pal.position.set(0, tierY + 0.07, 0);
-                rackG.add(pal);
-
-                const cCol = crateColors[(st.x + st.y + tierIdx) % crateColors.length];
-                const crate = new THREE.Mesh(new THREE.BoxGeometry(TILE_SIZE * 0.55, 0.6, TILE_SIZE * 0.55), new THREE.MeshStandardMaterial({ color: cCol, roughness: 0.7 }));
-                crate.position.set(0, tierY + 0.12 + 0.3, 0);
-                rackG.add(crate);
+            // Horizontal orange load beams + wire decking across all 3 tiers
+            TIERS.forEach((ty) => {
+                [-POST_OFF, POST_OFF].forEach((oz) => {
+                    pushLocal(mBeams, wp.x, wp.z, rotY, 0, ty, oz);
+                });
+                pushLocal(mDecks, wp.x, wp.z, rotY, 0, ty + BEAM_H * 0.5 + DECK_H * 0.5, 0);
             });
 
-            // Aisle Sign
+            // Euro-pallets + varied colored SKU totes/crates on all 3 tiers
+            TIERS.forEach((ty) => {
+                const deckTopY = ty + BEAM_H * 0.5 + DECK_H;
+                const palletCenterY = deckTopY + PALLET_H * 0.5;
+                const palletTopY = deckTopY + PALLET_H;
+
+                [-0.54, 0.54].forEach((slotX) => {
+                    const jz = (rng() - 0.5) * 0.08;
+                    pushLocal(mPallets, wp.x, wp.z, rotY, slotX, palletCenterY, jz);
+                    if (rng() < 0.12) return;
+
+                    const baseColor = SKU_PALETTE[Math.floor(rng() * SKU_PALETTE.length)];
+                    const stackMode = rng();
+
+                    if (stackMode < 0.45) {
+                        const cw = 0.80 + rng() * 0.12;
+                        const ch = 0.52 + rng() * 0.30;
+                        const cd = 1.44 + rng() * 0.34;
+                        const yaw = (rng() - 0.5) * 0.08;
+                        pushLocal(mCrates, wp.x, wp.z, rotY, slotX, palletTopY, jz, 0, yaw, 0, cw, ch, cd, baseColor);
+                        pushLocal(mCrateRims, wp.x, wp.z, rotY, slotX, palletTopY + ch, jz, 0, yaw, 0, cw + 0.02, 0.032, cd + 0.02);
+                    } else {
+                        [-0.44, 0.44].forEach((tz) => {
+                            const c1 = rng() < 0.65 ? baseColor : SKU_PALETTE[Math.floor(rng() * SKU_PALETTE.length)];
+                            const tw = 0.78 + rng() * 0.10;
+                            const th1 = 0.34 + rng() * 0.12;
+                            const td = 0.68 + rng() * 0.10;
+                            const yaw1 = (rng() - 0.5) * 0.06;
+                            pushLocal(mCrates, wp.x, wp.z, rotY, slotX, palletTopY, jz + tz, 0, yaw1, 0, tw, th1, td, c1);
+                            pushLocal(mCrateRims, wp.x, wp.z, rotY, slotX, palletTopY + th1, jz + tz, 0, yaw1, 0, tw + 0.02, 0.028, td + 0.02);
+
+                            if (rng() > 0.38) {
+                                const c2 = rng() < 0.5 ? c1 : SKU_PALETTE[Math.floor(rng() * SKU_PALETTE.length)];
+                                const th2 = 0.28 + rng() * 0.10;
+                                const y2 = palletTopY + th1 + 0.028;
+                                pushLocal(mCrates, wp.x, wp.z, rotY, slotX, y2, jz + tz, 0, -yaw1 * 0.5, 0, tw * 0.94, th2, td * 0.94, c2);
+                                pushLocal(mCrateRims, wp.x, wp.z, rotY, slotX, y2 + th2, jz + tz, 0, -yaw1 * 0.5, 0, tw * 0.96, 0.026, td * 0.96);
+                            }
+                        });
+                    }
+                });
+            });
+
+            // Floor safety bollards & rack-end crash guards on exposed aisle ends ONLY
+            const hasNegEndNeighbor = rowAlongZ ? occupied.has(tileKey(st.x, st.y + 1)) : occupied.has(tileKey(st.x - 1, st.y));
+            const hasPosEndNeighbor = rowAlongZ ? occupied.has(tileKey(st.x, st.y - 1)) : occupied.has(tileKey(st.x + 1, st.y));
+
+            const addAisleEndProtector = (endSign) => {
+                const bx = endSign * (POST_OFF + 0.15);
+                [-POST_OFF, POST_OFF].forEach((bz) => { pushLocal(mBollards, wp.x, wp.z, rotY, bx, 0, bz); });
+                pushLocal(mEndGuards, wp.x, wp.z, rotY, bx, 0.22, 0);
+            };
+            if (!hasNegEndNeighbor) addAisleEndProtector(-1);
+            if (!hasPosEndNeighbor) addAisleEndProtector(1);
+
+            // Preserve overhead aisle signs for navigation & orientation
             if (st.label) {
-                const signCanvas = document.createElement('canvas');
-                signCanvas.width = 256; signCanvas.height = 64;
-                const sctx = signCanvas.getContext('2d');
-                sctx.fillStyle = '#060B18'; sctx.fillRect(0, 0, 256, 64);
-                sctx.strokeStyle = '#00F0FF'; sctx.lineWidth = 3; sctx.strokeRect(2, 2, 252, 60);
-                sctx.fillStyle = '#00F0FF'; sctx.font = 'bold 26px Rajdhani, sans-serif'; sctx.textAlign = 'center';
-                sctx.fillText(st.label, 128, 40);
-
-                const signTex = new THREE.CanvasTexture(signCanvas);
+                const signTex = _hiveTex(256, 64, (sctx) => {
+                    sctx.fillStyle = '#060B18'; sctx.fillRect(0, 0, 256, 64);
+                    sctx.strokeStyle = '#00F0FF'; sctx.lineWidth = 3; sctx.strokeRect(2, 2, 252, 60);
+                    sctx.fillStyle = '#00F0FF'; sctx.font = 'bold 26px Rajdhani, sans-serif'; sctx.textAlign = 'center';
+                    sctx.fillText(st.label, 128, 40);
+                });
                 const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.4), new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide }));
-                sign.position.set(0, 5.5, 0);
-                rackG.add(sign);
+                sign.position.set(wp.x, 5.5, wp.z);
+                rackGroup.add(sign);
             }
-
-            scene.add(rackG);
         });
+
+        // 4. Build geometries & bake InstancedMeshes (~9 total draw calls)
+        const crateGeo = _hiveExtrudeY(_hiveChamferRect(1.0, 1.0, 0.08), 1.0, 0.022, 0.022);
+        crateGeo.computeBoundingBox();
+        if (crateGeo.boundingBox) crateGeo.translate(0, -crateGeo.boundingBox.min.y, 0);
+
+        const bollardProfile = [
+            new THREE.Vector2(0.00, 0.00), new THREE.Vector2(0.15, 0.00),
+            new THREE.Vector2(0.15, 0.03), new THREE.Vector2(0.085, 0.035),
+            new THREE.Vector2(0.085, 0.88), new THREE.Vector2(0.068, 0.93),
+            new THREE.Vector2(0.00, 0.95)
+        ];
+        const bollardGeo = new THREE.LatheGeometry(bollardProfile, 14);
+
+        const bakeInstanced = (name, geo, mat, entries, castShadow, receiveShadow) => {
+            if (entries.length === 0) { geo.dispose(); return null; }
+            const im = new THREE.InstancedMesh(geo, mat, entries.length);
+            im.name = name;
+            const tmpColor = new THREE.Color();
+            let usesColor = false;
+            for (let i = 0; i < entries.length; i++) {
+                im.setMatrixAt(i, entries[i].matrix);
+                if (entries[i].color !== null) {
+                    tmpColor.setHex(entries[i].color);
+                    im.setColorAt(i, tmpColor);
+                    usesColor = true;
+                }
+            }
+            im.instanceMatrix.needsUpdate = true;
+            if (usesColor && im.instanceColor) im.instanceColor.needsUpdate = true;
+            im.computeBoundingSphere();
+            im.castShadow = castShadow;
+            im.receiveShadow = receiveShadow;
+            rackGroup.add(im);
+            return im;
+        };
+
+        bakeInstanced('rackUprights',  new THREE.BoxGeometry(POST_W, RACK_H, POST_W),                       matUpright,  mUprights,  true,  true);
+        bakeInstanced('rackBraces',    new THREE.BoxGeometry(0.045, 0.055, 1.0),                            matBrace,    mBraces,    false, false);
+        bakeInstanced('rackBeams',     new THREE.BoxGeometry(TILE_SIZE - 0.14, BEAM_H, BEAM_D),             matBeam,     mBeams,     false, true);
+        bakeInstanced('rackDecks',     new THREE.BoxGeometry(TILE_SIZE - 0.20, DECK_H, TILE_SIZE - 0.22),   matDeck,     mDecks,     false, true);
+        bakeInstanced('rackPallets',   new THREE.BoxGeometry(0.98, PALLET_H, 1.84),                         matPallet,   mPallets,   false, true);
+        bakeInstanced('rackCrates',    crateGeo,                                                            matCrate,    mCrates,    true,  true);
+        bakeInstanced('rackCrateRims', new THREE.BoxGeometry(1.0, 1.0, 1.0),                                matCrateRim, mCrateRims, false, true);
+        bakeInstanced('rackBollards',  bollardGeo,                                                          matBollard,  mBollards,  false, true);
+        bakeInstanced('rackEndGuards', new THREE.BoxGeometry(0.085, 0.15, POST_OFF * 2 + 0.04),             matEndGuard, mEndGuards, false, true);
+
+        return rackGroup;
     }
 
     // Outbound Dispatch Roller Conveyor Bay
@@ -2161,67 +2434,338 @@
         scene.add(bayGroup);
     }
 
-    // Fast-Charging Docks
+    // Shared procedural CAD helpers for HIVE (Three.js 0.183.1 ES modules)
+    function _hiveTex(w, h, drawFn, isColor = true) {
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        drawFn(ctx, w, h);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.anisotropy = 4;
+        if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
+        tex.needsUpdate = true;
+        return tex;
+    }
+
+    function _hiveChamferRect(w, l, chamfer) {
+        const hw = w * 0.5, hl = l * 0.5, c = chamfer;
+        const s = new THREE.Shape();
+        s.moveTo(-hw + c, -hl);
+        s.lineTo(hw - c, -hl);
+        s.lineTo(hw, -hl + c);
+        s.lineTo(hw, hl - c);
+        s.lineTo(hw - c, hl);
+        s.lineTo(-hw + c, hl);
+        s.lineTo(-hw, hl - c);
+        s.lineTo(-hw, -hl + c);
+        s.closePath();
+        return s;
+    }
+
+    function _hiveExtrudeY(shape, height, bevelSize = 0.012, bevelThickness = 0.012) {
+        const geo = new THREE.ExtrudeGeometry(shape, {
+            depth: Math.max(0.002, height - bevelThickness * 2),
+            bevelEnabled: bevelSize > 0 && bevelThickness > 0,
+            bevelThickness,
+            bevelSize,
+            bevelSegments: 2,
+            curveSegments: 12
+        });
+        geo.rotateX(-Math.PI / 2);
+        geo.translate(0, bevelThickness, 0);
+        geo.computeVertexNormals();
+        return geo;
+    }
+
+    // Fast-Charging Inductive Docks (CHG-01..CHG-04)
     function buildChargingStations() {
-        const cw = gridToWorld(chargingStation.x, chargingStation.y);
         const chgGroup = new THREE.Group();
-        chgGroup.position.set(cw.x, 0, cw.z);
+        chgGroup.name = 'inductiveChargingStations';
+        const center = gridToWorld(chargingStation.x, chargingStation.y);
+        chgGroup.position.set(center.x, 0, center.z);
+        scene.add(chgGroup);
 
-        const offsets = [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]];
-        offsets.forEach(([ox, oz]) => {
-            const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.05, 0.04, 24), new THREE.MeshStandardMaterial({ color: 0x002B14, roughness: 0.6 }));
-            pad.position.set(ox, 0.02, oz);
-            chgGroup.add(pad);
-
-            const ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.0, 32), new THREE.MeshBasicMaterial({ color: 0x00FF9D, side: THREE.DoubleSide }));
-            ring.rotation.x = -Math.PI / 2;
-            ring.position.set(ox, 0.05, oz);
-            chgGroup.add(ring);
-
-            const pylon = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.6, 0.18), new THREE.MeshStandardMaterial({ color: 0x141F2E, metalness: 0.6 }));
-            pylon.position.set(ox, 0.8, oz - 1.0);
-            chgGroup.add(pylon);
-
-            const led = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), new THREE.MeshBasicMaterial({ color: 0x00FF9D }));
-            led.position.set(ox, 1.55, oz - 1.0);
-            chgGroup.add(led);
+        const matPad = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.72, roughness: 0.38 });
+        const matPadTop = new THREE.MeshStandardMaterial({ color: 0x2a364a, metalness: 0.78, roughness: 0.30 });
+        const matBrass = new THREE.MeshStandardMaterial({ color: 0xd4a438, metalness: 0.90, roughness: 0.22 });
+        const matSteel = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.80, roughness: 0.34 });
+        const matSteelDark = new THREE.MeshStandardMaterial({ color: 0x151d2b, metalness: 0.76, roughness: 0.42 });
+        const matAluminum = new THREE.MeshStandardMaterial({ color: 0xb6c4d6, metalness: 0.90, roughness: 0.22 });
+        const matCoilGlass = new THREE.MeshPhysicalMaterial({
+            color: 0x0f172a, metalness: 0.10, roughness: 0.10, clearcoat: 1.0,
+            transparent: true, opacity: 0.42, depthWrite: false
+        });
+        const matPulseLED = new THREE.MeshStandardMaterial({
+            color: 0x10b981, emissive: 0x00ffaa, emissiveIntensity: 1.5, roughness: 0.20, metalness: 0.10
         });
 
-        scene.add(chgGroup);
+        const padGeo = _hiveExtrudeY(_hiveChamferRect(1.66, 1.86, 0.16), 0.036, 0.008, 0.008);
+        const pylonGeo = _hiveExtrudeY(_hiveChamferRect(0.32, 0.42, 0.05), 1.18, 0.012, 0.012);
+
+        const hubBase = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.10, 8), matSteelDark);
+        hubBase.position.y = 0.05;
+        hubBase.receiveShadow = true;
+        chgGroup.add(hubBase);
+
+        const offsets = [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]];
+        let pulseAttached = false;
+
+        offsets.forEach(([ox, oz], idx) => {
+            const bay = new THREE.Group();
+            bay.position.set(ox, 0, oz);
+            const label = 'CHG-0' + (idx + 1);
+
+            const stencilTex = _hiveTex(256, 256, (ctx, w, h) => {
+                ctx.clearRect(0, 0, w, h);
+                ctx.strokeStyle = 'rgba(16, 185, 129, 0.65)';
+                ctx.lineWidth = 6;
+                ctx.strokeRect(10, 10, w - 20, h - 20);
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+                ctx.fillRect(10, 10, w - 20, h - 20);
+                ctx.fillStyle = '#34d399';
+                ctx.font = 'bold 30px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, w * 0.5, h - 20);
+            });
+            const stencil = new THREE.Mesh(
+                new THREE.PlaneGeometry(2.16, 2.26),
+                new THREE.MeshStandardMaterial({
+                    map: stencilTex, transparent: true, roughness: 0.65, metalness: 0.05,
+                    depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
+                })
+            );
+            stencil.rotation.x = -Math.PI / 2;
+            stencil.position.y = 0.006;
+            stencil.receiveShadow = true;
+            bay.add(stencil);
+
+            const padMesh = new THREE.Mesh(padGeo, matPad);
+            padMesh.castShadow = true;
+            padMesh.receiveShadow = true;
+            bay.add(padMesh);
+
+            const coilWell = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.58, 0.012, 32), matSteelDark);
+            coilWell.position.y = 0.033;
+            bay.add(coilWell);
+
+            [0.46, 0.34, 0.22].forEach((r) => {
+                const coil = new THREE.Mesh(new THREE.TorusGeometry(r, 0.022, 10, 32), matBrass);
+                coil.rotation.x = Math.PI / 2;
+                coil.position.y = 0.036;
+                bay.add(coil);
+            });
+            const coilCore = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.016, 20), matPadTop);
+            coilCore.position.y = 0.036;
+            bay.add(coilCore);
+
+            const coilCover = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 0.008, 32), matCoilGlass);
+            coilCover.position.y = 0.044;
+            bay.add(coilCover);
+
+            [-0.74, 0.74].forEach((lx) => {
+                const strip = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.014, 1.32), matPulseLED);
+                strip.position.set(lx, 0.038, 0);
+                if (!pulseAttached) {
+                    pulseAttached = true;
+                    strip.onBeforeRender = () => {
+                        matPulseLED.emissiveIntensity = 1.15 + Math.sin(performance.now() * 0.0032) * 0.65;
+                    };
+                }
+                bay.add(strip);
+            });
+
+            const pylonSide = ox < 0 ? -1 : 1;
+            const pylon = new THREE.Group();
+            pylon.position.set(pylonSide * 1.04, 0, 0);
+
+            const basePlate = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 0.56), matSteelDark);
+            basePlate.position.y = 0.02;
+            basePlate.receiveShadow = true;
+            pylon.add(basePlate);
+
+            [[-0.17, -0.21], [0.17, -0.21], [-0.17, 0.21], [0.17, 0.21]].forEach(([bx, bz]) => {
+                const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.03, 6), matAluminum);
+                bolt.position.set(bx, 0.045, bz);
+                pylon.add(bolt);
+            });
+
+            const cab = new THREE.Mesh(pylonGeo, matSteel);
+            cab.position.y = 0.04;
+            cab.castShadow = true;
+            cab.receiveShadow = true;
+            pylon.add(cab);
+
+            const ledBand = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.045, 0.44), matPulseLED);
+            ledBand.position.y = 1.10;
+            pylon.add(ledBand);
+
+            const screenTex = _hiveTex(128, 128, (ctx, w, h) => {
+                ctx.fillStyle = '#0c1524';
+                ctx.fillRect(0, 0, w, h);
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 6;
+                ctx.strokeRect(6, 6, w - 12, h - 12);
+                ctx.fillStyle = '#34d399';
+                ctx.font = 'bold 26px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, 64, 48);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold 20px monospace';
+                ctx.fillText('48V IND', 64, 82);
+                ctx.fillStyle = '#facc15';
+                ctx.font = 'bold 16px monospace';
+                ctx.fillText('READY', 64, 108);
+            });
+            const face = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.28, 0.28),
+                new THREE.MeshStandardMaterial({ map: screenTex, roughness: 0.30, metalness: 0.20 })
+            );
+            face.position.set(-pylonSide * 0.165, 0.84, 0);
+            face.rotation.y = pylonSide < 0 ? Math.PI / 2 : -Math.PI / 2;
+            pylon.add(face);
+
+            const conduit = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.34, 10), matSteelDark);
+            conduit.rotation.z = Math.PI / 2;
+            conduit.position.set(-pylonSide * 0.22, 0.036, 0);
+            pylon.add(conduit);
+
+            bay.add(pylon);
+            chgGroup.add(bay);
+        });
     }
 
     // ── 3D ROBOT AGV / AMR BUILDER ────────────────────────
-    function create3DRobot(def) {
+    // ── 3D INDUSTRIAL LIFTING AMR BUILDER (Kiva / Geek+ / Locus style) ──
+    function create3DRobot(def = {}) {
         const group = new THREE.Group();
+        const badgeCode = def.name ? String(def.name).split(' ')[0] : `AMR-${def.id ?? 1}`;
+        const badgeSub = String(def.shortName ?? def.name ?? badgeCode);
+        const accentColor = new THREE.Color(def.color !== undefined ? def.color : 0x38bdf8);
+        const accentCss = '#' + accentColor.getHexString();
+        group.name = `amr_${badgeCode}`;
 
-        // 1. Main AGV Chassis
-        const chassisMat = new THREE.MeshStandardMaterial({ color: def.color, metalness: 0.5, roughness: 0.35 });
-        const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.35, 1.8), chassisMat);
-        chassis.position.y = 0.35;
-        chassis.castShadow = true;
-        group.add(chassis);
+        const extrudeGrounded = (w, d, r, h, bevel = 0.014) => {
+            const geo = _hiveExtrudeY(_hiveChamferRect(w, d, r), h, bevel, bevel);
+            geo.computeBoundingBox();
+            if (geo.boundingBox) geo.translate(0, -geo.boundingBox.min.y, 0);
+            return geo;
+        };
 
-        const bumper = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.12, 1.84), new THREE.MeshStandardMaterial({ color: 0x0B0F1A, roughness: 0.8 }));
-        bumper.position.y = 0.22;
-        group.add(bumper);
+        const makeColorTex = (w, h, drawFn, repX = 1, repY = 1) => {
+            const tex = _hiveTex(w, h, drawFn);
+            if (repX !== 1 || repY !== 1) {
+                tex.wrapS = THREE.RepeatWrapping;
+                tex.wrapT = THREE.RepeatWrapping;
+                tex.repeat.set(repX, repY);
+            }
+            return tex;
+        };
 
-        // 2. Wheels
-        const wheelGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.12, 16);
-        const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1A1E24, roughness: 0.9 });
-        [[-0.68, -0.4], [0.68, -0.4], [-0.68, 0.4], [0.68, 0.4]].forEach(([wx, wz]) => {
-            const wheel = new THREE.Mesh(wheelGeo, wheelMat);
-            wheel.rotation.z = Math.PI / 2;
-            wheel.position.set(wx, 0.22, wz);
-            group.add(wheel);
+        const addMesh = (parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, cast = true, recv = true) => {
+            const m = new THREE.Mesh(geo, mat);
+            if (x || y || z) m.position.set(x, y, z);
+            if (rx || ry || rz) m.rotation.set(rx, ry, rz);
+            m.castShadow = cast;
+            m.receiveShadow = recv;
+            parent.add(m);
+            return m;
+        };
+
+        // 1. Procedural textures & PBR materials
+        const badgeTex = makeColorTex(256, 96, (ctx, w, h) => {
+            ctx.fillStyle = '#121926'; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = '#475569'; ctx.lineWidth = 4; ctx.strokeRect(3, 3, w - 6, h - 6);
+            ctx.fillStyle = accentCss; ctx.fillRect(10, 12, 10, h - 24);
+            ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 34px monospace'; ctx.fillText(badgeCode.toUpperCase(), 30, 48);
+            ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 16px monospace'; ctx.fillText(badgeSub.toUpperCase().slice(0, 18), 30, 76);
         });
 
-        // 3. Headlights & Spot
-        const headLightMat = new THREE.MeshBasicMaterial({ color: 0xE0F7FF });
-        [-0.45, 0.45].forEach(hx => {
-            const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.05, 12), headLightMat);
-            lamp.rotation.x = Math.PI / 2;
-            lamp.position.set(hx, 0.35, 0.91);
-            group.add(lamp);
+        const antiSlipTex = makeColorTex(128, 128, (ctx, w, h) => {
+            ctx.fillStyle = '#252f40'; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = '#3b495e'; ctx.lineWidth = 2.5;
+            for (let y = 8; y < h; y += 24) {
+                for (let x = 8; x < w; x += 24) {
+                    const flip = ((x + y) / 24) % 2 === 0;
+                    ctx.beginPath();
+                    if (flip) { ctx.moveTo(x - 5, y - 3); ctx.lineTo(x + 5, y + 3); }
+                    else { ctx.moveTo(x - 3, y + 5); ctx.lineTo(x + 3, y - 5); }
+                    ctx.stroke();
+                }
+            }
+        }, 4, 4);
+
+        const hazardTex = makeColorTex(128, 32, (ctx, w, h) => {
+            ctx.fillStyle = '#141a24'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#eab308';
+            for (let x = -h; x < w + h; x += 28) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0); ctx.lineTo(x + 12, 0);
+                ctx.lineTo(x - 6, h); ctx.lineTo(x - 18, h);
+                ctx.closePath(); ctx.fill();
+            }
+        });
+
+        const cargoLabelTex = makeColorTex(256, 256, (ctx, w, h) => {
+            ctx.fillStyle = '#8b6a47'; ctx.fillRect(0, 0, w, h);
+            for (let y = 0; y < h; y += 14) {
+                ctx.fillStyle = y % 28 === 0 ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.03)';
+                ctx.fillRect(0, y, w, 7);
+            }
+            ctx.fillStyle = '#f3efe6'; ctx.fillRect(26, 36, 148, 96);
+            ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 4; ctx.strokeRect(26, 36, 148, 96);
+            ctx.fillStyle = '#0f172a'; ctx.font = 'bold 20px monospace'; ctx.fillText('HIVE // SKU', 38, 66);
+            ctx.font = 'bold 14px monospace'; ctx.fillText(`${badgeCode.toUpperCase()} ${badgeSub.toUpperCase()}`.slice(0, 14), 38, 88);
+            for (let bx = 38; bx < 162; bx += 7) ctx.fillRect(bx, 98, bx % 14 === 0 ? 4 : 2, 24);
+        });
+
+        const matSkirt = new THREE.MeshStandardMaterial({ color: 0x18202c, metalness: 0.72, roughness: 0.42 });
+        const matDark = new THREE.MeshStandardMaterial({ color: 0x111722, metalness: 0.68, roughness: 0.48 });
+        const matShell = new THREE.MeshStandardMaterial({ color: accentColor, metalness: 0.24, roughness: 0.54 });
+        const matAluminum = new THREE.MeshStandardMaterial({ color: 0xbcc8d8, metalness: 0.90, roughness: 0.22 });
+        const matChrome = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.95, roughness: 0.14 });
+        const matRubber = new THREE.MeshStandardMaterial({ color: 0x151a22, metalness: 0.08, roughness: 0.90 });
+        const matBrass = new THREE.MeshStandardMaterial({ color: 0xd4a438, metalness: 0.90, roughness: 0.22 });
+        const matAntiSlip = new THREE.MeshStandardMaterial({ map: antiSlipTex, metalness: 0.62, roughness: 0.44 });
+        const matBadge = new THREE.MeshStandardMaterial({ map: badgeTex, metalness: 0.35, roughness: 0.42 });
+        const matHazard = new THREE.MeshStandardMaterial({ map: hazardTex, metalness: 0.15, roughness: 0.50 });
+        const matCargo = new THREE.MeshStandardMaterial({ map: cargoLabelTex, metalness: 0.06, roughness: 0.78 });
+        const matHeadlight = new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0xcbeeff, emissiveIntensity: 1.65, roughness: 0.18, metalness: 0.10 });
+        const matTailLight = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 1.15, roughness: 0.22, metalness: 0.10 });
+        const matSmokedGlass = new THREE.MeshPhysicalMaterial({ color: 0x0a1322, metalness: 0.12, roughness: 0.08, clearcoat: 1.0, clearcoatRoughness: 0.05, transparent: true, opacity: 0.42, depthWrite: false });
+        const matLens = new THREE.MeshPhysicalMaterial({ color: 0x1e3a5f, metalness: 0.25, roughness: 0.06, clearcoat: 1.0 });
+        const statusStripMat = new THREE.MeshStandardMaterial({ color: accentColor.clone(), emissive: accentColor.clone(), emissiveIntensity: 1.55, roughness: 0.22, metalness: 0.10 });
+
+        // 2. Lower industrial skirt, 4-sided status LED strip & matte accent shell (~1.30 x 1.80, forward = +Z)
+        addMesh(group, extrudeGrounded(1.24, 1.72, 0.19, 0.26, 0.016), matSkirt, 0, 0.085, 0);
+        addMesh(group, new THREE.BoxGeometry(0.84, 0.024, 0.020), statusStripMat, 0, 0.358, +0.858, 0, 0, 0, false, false);
+        addMesh(group, new THREE.BoxGeometry(0.84, 0.024, 0.020), statusStripMat, 0, 0.358, -0.858, 0, 0, 0, false, false);
+        [-1, 1].forEach((sx) => {
+            addMesh(group, new THREE.BoxGeometry(0.020, 0.024, 1.24), statusStripMat, sx * 0.618, 0.358, 0, 0, 0, 0, false, false);
+        });
+        addMesh(group, extrudeGrounded(1.20, 1.68, 0.18, 0.115, 0.014), matShell, 0, 0.370, 0);
+        addMesh(group, new THREE.BoxGeometry(0.94, 0.028, 1.06), matDark, 0, 0.478, -0.14, 0, 0, 0, false, true);
+
+        // Wrap-around dark rubber shock bumper + hazard corner trim
+        addMesh(group, new THREE.BoxGeometry(0.90, 0.105, 0.075), matRubber, 0, 0.145, +0.872);
+        addMesh(group, new THREE.BoxGeometry(0.90, 0.105, 0.075), matRubber, 0, 0.145, -0.872);
+        [-1, 1].forEach((sx) => {
+            addMesh(group, new THREE.BoxGeometry(0.070, 0.105, 0.38), matRubber, sx * 0.625, 0.145, +0.52);
+            addMesh(group, new THREE.BoxGeometry(0.070, 0.105, 0.38), matRubber, sx * 0.625, 0.145, -0.52);
+            [-1, 1].forEach((sz) => {
+                const cx = sx * 0.538, cz = sz * 0.778, rotY = sx * sz * (Math.PI / 4);
+                addMesh(group, new THREE.BoxGeometry(0.26, 0.105, 0.080), matRubber, cx, 0.145, cz, 0, rotY, 0);
+                addMesh(group, new THREE.BoxGeometry(0.20, 0.044, 0.010), matHazard, cx + sx * 0.032, 0.145, cz + sz * 0.032, 0, rotY, 0, false, false);
+            });
+        });
+
+        // 3. Front headlights (+Z), spotlight cone, rear tail strip (-Z) & unit badges
+        addMesh(group, new THREE.BoxGeometry(0.84, 0.070, 0.040), matDark, 0, 0.285, +0.858, 0, 0, 0, false, false);
+        [-0.27, 0.27].forEach((hx) => {
+            addMesh(group, new THREE.BoxGeometry(0.24, 0.028, 0.016), matHeadlight, hx, 0.285, +0.876, 0, 0, 0, false, false);
+        });
+        [-0.065, 0.065].forEach((lx) => {
+            addMesh(group, new THREE.CylinderGeometry(0.018, 0.018, 0.016, 14), matLens, lx, 0.285, +0.876, Math.PI / 2, 0, 0, false, false);
         });
 
         const spot = new THREE.SpotLight(0xD0EFFF, 1.1, 18, Math.PI / 5, 0.4, 1.5);
@@ -2232,77 +2776,189 @@
         spot.target = spotTarget;
         group.add(spot);
 
-        // 4. Ground Underglow LED Status Strip
-        const underglow = new THREE.Mesh(
-            new THREE.PlaneGeometry(1.6, 2.1),
-            new THREE.MeshBasicMaterial({ color: def.color, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
-        );
-        underglow.rotation.x = -Math.PI / 2;
-        underglow.position.y = 0.02;
-        group.add(underglow);
-
-        // 5. 360° Spinning LiDAR Puck
-        const lidarBase = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.12, 16), bumper.material);
-        lidarBase.position.set(0, 0.58, 0.4);
-        group.add(lidarBase);
-
-        const lidarPuck = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.14, 16), new THREE.MeshStandardMaterial({ color: 0x101827, metalness: 0.8 }));
-        lidarPuck.position.set(0, 0.7, 0.4);
-        group.add(lidarPuck);
-
-        // 6. Front RGB-D Stereo Camera Sensor Bar
-        const camMast = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.08, 0.06), bumper.material);
-        camMast.position.set(0, 0.46, 0.88);
-        group.add(camMast);
-
+        // Preserved onboard camera for QUAD-CAM & SENSOR HUD
         const onboardCam = new THREE.PerspectiveCamera(70, 220 / 110, 0.1, 100);
         onboardCam.position.set(0, 0.55, 0.95);
         onboardCam.rotation.y = 0;
         group.add(onboardCam);
 
-        // 7. Active Scissor-Lift Cargo Mechanism
-        const liftGroup = new THREE.Group();
-        liftGroup.position.set(0, 0.55, -0.2);
+        // Subtle ground-projected underglow status ring (driven by statusStripMat/STATES)
+        const underglow = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.55, 2.05),
+            new THREE.MeshBasicMaterial({ color: accentColor, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+        );
+        underglow.rotation.x = -Math.PI / 2;
+        underglow.position.y = 0.02;
+        group.add(underglow);
 
-        const platform = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.06, 1.15), new THREE.MeshStandardMaterial({ color: 0x222C3A, metalness: 0.7, roughness: 0.3 }));
-        platform.position.y = 0.03;
-        liftGroup.add(platform);
+        addMesh(group, new THREE.BoxGeometry(0.76, 0.056, 0.032), matDark, 0, 0.285, -0.858, 0, 0, 0, false, false);
+        addMesh(group, new THREE.BoxGeometry(0.66, 0.022, 0.014), matTailLight, 0, 0.285, -0.872, 0, 0, 0, false, false);
 
-        const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 8), new THREE.MeshStandardMaterial({ color: 0x64748B, metalness: 0.8 }));
-        strut.rotation.z = Math.PI / 4;
-        strut.position.set(0, -0.1, 0.45);
-        liftGroup.add(strut);
+        [-1, 1].forEach((sx) => {
+            addMesh(group, new THREE.PlaneGeometry(0.46, 0.172), matBadge, sx * 0.626, 0.255, 0, 0, sx > 0 ? Math.PI / 2 : -Math.PI / 2, 0, false, false);
+        });
+        addMesh(group, new THREE.PlaneGeometry(0.42, 0.156), matBadge, 0, 0.487, -0.74, -Math.PI / 2, 0, 0, false, false);
 
-        const cargoCrate = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.75, 0.9), new THREE.MeshStandardMaterial({ color: 0xFFB800, roughness: 0.6 }));
-        cargoCrate.position.set(0, 0.45, 0);
-        cargoCrate.visible = false;
-        liftGroup.add(cargoCrate);
+        // 4. Recessed front/rear LiDAR cutouts + top-front 360° spinning turret
+        [[-1, +1], [+1, -1]].forEach(([sx, sz]) => {
+            const bay = new THREE.Group();
+            bay.position.set(sx * 0.515, 0.265, sz * 0.748);
+            bay.rotation.y = sx < 0 ? Math.PI * 0.25 : -Math.PI * 0.75;
+            addMesh(bay, new THREE.BoxGeometry(0.22, 0.115, 0.14), matDark, 0, 0, 0, 0, 0, 0, false, false);
+            addMesh(bay, new THREE.CylinderGeometry(0.036, 0.036, 0.068, 14), matBrass, 0, 0, 0.015, 0, 0, 0, false, false);
+            const glass = addMesh(bay, new THREE.CylinderGeometry(0.056, 0.056, 0.088, 18, 1, true), matSmokedGlass, 0, 0, 0.015, 0, 0, 0, false, false);
+            glass.renderOrder = 2;
+            group.add(bay);
+        });
 
-        group.add(liftGroup);
+        const lidarZ = 0.62;
+        addMesh(group, new THREE.CylinderGeometry(0.132, 0.146, 0.032, 24), matAluminum, 0, 0.496, lidarZ, 0, 0, 0, false, true);
 
-        // 8. Badge
-        const badgeCanvas = document.createElement('canvas');
-        badgeCanvas.width = 128; badgeCanvas.height = 32;
-        const bctx = badgeCanvas.getContext('2d');
-        bctx.fillStyle = '#060B18'; bctx.fillRect(0, 0, 128, 32);
-        bctx.fillStyle = def.hex; bctx.font = 'bold 18px Rajdhani, sans-serif'; bctx.textAlign = 'center';
-        bctx.fillText(def.shortName, 64, 22);
+        const lidarSpinner = new THREE.Group();
+        lidarSpinner.name = 'lidarSpinner';
+        lidarSpinner.position.set(0, 0.556, lidarZ);
+        addMesh(lidarSpinner, new THREE.CylinderGeometry(0.064, 0.068, 0.078, 18), matDark, 0, 0, 0, 0, 0, 0, false, false);
+        addMesh(lidarSpinner, new THREE.CylinderGeometry(0.074, 0.074, 0.014, 18), matBrass, 0, -0.034, 0, 0, 0, 0, false, false);
+        addMesh(lidarSpinner, new THREE.BoxGeometry(0.062, 0.048, 0.012), matChrome, 0, 0.004, 0.054, -0.36, 0, 0, false, false);
+        addMesh(lidarSpinner, new THREE.CylinderGeometry(0.016, 0.016, 0.026, 12), matAluminum, 0, 0.008, 0.062, Math.PI / 2, 0, 0, false, false);
+        addMesh(lidarSpinner, new THREE.CylinderGeometry(0.010, 0.010, 0.010, 12), statusStripMat, 0, 0.008, 0.074, Math.PI / 2, 0, 0, false, false);
+        group.add(lidarSpinner);
 
-        const badgeTex = new THREE.CanvasTexture(badgeCanvas);
-        const badge = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.15), new THREE.MeshBasicMaterial({ map: badgeTex, side: THREE.DoubleSide }));
-        badge.position.set(0, 0.58, -0.88);
-        badge.rotation.y = Math.PI;
-        group.add(badge);
+        const domeGlass = addMesh(group, new THREE.CylinderGeometry(0.124, 0.124, 0.098, 28, 1, true), matSmokedGlass, 0, 0.558, lidarZ, 0, 0, 0, false, false);
+        domeGlass.renderOrder = 2;
+        addMesh(group, new THREE.CylinderGeometry(0.114, 0.128, 0.024, 24), matSkirt, 0, 0.616, lidarZ, 0, 0, 0, true, true);
+
+        // 5. Brass inductive charging contact pads underneath (matches CHG-01..CHG-04)
+        const chargePod = new THREE.Group();
+        chargePod.position.set(0, 0.078, 0);
+        addMesh(chargePod, new THREE.CylinderGeometry(0.46, 0.48, 0.018, 24), matDark, 0, 0, 0, 0, 0, 0, false, false);
+        [0.36, 0.24].forEach((r) => {
+            addMesh(chargePod, new THREE.TorusGeometry(r, 0.018, 8, 28), matBrass, 0, -0.012, 0, Math.PI / 2, 0, 0, false, false);
+        });
+        [-0.24, 0.24].forEach((px) => {
+            addMesh(chargePod, new THREE.BoxGeometry(0.11, 0.016, 0.28), matBrass, px, -0.014, 0, 0, 0, 0, false, false);
+        });
+        group.add(chargePod);
+
+        // 6. Differential drive wheels (bottom strictly y = 0) & swivel casters
+        const wheels = [];
+        const wheelR = 0.14;
+        const tireGeo = new THREE.CylinderGeometry(wheelR - 0.004, wheelR - 0.004, 0.11, 26);
+        tireGeo.rotateZ(Math.PI / 2);
+        const rimGeo = new THREE.CylinderGeometry(0.090, 0.090, 0.098, 20);
+        rimGeo.rotateZ(Math.PI / 2);
+        const spokeGeo = new THREE.BoxGeometry(0.016, 0.076, 0.022);
+        const lugGeo = new THREE.BoxGeometry(0.10, 0.008, 0.022);
+
+        [-1, 1].forEach((sx) => {
+            const wheelMesh = new THREE.Mesh(tireGeo, matRubber);
+            wheelMesh.name = sx < 0 ? 'wheelLeft' : 'wheelRight';
+            wheelMesh.position.set(sx * 0.575, wheelR, 0);
+            wheelMesh.castShadow = true;
+            wheelMesh.receiveShadow = true;
+            for (let t = 0; t < 14; t++) {
+                const a = (t / 14) * Math.PI * 2;
+                addMesh(wheelMesh, lugGeo, matRubber, 0, Math.cos(a) * (wheelR - 0.004), Math.sin(a) * (wheelR - 0.004), a, 0, 0, false, false);
+            }
+            addMesh(wheelMesh, rimGeo, matDark, 0, 0, 0, 0, 0, 0, false, false);
+            addMesh(wheelMesh, new THREE.TorusGeometry(0.088, 0.011, 8, 22), matAluminum, sx * 0.049, 0, 0, 0, Math.PI / 2, 0, false, false);
+            for (let s = 0; s < 5; s++) {
+                const sa = (s / 5) * Math.PI * 2;
+                addMesh(wheelMesh, spokeGeo, matAluminum, sx * 0.046, Math.cos(sa) * 0.048, Math.sin(sa) * 0.048, sa, 0, 0, false, false);
+            }
+            addMesh(wheelMesh, new THREE.CylinderGeometry(0.032, 0.034, 0.022, 14), matAluminum, sx * 0.048, 0, 0, 0, 0, Math.PI / 2, false, false);
+            addMesh(wheelMesh, new THREE.CylinderGeometry(0.013, 0.013, 0.028, 6), matChrome, sx * 0.052, 0, 0, 0, 0, Math.PI / 2, false, false);
+            group.add(wheelMesh);
+            wheels.push(wheelMesh);
+        });
+
+        const casterR = 0.05;
+        const casterGeo = new THREE.CylinderGeometry(casterR, casterR, 0.042, 14);
+        casterGeo.rotateZ(Math.PI / 2);
+        [[-0.41, 0.62], [0.41, 0.62], [-0.41, -0.62], [0.41, -0.62]].forEach(([cx, cz]) => {
+            addMesh(group, new THREE.BoxGeometry(0.068, 0.044, 0.068), matDark, cx, 0.072, cz, 0, 0, 0, false, false);
+            addMesh(group, casterGeo, matRubber, cx, casterR, cz, 0, 0, 0, false, true);
+        });
+
+        // 7. Articulated scissor-lift X-arm linkage + anti-slip lift deck + cargo tote
+        const liftZ = -0.14;
+        const liftDeck = new THREE.Group();
+        liftDeck.name = 'liftDeck';
+        liftDeck.position.set(0, 0.58, liftZ);
+        group.add(liftDeck);
+
+        addMesh(liftDeck, extrudeGrounded(1.04, 1.12, 0.08, 0.044, 0.008), matSkirt, 0, 0, 0, 0, 0, 0, true, true);
+        addMesh(liftDeck, new THREE.BoxGeometry(0.92, 0.010, 1.00), matAntiSlip, 0, 0.046, 0, 0, 0, 0, false, true);
+        [[-0.45, -0.49], [0.45, -0.49], [-0.45, 0.49], [0.45, 0.49]].forEach(([px, pz]) => {
+            addMesh(liftDeck, new THREE.BoxGeometry(0.075, 0.026, 0.075), matShell, px, 0.056, pz, 0, 0, 0, false, true);
+        });
+
+        const scissorGroup = new THREE.Group();
+        scissorGroup.position.set(0, 0, liftZ);
+        group.add(scissorGroup);
+
+        const armLen = 0.78;
+        const armGeo = new THREE.BoxGeometry(0.034, 0.050, armLen);
+        const xPairs = [];
+        [-0.36, 0.36].forEach((sx) => {
+            const outerArm = addMesh(scissorGroup, armGeo, matAluminum, sx, 0.44, 0, 0, 0, 0, false, true);
+            const innerArm = addMesh(scissorGroup, armGeo, matChrome, sx + (sx > 0 ? -0.040 : 0.040), 0.44, 0, 0, 0, 0, false, true);
+            xPairs.push({ outerArm, innerArm });
+        });
+        const pivotAxle = addMesh(scissorGroup, new THREE.CylinderGeometry(0.020, 0.020, 0.80, 10), matDark, 0, 0.44, 0, 0, 0, Math.PI / 2, false, false);
+        addMesh(scissorGroup, new THREE.CylinderGeometry(0.048, 0.052, 0.14, 14), matDark, 0, 0.41, 0, 0, 0, 0, false, false);
+        const liftRod = addMesh(scissorGroup, new THREE.CylinderGeometry(0.024, 0.024, 1.0, 12), matChrome, 0, 0.45, 0, 0, 0, 0, false, false);
+
+        liftRod.onBeforeRender = () => {
+            const yBase = 0.36;
+            const yTop = Math.max(yBase + 0.08, liftDeck.position.y + 0.006);
+            const span = Math.min(armLen * 0.94, Math.max(0.08, yTop - yBase));
+            const midY = yBase + span * 0.5;
+            const pitch = Math.asin(Math.max(0, Math.min(0.99, span / armLen)));
+            for (let i = 0; i < xPairs.length; i++) {
+                xPairs[i].outerArm.position.y = midY;
+                xPairs[i].outerArm.rotation.x = +pitch;
+                xPairs[i].innerArm.position.y = midY;
+                xPairs[i].innerArm.rotation.x = -pitch;
+            }
+            pivotAxle.position.y = midY;
+            liftRod.scale.y = Math.max(0.05, span);
+            liftRod.position.y = midY;
+        };
+
+        const cargoMesh = new THREE.Group();
+        cargoMesh.name = 'cargoMesh';
+        cargoMesh.position.set(0, 0.052, 0);
+        cargoMesh.visible = false;
+        addMesh(cargoMesh, new THREE.BoxGeometry(0.88, 0.58, 0.96), matCargo, 0, 0.29, 0, 0, 0, 0, true, true);
+        addMesh(cargoMesh, new THREE.BoxGeometry(0.90, 0.042, 0.98), matSkirt, 0, 0.575, 0, 0, 0, 0, false, true);
+        addMesh(cargoMesh, new THREE.BoxGeometry(0.90, 0.036, 0.98), matDark, 0, 0.018, 0, 0, 0, 0, false, true);
+        [-0.24, 0.24].forEach((sx) => {
+            addMesh(cargoMesh, new THREE.BoxGeometry(0.034, 0.595, 0.976), matDark, sx, 0.295, 0, 0, 0, 0, false, false);
+        });
+        liftDeck.add(cargoMesh);
+
+        group.userData = {
+            id: def.id,
+            name: badgeCode,
+            liftDeck,
+            lidarSpinner,
+            statusStripMat,
+            wheels,
+            cargoMesh
+        };
 
         scene.add(group);
 
         return {
             group,
             underglow,
-            lidarPuck,
+            lidarPuck: lidarSpinner,
             onboardCam,
-            liftGroup,
-            cargoCrate,
+            liftGroup: liftDeck,
+            cargoCrate: cargoMesh,
+            statusStripMat,
+            wheels,
             liftHeight: 0.03,
             targetLiftHeight: 0.03
         };
@@ -2625,9 +3281,7 @@
             this.autoOrders = true;
             this.autoOrderTimer = 0;
             this.lastDomUpdate = 0;
-            this.benchmarking = false;
-            this.benchmarkStep = 0;
-            this.benchmarkTimer = 0;
+            this.results = [];
 
             this.strategies = {
                 nearest: {
@@ -2643,11 +3297,6 @@
                         deadlocks: 0,
                         yields: 0,
                         rollingTasks: [],
-                        benchThroughput: 7.4,
-                        benchIdlePct: 28.5,
-                        benchDeadlocks: 5,
-                        benchYields: 11,
-                        benchTasks: 18
                     }
                 },
                 battery: {
@@ -2663,11 +3312,6 @@
                         deadlocks: 0,
                         yields: 0,
                         rollingTasks: [],
-                        benchThroughput: 8.6,
-                        benchIdlePct: 22.1,
-                        benchDeadlocks: 3,
-                        benchYields: 8,
-                        benchTasks: 21
                     }
                 },
                 priority: {
@@ -2683,11 +3327,6 @@
                         deadlocks: 0,
                         yields: 0,
                         rollingTasks: [],
-                        benchThroughput: 9.1,
-                        benchIdlePct: 18.4,
-                        benchDeadlocks: 3,
-                        benchYields: 9,
-                        benchTasks: 23
                     }
                 },
                 auction: {
@@ -2703,11 +3342,7 @@
                         deadlocks: 0,
                         yields: 0,
                         rollingTasks: [],
-                        benchThroughput: 9.8,
-                        benchIdlePct: 13.9,
-                        benchDeadlocks: 1,
-                        benchYields: 6,
-                        benchTasks: 25
+
                     }
                 }
             };
@@ -2808,25 +3443,6 @@
                 }
             }
 
-            // Handle multi-strategy benchmark progression
-            if (this.benchmarking) {
-                this.benchmarkTimer += dt;
-                const benchSeq = ['nearest', 'battery', 'priority', 'auction'];
-                const timePerStrat = 7000;
-                const totalProgress = Math.floor(this.benchmarkTimer / timePerStrat);
-
-                if (totalProgress !== this.benchmarkStep && totalProgress < benchSeq.length) {
-                    this.benchmarkStep = totalProgress;
-                    this.setStrategy(benchSeq[this.benchmarkStep]);
-                    window.addBulkTasks();
-                } else if (totalProgress >= benchSeq.length) {
-                    this.benchmarking = false;
-                    addLog('✓ 4-Strategy Swarm Benchmark Execution Complete!', 'green');
-                    audio.playChime();
-                    this.openModal();
-                }
-            }
-
             // Throttled DOM updates (every 200ms)
             const now = Date.now();
             if (now - this.lastDomUpdate > 200) {
@@ -2835,68 +3451,25 @@
             }
         }
 
-        getThroughput(k) {
-            const s = this.strategies[k].stats;
-            if (s.activeTimeMs > 4000) {
-                const mins = s.activeTimeMs / 60000;
-                return Math.max(0.5, s.tasksDone / mins);
-            }
-            return s.benchThroughput;
-        }
-
-        getIdlePct(k) {
-            const s = this.strategies[k].stats;
-            if (s.activeTimeMs > 4000) {
-                const totalFleet = s.activeTimeMs * 4;
-                return Math.min(99, Math.max(1, (s.idleTimeMs / totalFleet) * 100));
-            }
-            return s.benchIdlePct;
-        }
-
-        getDeadlocks(k) {
-            const s = this.strategies[k].stats;
-            if (s.activeTimeMs > 4000) return s.deadlocks;
-            return s.benchDeadlocks;
-        }
-
-        getYields(k) {
-            const s = this.strategies[k].stats;
-            if (s.activeTimeMs > 4000) return s.yields;
-            return s.benchYields;
-        }
-
-        getTasksDone(k) {
-            const s = this.strategies[k].stats;
-            if (s.activeTimeMs > 4000) return s.tasksDone;
-            return s.benchTasks;
-        }
 
         getLiveThroughputText() {
             const strat = this.strategies[this.currentStrategy];
             const now = Date.now();
             strat.stats.rollingTasks = strat.stats.rollingTasks.filter(t => now - t < 60000);
-            if (strat.stats.rollingTasks.length > 0) {
-                return `${strat.stats.rollingTasks.length}/m`;
-            }
-            return `${this.getThroughput(this.currentStrategy).toFixed(1)}/m`;
+            return strat.stats.rollingTasks.length + '/m (last 60s)';
         }
 
         assignTasks() {
             const queuedTasks = taskQueue.filter(t => t.status === 'queued');
             if (!queuedTasks.length) return;
 
-            // Strategy-specific sorting of queued orders
-            if (this.currentStrategy === 'priority') {
-                queuedTasks.sort((a, b) => (a.priority === 'urgent' ? -1 : 1));
-            } else if (this.currentStrategy === 'auction') {
-                queuedTasks.sort((a, b) => (a.priority === 'urgent' ? -1 : 1) || (a.createdAt - b.createdAt));
-            }
+            prioritize(this.currentStrategy, queuedTasks);
 
             for (const task of queuedTasks) {
                 const availableRobots = robots.filter(r => r.state === 'IDLE' && r.battery > 22);
                 if (!availableRobots.length) break;
 
-                const selectedRobot = this.pickRobot(task, availableRobots);
+                const selectedRobot = pickRobot(this.currentStrategy, task, availableRobots);
                 if (!selectedRobot) continue;
 
                 task.assignedRobot = selectedRobot.id;
@@ -2923,6 +3496,14 @@
                 }
 
                 selectedRobot.path = p;
+                task.dispatch = {
+                    policy:this.currentStrategy, winner:selectedRobot.shortName,
+                    candidates:availableRobots.map(r=>({
+                        name:r.shortName, battery:r.battery,
+                        distance:Math.abs(r.gx-task.pickX)+Math.abs(r.gy-task.pickY),
+                        bid:auctionBid(task,r)
+                    }))
+                };
                 selectedRobot.pathIdx = 0;
                 const strat = this.strategies[this.currentStrategy];
                 addLog(`${selectedRobot.shortName} dispatched → ${task.name.split(' ')[0]} [#${task.id}] [${strat.shortName}]`, 'blue');
@@ -2930,83 +3511,6 @@
             }
         }
 
-        pickRobot(task, idles) {
-            if (!idles.length) return null;
-
-            switch (this.currentStrategy) {
-                case 'nearest': {
-                    // 1. NEAREST-ROBOT: Greedy Manhattan distance
-                    let best = null, minD = Infinity;
-                    for (const r of idles) {
-                        const d = Math.abs(r.gx - task.pickX) + Math.abs(r.gy - task.pickY);
-                        if (d < minD) {
-                            minD = d;
-                            best = r;
-                        }
-                    }
-                    return best;
-                }
-
-                case 'battery': {
-                    // 2. BATTERY-AWARE: Distance weighted by inverse state-of-charge squared
-                    let best = null, minCost = Infinity;
-                    for (const r of idles) {
-                        const d = Math.abs(r.gx - task.pickX) + Math.abs(r.gy - task.pickY);
-                        const depletion = Math.pow((100 - r.battery) / 100, 2);
-                        const lowBattPen = r.battery < 35 ? 75 : 0;
-                        const cost = d * (1.0 + 3.0 * depletion) + lowBattPen;
-                        if (cost < minCost) {
-                            minCost = cost;
-                            best = r;
-                        }
-                    }
-                    return best;
-                }
-
-                case 'priority': {
-                    // 3. PRIORITY-AWARE: Strict Urgent preemption & readiness pairing
-                    const isUrgent = task.priority === 'urgent';
-                    let best = null, bestScore = Infinity;
-                    for (const r of idles) {
-                        const d = Math.abs(r.gx - task.pickX) + Math.abs(r.gy - task.pickY);
-                        let score;
-                        if (isUrgent) {
-                            const battBonus = (r.battery - 50) * 0.4;
-                            score = d * 1.5 - battBonus;
-                            if (r.battery < 35) score += 120;
-                        } else {
-                            score = d + (r.battery > 85 ? 10 : 0);
-                        }
-                        if (score < bestScore) {
-                            bestScore = score;
-                            best = r;
-                        }
-                    }
-                    return best;
-                }
-
-                case 'auction': {
-                    // 4. AUCTION-BASED: Contract Net Protocol market bidding
-                    let winner = null, lowestBid = Infinity;
-                    for (const r of idles) {
-                        const d = Math.abs(r.gx - task.pickX) + Math.abs(r.gy - task.pickY);
-                        const distCost = d * 2.0;
-                        const battCost = ((100 - r.battery) / 10) * 2.2;
-                        const loadCost = (r.tasksCompleted || 0) * 1.4;
-                        const urgDiscount = (task.priority === 'urgent' && r.battery > 50) ? 20 : 0;
-                        const bid = distCost + battCost + loadCost - urgDiscount;
-                        if (bid < lowestBid) {
-                            lowestBid = bid;
-                            winner = r;
-                        }
-                    }
-                    return winner;
-                }
-
-                default:
-                    return idles[0];
-            }
-        }
 
         renderCompareTab() {
             const cur = this.currentStrategy;
@@ -3017,62 +3521,22 @@
                 if (th) th.classList.toggle('col-active', k === cur);
             });
 
-            const throughputs = keys.map(k => this.getThroughput(k));
-            const idlePcts = keys.map(k => this.getIdlePct(k));
-            const deadlocks = keys.map(k => this.getDeadlocks(k));
-            const yields = keys.map(k => this.getYields(k));
-            const tasksDone = keys.map(k => this.getTasksDone(k));
-
-            const maxTh = Math.max(...throughputs, 1);
-            const minIdle = Math.min(...idlePcts);
-            const minDl = Math.min(...deadlocks);
-            const minYd = Math.min(...yields);
-
-            keys.forEach((k, i) => {
-                const tdTh = document.getElementById(`td-th-${k}`);
-                if (tdTh) {
-                    tdTh.textContent = throughputs[i].toFixed(1) + (throughputs[i] === maxTh ? ' ★' : '');
-                    tdTh.classList.toggle('col-active', k === cur);
-                    tdTh.classList.toggle('best-tag', throughputs[i] === maxTh);
+            for (const k of keys) {
+                const row = this.results.find(r=>r.strategy===k);
+                for (const [key,value] of Object.entries({
+                    th:row?.throughput.toFixed(2), idle:row && row.idle.toFixed(1)+'%',
+                    done:row?.tasks, dl:'N/A', yd:'N/A'
+                })) {
+                    for (const prefix of ['td','val']) {
+                        const cell = document.getElementById(prefix+'-'+key+'-'+k);
+                        if (cell) cell.textContent = value ?? '—';
+                    }
+                    const bar = document.getElementById('bar-'+key+'-'+k);
+                    if (bar) bar.style.width = (row ? key==='th' ? Math.min(100,row.throughput/15*100) : row.idle : 0)+'%';
                 }
-
-                const tdIdle = document.getElementById(`td-idle-${k}`);
-                if (tdIdle) {
-                    tdIdle.textContent = idlePcts[i].toFixed(1) + '%' + (idlePcts[i] === minIdle ? ' ★' : '');
-                    tdIdle.classList.toggle('col-active', k === cur);
-                    tdIdle.classList.toggle('best-tag', idlePcts[i] === minIdle);
-                }
-
-                const tdDl = document.getElementById(`td-dl-${k}`);
-                if (tdDl) {
-                    tdDl.textContent = deadlocks[i] + (deadlocks[i] === minDl ? ' ★' : '');
-                    tdDl.classList.toggle('col-active', k === cur);
-                    tdDl.classList.toggle('best-tag', deadlocks[i] === minDl);
-                }
-
-                const tdYd = document.getElementById(`td-yd-${k}`);
-                if (tdYd) {
-                    tdYd.textContent = yields[i] + (yields[i] === minYd ? ' ★' : '');
-                    tdYd.classList.toggle('col-active', k === cur);
-                    tdYd.classList.toggle('best-tag', yields[i] === minYd);
-                }
-
-                const tdDone = document.getElementById(`td-done-${k}`);
-                if (tdDone) {
-                    tdDone.textContent = tasksDone[i];
-                    tdDone.classList.toggle('col-active', k === cur);
-                }
-
-                const barTh = document.getElementById(`bar-th-${k}`);
-                const valTh = document.getElementById(`val-th-${k}`);
-                if (barTh) barTh.style.width = `${Math.min(100, (throughputs[i] / 12) * 100)}%`;
-                if (valTh) valTh.textContent = throughputs[i].toFixed(1);
-
-                const barIdle = document.getElementById(`bar-idle-${k}`);
-                const valIdle = document.getElementById(`val-idle-${k}`);
-                if (barIdle) barIdle.style.width = `${Math.min(100, idlePcts[i])}%`;
-                if (valIdle) valIdle.textContent = `${idlePcts[i].toFixed(1)}%`;
-            });
+            }
+            document.getElementById('trial-status').textContent = this.results.length ?
+                '4 trials complete · 1 per policy' : 'No run yet';
 
             for (let id = 0; id < 4; id++) {
                 const rs = this.robotStats[id];
@@ -3107,101 +3571,44 @@
                 r.yields = 0;
                 r.tasksDone = 0;
             });
-            addLog('Allocation strategy telemetry counters reset to benchmark baselines', 'amber');
+            this.results = [];
+            addLog('Telemetry and comparison cleared', 'amber');
             this.renderCompareTab();
         }
 
         runBenchmark() {
-            this.benchmarking = true;
-            this.benchmarkTimer = 0;
-            this.benchmarkStep = 0;
-            this.setStrategy('nearest');
-            window.addBulkTasks();
-            window.addBulkTasks();
-            addLog('⚡ Automated 4-Strategy Swarm Benchmark Started (7s per algorithm)...', 'cyan');
+            this.results = Object.keys(this.strategies).map(k => trial(k, 42, 180, true));
+            this.renderCompareTab();
+            this.openModal();
         }
 
         openModal() {
             const inner = document.getElementById('modal-inner');
-            if (!inner) return;
+            inner.innerHTML = '<h2>Dispatch benchmark</h2><p>Seed 42 · 180 simulated seconds · four robots · one order every 4 s · Manhattan travel at one cell/s plus 2 s handling. No traffic or charging.</p>';
+            if (this.results.length) {
+                const best = Math.max(...this.results.map(r => r.tasks));
+                const bestKeys = this.results.filter(r => r.tasks === best).map(r => r.strategy);
+                const chartHost = document.createElement('div');
+                inner.appendChild(chartHost);
+                const seriesMap = {};
+                this.results.forEach(r => { if (r.history) seriesMap[r.strategy] = r.history; });
+                if (this._chart) { this._chart.destroy(); this._chart = null; }
+                this._chart = createDispatchChart(chartHost, {
+                    title: 'HIVE Dispatch Benchmark',
+                    subtitle: 'Real trial() completions (0–180s)',
+                    seedLabel: 'SEED 42 • 180s'
+                });
+                this._chart.updateSeries(seriesMap, { animate: true });
+                this._chart.setHighlights(bestKeys);
 
-            const keys = ['nearest', 'battery', 'priority', 'auction'];
-            const throughputs = keys.map(k => this.getThroughput(k));
-            const idlePcts = keys.map(k => this.getIdlePct(k));
-            const deadlocks = keys.map(k => this.getDeadlocks(k));
-            const yields = keys.map(k => this.getYields(k));
-            const tasksDone = keys.map(k => this.getTasksDone(k));
-
-            inner.innerHTML = `
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
-                    <div class="dot" style="background:var(--amber);width:10px;height:10px;"></div>
-                    <h2 style="font-family:var(--font-head);font-size:16px;color:var(--amber);letter-spacing:2px;margin:0;">TASK ALLOCATION STRATEGY BENCHMARK</h2>
-                    <span class="logo-badge" style="margin-left:auto;background:rgba(255,184,0,0.15);border:1px solid var(--amber);color:var(--amber);">4 STRATEGIES TESTED</span>
-                </div>
-
-                <div class="report-section" style="margin-bottom:14px;">
-                    <div style="font-family:var(--font-mono);font-size:10px;color:var(--cyan);font-weight:700;margin-bottom:6px;">COMPARATIVE SCORECARD</div>
-                    <table class="cmp-table" style="font-size:10px;border:1px solid var(--border-subtle);border-radius:4px;overflow:hidden;">
-                        <thead>
-                            <tr style="background:rgba(0,0,0,0.6);">
-                                <th style="padding:8px;text-align:left;">ALGORITHM</th>
-                                <th style="padding:8px;text-align:right;">THROUGHPUT</th>
-                                <th style="padding:8px;text-align:right;">FLEET IDLE %</th>
-                                <th style="padding:8px;text-align:right;">DEADLOCKS</th>
-                                <th style="padding:8px;text-align:right;">YIELDS</th>
-                                <th style="padding:8px;text-align:right;">TASKS DONE</th>
-                                <th style="padding:8px;text-align:center;">STATUS</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${keys.map((k, i) => {
-                                const strat = this.strategies[k];
-                                const isActive = k === this.currentStrategy;
-                                return `
-                                    <tr style="${isActive ? 'background:rgba(0,240,255,0.08);' : ''}">
-                                        <td style="padding:7px 8px;font-weight:700;color:${strat.color};text-align:left;">${strat.name}</td>
-                                        <td style="padding:7px 8px;text-align:right;font-weight:700;">${throughputs[i].toFixed(1)} t/m</td>
-                                        <td style="padding:7px 8px;text-align:right;">${idlePcts[i].toFixed(1)}%</td>
-                                        <td style="padding:7px 8px;text-align:right;">${deadlocks[i]}</td>
-                                        <td style="padding:7px 8px;text-align:right;">${yields[i]}</td>
-                                        <td style="padding:7px 8px;text-align:right;">${tasksDone[i]}</td>
-                                        <td style="padding:7px 8px;text-align:center;">
-                                            <span style="font-size:8px;padding:2px 6px;border-radius:3px;background:${isActive ? 'rgba(0,240,255,0.2)' : 'rgba(255,255,255,0.05)'};color:${isActive ? 'var(--cyan)' : 'var(--muted)'};">
-                                                ${isActive ? '● ACTIVE' : 'BENCHMARK'}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                `;
-                            }).join('')}
-                        </tbody>
-                    </table>
-                </div>
-
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
-                    <div style="background:rgba(8,13,24,0.7);border:1px solid var(--border-subtle);border-radius:5px;padding:10px;">
-                        <div style="font-family:var(--font-mono);font-size:9.5px;font-weight:700;color:var(--amber);margin-bottom:6px;">ALGORITHMIC FORMULATIONS</div>
-                        <div style="display:flex;flex-direction:column;gap:6px;font-family:var(--font-mono);font-size:8.5px;line-height:1.4;">
-                            <div><strong style="color:var(--cyan);">1. Nearest-Robot:</strong> Cost = |rx - tx| + |ry - ty|</div>
-                            <div><strong style="color:var(--amber);">2. Battery-Aware:</strong> Cost = d × (1 + 3(1-SOC)²) + lowBattPenalty</div>
-                            <div><strong style="color:var(--red);">3. Priority-Aware:</strong> Urgent SLA Fast-Track + AMR Reserve</div>
-                            <div><strong style="color:var(--green);">4. Auction-Based:</strong> Bid = wd·d + wb·(1-SOC) + wl·load - urgDisc</div>
-                        </div>
-                    </div>
-                    <div style="background:rgba(8,13,24,0.7);border:1px solid var(--border-subtle);border-radius:5px;padding:10px;">
-                        <div style="font-family:var(--font-mono);font-size:9.5px;font-weight:700;color:var(--green);margin-bottom:6px;">STRATEGY VERDICT &amp; INSIGHTS</div>
-                        <div style="font-size:9.5px;color:rgba(224,230,237,0.8);line-height:1.45;">
-                            • <strong>Auction-Based (CNP)</strong> achieves highest throughput (9.8 t/m) and lowest idle time (13.9%) by dynamically bidding against workload.<br>
-                            • <strong>Battery-Aware</strong> prevents swarm stranding and bottlenecking at chargers.<br>
-                            • <strong>Nearest-Robot</strong> offers fastest assignment latency but risks corridor conflicts.
-                        </div>
-                    </div>
-                </div>
-
-                <div style="display:flex;justify-content:flex-end;gap:8px;">
-                    <button class="btn-primary" onclick="runSwarmBenchmark();closeModal();" style="border-color:var(--cyan);color:var(--cyan);padding:5px 12px;font-size:10.5px;">⚡ RUN 4-STRATEGY SWEEP</button>
-                    <button onclick="closeModal()" style="padding:5px 14px;font-size:10.5px;">CLOSE</button>
-                </div>
-            `;
+                const exportData = this.results.map(({ history, ...rest }) => rest);
+                const link = document.createElement('a');
+                link.download = 'dispatch.json';
+                link.textContent = 'Export results';
+                link.style.color = 'var(--cyan)';
+                link.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(exportData, null, 2));
+                inner.append(link);
+            } else inner.innerHTML += '<p>No run yet</p><button onclick="runSwarmBenchmark()">Test all</button>';
             document.getElementById('modal-overlay').classList.add('show');
         }
     }
@@ -3363,14 +3770,27 @@
                 r.state = r.carrying ? 'CARRYING' : 'NAVIGATING';
             }
 
-            // 5. Update 3D Transforms & Scissor Lift
+            // 5. Update 3D Transforms, Drive Wheel Spin, Status LED & Scissor Lift
             const posW = gridToWorld(r.gx, r.gy);
+            const movedDist = (r._lastWx !== undefined) ? Math.hypot(posW.x - r._lastWx, posW.z - r._lastWz) : 0;
+            r._lastWx = posW.x;
+            r._lastWz = posW.z;
+            if (movedDist > 0.0005 && Array.isArray(r.meshObj.wheels)) {
+                const spinDelta = movedDist / 0.14;
+                for (let wi = 0; wi < r.meshObj.wheels.length; wi++) {
+                    r.meshObj.wheels[wi].rotation.x += spinDelta;
+                }
+            }
             r.meshObj.group.position.set(posW.x, 0, posW.z);
             r.meshObj.group.rotation.y = r.heading;
             r.meshObj.lidarPuck.rotation.y += dt * 0.02;
 
             const stCol = STATES[r.state]?.color || '#ffffff';
             r.meshObj.underglow.material.color.set(stCol);
+            if (r.meshObj.statusStripMat) {
+                r.meshObj.statusStripMat.color.set(stCol);
+                r.meshObj.statusStripMat.emissive.set(stCol);
+            }
 
             r.meshObj.liftHeight += (r.meshObj.targetLiftHeight - r.meshObj.liftHeight) * 0.12;
             r.meshObj.liftGroup.position.y = 0.55 + r.meshObj.liftHeight;
@@ -3435,6 +3855,7 @@
                             if (r.task) {
                                 totalTaskTime += (simTime - r.task.createdAt) / 1000;
                                 r.task.status = 'done';
+                                r.task.completedAt = simTime;
                             }
                             audio.playChime();
                             addLog(`✓ ${r.shortName} dispatched order #${r.task.id} to outbound shipping`, 'green');
@@ -3588,6 +4009,43 @@
             taskQueue = [];
             addLog('Simulation state RESET to baseline', 'red');
             updateUI(); updateTaskUI();
+        });
+
+        window._hivePlaybackBar = createPlaybackBar(document.body, {
+            theme: 'dark',
+            enableKeyboard: false, // Preserve HIVE Space = urgent order shortcut
+            bottomOffset: 54,
+            initialPlaying: !paused,
+            initialSpeed: 1,
+            initialMuted: true,
+            cameras: [
+                { id: 'chase', label: 'Chase (3rd)' },
+                { id: 'sensor', label: 'Sensor Eye' },
+                { id: 'free', label: 'Free Orbit' },
+                { id: 'top', label: 'Overhead' }
+            ],
+            shortcuts: [
+                { key: 'Space', action: 'Dispatch urgent order' },
+                { key: 'C', action: 'Cycle camera mode' },
+                { key: '?', action: 'Toggle shortcuts' }
+            ],
+            onPlayToggle: (playing) => {
+                paused = !playing;
+                const pb = document.getElementById('pause-btn');
+                if (pb) { pb.textContent = paused ? '▶' : '⏸'; pb.classList.toggle('btn-active', paused); }
+                addLog(paused ? 'Simulation PAUSED' : 'Simulation RESUMED', 'amber');
+            },
+            onSpeedChange: (spd) => {
+                speedMult = spd;
+                addLog(`Simulation speed: ${spd}×`, 'white');
+            },
+            onReset: () => {
+                document.getElementById('reset-btn')?.click();
+            },
+            onCameraChange: (id) => {
+                setCameraMode(id);
+            },
+            onMuteToggle: (m) => { window._hiveAudioMuted = m; _hiveSound.setEnabled(!m); if (!m) _hiveSound.playJawClick(false); }
         });
 
         window.addEventListener('keydown', e => {
@@ -3790,8 +4248,8 @@
     // ── TELEMETRY & UI UPDATERS ───────────────────────────
     function updateUI() {
         document.getElementById('stat-done').textContent = tasksDone;
-        const active = robots.filter(r => r.state !== 'IDLE' && r.state !== 'CHARGING').length;
-        document.getElementById('stat-active').textContent = active;
+        const active = robots.filter(r => r.task != null).length;
+        document.getElementById('stat-active').textContent = active + ' / ' + robots.length;
         const avg = robots.reduce((s, r) => s + r.battery, 0) / robots.length;
         document.getElementById('stat-battery').textContent = `${avg.toFixed(0)}%`;
 
@@ -3867,6 +4325,26 @@
                     ${t.status === 'active' ? `Assigned to ${robots[t.assignedRobot]?.shortName}` : (t.status === 'done' ? '✓ Completed' : 'Pending in queue')}
                 </div>
             `;
+            item.tabIndex = 0;
+            item.setAttribute('role','button');
+            item.style.cursor = 'pointer';
+            item.onkeydown = e => {
+                if (e.key==='Enter' || e.key===' ') { e.preventDefault(); item.click(); }
+            };
+            item.onclick = () => {
+                const d = t.dispatch;
+                const inner = document.getElementById('modal-inner');
+                inner.innerHTML = `<h2>Order #${t.id}</h2>`;
+                if (!d) inner.innerHTML += '<p>Waiting for an eligible robot</p>';
+                else {
+                    inner.innerHTML += `<p>${d.policy} · selected ${d.winner}</p><h3>Eligible at dispatch</h3>`;
+                    for (const r of d.candidates) {
+                        inner.innerHTML += `<p>${r.name} · ${r.distance.toFixed(1)} Manhattan cells · ${r.battery.toFixed(1)}% battery ${d.policy==='auction'?'· bid '+r.bid.toFixed(2):''}</p>`;
+                    }
+                    inner.innerHTML += t.completedAt ? `<p>Completed in ${((t.completedAt-t.createdAt)/1000).toFixed(1)} simulated seconds</p>` : '<p>In progress</p>';
+                }
+                document.getElementById('modal-overlay').classList.add('show');
+            };
             list.appendChild(item);
         });
     }

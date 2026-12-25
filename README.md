@@ -117,6 +117,14 @@ flowchart LR
 
 ---
 
+## Reproducing the guest demos
+
+Run `npm run build` followed by `npm run verify:engines` with Playwright Chromium installed. Set DEMO_URL to test an existing deployment. Tests inject a guest session and exercise the three operating pages.
+
+- **NEXUS** — Open `Move the arm` and solve `(12, 8, 0)` using DLS from the poised ready pose. In local Chromium (`npm run verify:engines`) the wrist flange reached `(11.993, 7.997, -0.004)`, residual `0.0089` model units in `7` iterations (tolerance `0.4`). Pick-and-place verifies actual world-space finger-pad positions before lifting: Box (`1.60 u` pad gap, `8.0 kg`) landed at `(8.500, 1.100, -4.500)`, Canister (`1.24 u`, `6.0 kg`) at `(8.500, 1.000, -4.500)`, Gear (`2.10 u`, `4.5 kg`) at `(8.500, 0.550, -4.500)`, and a `+1.80 u` offset box was rejected and left untouched on the table. Guest curriculum completion uses localStorage on the same origin. Custom cloud DH records require authentication.
+- **SLAM** — Pose Comparison → Replay uses 180 steps at 60 simulated Hz, moving from (1.5, 2) to (4.5, 2) m at heading zero. At 5% encoder bias the analytic final odometry error is 0.15 m. The EKF integrates identical forward increments and adds recorded noise-free 90-ray scans. The live default uses uniform range error up to 2% of 6 m once per step. One pixel is 1 cm. Map x/y correspond to scene x/z. Truth initializes the filter, generates world-space endpoints used for landmark association and bearing, and scores errors. This is a truth-assisted demonstration. Process variances are 0.04 px² and 0.002 rad², measurement variances 9 px² and 0.008 rad². A*, Dijkstra and frontier exploration run in 3D. Bug2 and loop closure are modular 2D implementations.
+- **HIVE** — Test All shares dispatch policies with live orders. Each isolated trial starts with 90/72/84/65% battery and seed 42. Robots travel one Manhattan cell per second and spend two seconds handling each delivery. Completion counts divided by three minutes give throughput. These trials exclude traffic, charging and worker interactions. The live warehouse journey checks an actual delivery separately.
+
 ## Simulator Engines
 
 ### 1. SLAM Engine (`slam.html` & modular `src/*.js`)

@@ -11,6 +11,7 @@
     "test:404": "playwright test smoke/404.spec.js",
     "verify:build": "node scripts/verify-build.js",
     "verify:viewports": "node scripts/verify-viewports.js",
+    "verify:engines": "node scripts/verify-engines.js",
     "verify": "npm run build && npm run verify:build && npm run verify:viewports"
   },
   "devDependencies": {

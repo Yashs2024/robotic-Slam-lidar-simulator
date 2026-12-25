@@ -1048,6 +1048,21 @@
       }
     })();
   </script>
+  <style>
+    .drawer-btn{display:none}
+    @media(max-width:900px){
+      #app{height:100dvh}
+      #topbar{height:auto;flex-wrap:wrap;gap:5px;padding:6px}
+      #topbar .logo,#topbar .divider,#topbar .spacer{display:none}
+      #topbar .btn,#topbar #back-hub-btn{padding:7px!important;letter-spacing:0!important;font-size:11px!important}
+      #topbar .drawer-btn{display:block}
+      #main{position:relative;min-height:0}
+      #left-panel,#right-panel{position:absolute;inset:0 auto 0 0;z-index:50;width:min(315px,90%);transform:translateX(-105%);visibility:hidden;overflow:auto;background:#09121c}
+      #right-panel{left:auto;right:0;transform:translateX(105%)}
+      #main[data-panel="left"] #left-panel,#main[data-panel="right"] #right-panel{transform:none;visibility:visible}
+      #canvas-area{min-width:0}
+    }
+  </style>
   <div id="app">
 
     <!-- TOP BAR -->
@@ -1068,6 +1083,8 @@
       <button class="btn" onclick="resetSim()">↺ Reset</button>
       <button class="btn" onclick="generateNewMap()">🗺 New Map</button>
       <button class="btn danger" onclick="clearMap()">✕ Clear Map</button>
+      <button class="btn drawer-btn" data-side="left">Settings</button>
+      <button class="btn drawer-btn" data-side="right">Help / Stats</button>
       <div class="spacer"></div>
       <div class="status-badge stopped" id="statusBadge">
         <div class="dot"></div>
@@ -1085,12 +1102,12 @@
         <div class="panel-section">
           <div class="panel-title">Map Preset</div>
           <div class="map-grid">
-            <button class="map-btn active" id="map-random" onclick="loadMap('random')">🎲 Random</button>
-            <button class="map-btn" id="map-maze" onclick="loadMap('maze')">🌀 Maze</button>
-            <button class="map-btn" id="map-warehouse" onclick="loadMap('warehouse')">🏭 Warehouse</button>
-            <button class="map-btn" id="map-office" onclick="loadMap('office')">🏢 Office</button>
-            <button class="map-btn" id="map-lshape" onclick="loadMap('lshape')">📐 L-Shape</button>
-            <button class="map-btn" id="map-open" onclick="loadMap('open')">⬜ Open</button>
+            <button disabled class="map-btn active" id="map-random" onclick="loadMap('random')">🎲 Random</button>
+            <button disabled class="map-btn" id="map-maze" onclick="loadMap('maze')">🌀 Maze</button>
+            <button disabled class="map-btn" id="map-warehouse" onclick="loadMap('warehouse')">🏭 Warehouse</button>
+            <button disabled class="map-btn" id="map-office" onclick="loadMap('office')">🏢 Office</button>
+            <button disabled class="map-btn" id="map-lshape" onclick="loadMap('lshape')">📐 L-Shape</button>
+            <button disabled class="map-btn" id="map-open" onclick="loadMap('open')">⬜ Open</button>
           </div>
         </div>
 
@@ -1264,14 +1281,21 @@
               title="Collapse">▾</button>
           </div>
           <div id="slam-cmp-body">
+            <details style="font:12px/1.6 system-ui;margin-bottom:10px">
+              <summary>Replay experiment · 3 m straight route</summary>
+              <label>Encoder bias <select id="bias"><option>0</option><option selected>5</option><option>10</option></select>%</label>
+              <button class="btn" id="replay">Compare EKF</button>
+              <canvas id="errors" width="240" height="90" style="width:100%"></canvas>
+              <output id="replay-result" aria-live="polite"></output>
+            </details>
 
             <!-- 3-row Pose Table -->
             <table class="cmp-pose-table">
               <thead>
                 <tr>
                   <th style="text-align:left;">Source</th>
-                  <th>X (px)</th>
-                  <th>Y (px)</th>
+                  <th>X (m)</th>
+                  <th>Y (m)</th>
                   <th>θ (°)</th>
                 </tr>
               </thead>
@@ -1301,7 +1325,7 @@
 
             <!-- RMSE: Odometry vs Truth -->
             <div class="cmp-metric-row">
-              <div class="cmp-metric-label" title="Root Mean Square Error — Odometry vs Ground Truth (last 120 frames)">RMSE Odom</div>
+              <div class="cmp-metric-label" title="Root Mean Square Error — Odometry vs Ground Truth (last 2 simulated seconds)">RMSE Odom</div>
               <div class="cmp-bar-track">
                 <div class="cmp-bar-fill good" id="cmpRmseOdomBar" style="width:0%"></div>
               </div>
@@ -1349,7 +1373,7 @@
             </div>
 
             <!-- Sparkline: RMSE history -->
-            <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-muted);margin-bottom:3px;letter-spacing:1px;">RMSE HISTORY (120 frames)</div>
+            <div style="font-family:var(--font-mono);font-size:8px;color:var(--text-muted);margin-bottom:3px;letter-spacing:1px;">RMSE HISTORY (2 sim s · 1 cm/px)</div>
             <canvas id="cmpSparkline" width="200" height="44"></canvas>
             <div class="cmp-sparkline-legend">
               <div class="cmp-sl-item"><div class="cmp-sl-dot" style="background:#FFD166;"></div>Odom</div>
@@ -1401,6 +1425,8 @@
         <div id="canvas-info">🖱 Click to set waypoint · WASD to drive · C camera · Tab view</div>
         <div id="camera-badge">📷 TOP-DOWN</div>
         <div id="fps-counter">60 FPS</div>
+        <button id="btn-toggle-joy" type="button" aria-label="Toggle touch joystick" style="position:absolute;right:14px;bottom:14px;z-index:25;background:rgba(15,23,42,0.82);border:1px solid rgba(56,189,248,0.45);color:#cbd5e1;border-radius:6px;padding:6px 10px;font:600 11px/1 ui-monospace,monospace;cursor:pointer;backdrop-filter:blur(6px);">🕹 Stick</button>
+        <div id="virtual-joystick-mount" style="position:absolute;right:14px;bottom:50px;z-index:25;display:none;"></div>
         <div id="click-hint">
           ▶ PRESS LAUNCH SIM TO START<br>
           <span style="font-size:10px;color:rgba(96,165,250,0.7);letter-spacing:2px;">CLICK SCENE TO SET WAYPOINT AFTER
@@ -1501,11 +1527,11 @@
         <div class="panel-section">
           <div class="panel-title">Robot State</div>
           <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-dim);line-height:1.8;">
-            <div>X: <span id="robX" style="color:var(--cyan);">–</span></div>
-            <div>Y: <span id="robY" style="color:var(--cyan);">–</span></div>
-            <div>Z: <span id="robZ" style="color:var(--cyan);">0.0</span></div>
+            <div>X: <span id="robX" style="color:var(--cyan);">–</span> m</div>
+            <div>Y: <span id="robY" style="color:var(--cyan);">–</span> m</div>
+            <div>Z: <span id="robZ" style="color:var(--cyan);">0.0</span> m</div>
             <div>θ: <span id="robTheta" style="color:var(--cyan);">–</span></div>
-            <div>v: <span id="robSpeed" style="color:var(--green);">–</span></div>
+            <div>v: <span id="robSpeed" style="color:var(--green);">–</span> m/s</div>
             <div>CAM: <span id="robCam" style="color:var(--yellow);">TOP-DOWN</span></div>
           </div>
         </div>
@@ -1530,6 +1556,11 @@
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { createPlaybackBar } from './src/components/playback-bar.js';
+    import { SoundManager } from './src/SoundManager.js';
+    import { EKFEstimator } from './src/EKFEstimator.js';
+    const _slamSound = new SoundManager({ volume: 0.45 });
+    window._slamSound = _slamSound;
     import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
     import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
     import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -1673,16 +1704,16 @@
           let closest = null, minDist = this.maxRange;
           environment.getWalls().forEach(wall => {
             const ix = this._lineIntersect(p1, p2, wall.start, wall.end);
-            if (ix) { const d = this._dist(p1, ix); if (d < minDist) { minDist = d; closest = { ...ix, distance: d, angle: rayAngle, hit: true, type: 'wall' }; } }
+            if (ix) { const d = this._dist(p1, ix); if (d < minDist) { minDist = d; closest = { ...ix, distance: d, angle: rayAngle, relAngle: rayAngle - robot.theta, hit: true, type: 'wall' }; } }
           });
           if (dynamicHumans) {
             dynamicHumans.getHumans().forEach(h => {
               const ixs = this._lineCircleIntersections(p1, p2, h.x, h.y, h.radius);
-              if (ixs) ixs.forEach(ix => { const d = this._dist(p1, ix); if (d < minDist) { minDist = d; closest = { ...ix, distance: d, angle: rayAngle, hit: true, type: 'human' }; } });
+              if (ixs) ixs.forEach(ix => { const d = this._dist(p1, ix); if (d < minDist) { minDist = d; closest = { ...ix, distance: d, angle: rayAngle, relAngle: rayAngle - robot.theta, hit: true, type: 'human' }; } });
             });
           }
           if (!closest) {
-            closest = { x: p2.x, y: p2.y, distance: this.maxRange, angle: rayAngle, hit: false };
+            closest = { x: p2.x, y: p2.y, distance: this.maxRange, angle: rayAngle, relAngle: rayAngle - robot.theta, hit: false };
           } else if (this.noisePercent > 0) {
             const err = (Math.random() * 2 - 1) * (this.noisePercent / 100) * this.maxRange;
             closest.distance += err;
@@ -1794,7 +1825,7 @@
         const target = this.path[this.pathIndex];
         const dx = target.x - this.x, dy = target.y - this.y;
         const distance = Math.sqrt(dx * dx + dy * dy);
-        if (distance < 15) { this.pathIndex++; if (this.pathIndex >= this.path.length) { this.path = null; this.forwardSpeed = 0; this.turnSpeed = 0; return; } }
+        if (distance < 15) { this.pathIndex++; if (this.pathIndex >= this.path.length) { log('Waypoint reached', 'success'); this.path = null; this.forwardSpeed = 0; this.turnSpeed = 0; return; } }
         let targetTheta = Math.atan2(dy, dx), speedMult = 1.0;
         if (dynamicHumans) {
           for (const h of dynamicHumans.getHumans()) {
@@ -2168,265 +2199,7 @@
     // ═══════════════════════════════════════════════════
     //  EXTENDED KALMAN FILTER (EKF-SLAM SENSOR FUSION)
     // ═══════════════════════════════════════════════════
-    class EKFEstimator {
-      constructor() {
-        this.enabled = true;
-        this.showEllipse = true;
-        // Estimated state vector: [x, y, theta]
-        this.state = [0, 0, 0];
-        // Error covariance matrix P (3x3):
-        this.P = [
-          [1.0, 0.0, 0.0],
-          [0.0, 1.0, 0.0],
-          [0.0, 0.0, 0.05]
-        ];
-
-        // Process noise variances Q
-        this.Q_fwd = 0.04;
-        this.Q_turn = 0.002;
-
-        // Measurement noise variances R (range in px^2, bearing in rad^2)
-        this.R_range = 9.0;
-        this.R_bearing = 0.008;
-
-        this.landmarks = [];
-        this.maxLandmarks = 40;
-      }
-
-      init(x, y, theta = 0) {
-        this.state = [x, y, theta];
-        this.P = [
-          [0.5, 0.0, 0.0],
-          [0.0, 0.5, 0.0],
-          [0.0, 0.0, 0.02]
-        ];
-        this.landmarks = [];
-      }
-
-      // Step 1: Predict state and propagate covariance using motion kinematics
-      predict(forwardSpeed, turnSpeed, dt = 1) {
-        if (!this.enabled) return;
-        const [x, y, theta] = this.state;
-        const dist = forwardSpeed * dt;
-        const dTheta = turnSpeed * dt;
-
-        // Nonlinear transition
-        const nextX = x + Math.cos(theta) * dist;
-        const nextY = y + Math.sin(theta) * dist;
-        let nextTheta = theta + dTheta;
-        while (nextTheta > Math.PI) nextTheta -= 2 * Math.PI;
-        while (nextTheta < -Math.PI) nextTheta += 2 * Math.PI;
-
-        this.state = [nextX, nextY, nextTheta];
-
-        // State transition Jacobian F_x
-        const F02 = -Math.sin(theta) * dist;
-        const F12 = Math.cos(theta) * dist;
-
-        // Process noise Q
-        const qFwd = Math.max(0.01, Math.abs(dist) * this.Q_fwd);
-        const qTurn = Math.max(0.001, Math.abs(dTheta) * this.Q_turn);
-
-        // Compute P_new = F * P * F^T + Q
-        const M00 = this.P[0][0] + F02 * this.P[2][0];
-        const M01 = this.P[0][1] + F02 * this.P[2][1];
-        const M02 = this.P[0][2] + F02 * this.P[2][2];
-
-        const M10 = this.P[1][0] + F12 * this.P[2][0];
-        const M11 = this.P[1][1] + F12 * this.P[2][1];
-        const M12 = this.P[1][2] + F12 * this.P[2][2];
-
-        const M20 = this.P[2][0];
-        const M21 = this.P[2][1];
-        const M22 = this.P[2][2];
-
-        this.P[0][0] = M00 + M02 * F02 + qFwd;
-        this.P[0][1] = M01 + M02 * F12;
-        this.P[0][2] = M02;
-
-        this.P[1][0] = M10 + M12 * F02;
-        this.P[1][1] = M11 + M12 * F12 + qFwd;
-        this.P[1][2] = M12;
-
-        this.P[2][0] = M20 + M22 * F02;
-        this.P[2][1] = M21 + M22 * F12;
-        this.P[2][2] = M22 + qTurn;
-
-        // Enforce numerical symmetry and bounds
-        const p01 = (this.P[0][1] + this.P[1][0]) * 0.5;
-        this.P[0][1] = this.P[1][0] = p01;
-        const p02 = (this.P[0][2] + this.P[2][0]) * 0.5;
-        this.P[0][2] = this.P[2][0] = p02;
-        const p12 = (this.P[1][2] + this.P[2][1]) * 0.5;
-        this.P[1][2] = this.P[2][1] = p12;
-
-        this.P[0][0] = Math.min(2500, Math.max(0.01, this.P[0][0]));
-        this.P[1][1] = Math.min(2500, Math.max(0.01, this.P[1][1]));
-        this.P[2][2] = Math.min(Math.PI, Math.max(0.0001, this.P[2][2]));
-      }
-
-      // Step 2: Correct state and contract covariance using LiDAR scan feature associations
-      update(scanHits, environment) {
-        if (!this.enabled || !scanHits || scanHits.length === 0) return;
-
-        const validHits = scanHits.filter(h => h.hit && h.distance > 15 && h.distance < 450);
-        if (validHits.length === 0) return;
-
-        const stride = Math.max(1, Math.floor(validHits.length / 5));
-        for (let i = 0; i < validHits.length; i += stride) {
-          const hit = validHits[i];
-          const z_meas_r = hit.distance;
-
-          const dx_rel = hit.x - this.state[0];
-          const dy_rel = hit.y - this.state[1];
-          let z_meas_phi = Math.atan2(dy_rel, dx_rel) - this.state[2];
-          while (z_meas_phi > Math.PI) z_meas_phi -= 2 * Math.PI;
-          while (z_meas_phi < -Math.PI) z_meas_phi += 2 * Math.PI;
-
-          // Data association
-          let bestLm = null;
-          let minLmDist = 35;
-          for (const lm of this.landmarks) {
-            const d = Math.hypot(hit.x - lm.x, hit.y - lm.y);
-            if (d < minLmDist) { minLmDist = d; bestLm = lm; }
-          }
-
-          if (!bestLm) {
-            if (this.landmarks.length < this.maxLandmarks) {
-              this.landmarks.push({ x: hit.x, y: hit.y, hits: 1 });
-            }
-            continue;
-          }
-
-          bestLm.hits++;
-          if (bestLm.hits < 3) continue;
-
-          // Measurement prediction
-          const deltaX = bestLm.x - this.state[0];
-          const deltaY = bestLm.y - this.state[1];
-          const q = deltaX * deltaX + deltaY * deltaY;
-          const r_pred = Math.sqrt(q);
-          if (r_pred < 1.0) continue;
-
-          let phi_pred = Math.atan2(deltaY, deltaX) - this.state[2];
-          while (phi_pred > Math.PI) phi_pred -= 2 * Math.PI;
-          while (phi_pred < -Math.PI) phi_pred += 2 * Math.PI;
-
-          // Residuals
-          const y_r = z_meas_r - r_pred;
-          let y_phi = z_meas_phi - phi_pred;
-          while (y_phi > Math.PI) y_phi -= 2 * Math.PI;
-          while (y_phi < -Math.PI) y_phi += 2 * Math.PI;
-
-          // Jacobian H (2x3)
-          const H00 = -deltaX / r_pred, H01 = -deltaY / r_pred, H02 = 0;
-          const H10 = deltaY / q,        H11 = -deltaX / q,        H12 = -1;
-
-          // Innovation covariance S = H * P * H^T + R
-          const HP00 = H00 * this.P[0][0] + H01 * this.P[1][0] + H02 * this.P[2][0];
-          const HP01 = H00 * this.P[0][1] + H01 * this.P[1][1] + H02 * this.P[2][1];
-          const HP02 = H00 * this.P[0][2] + H01 * this.P[1][2] + H02 * this.P[2][2];
-
-          const HP10 = H10 * this.P[0][0] + H11 * this.P[1][0] + H12 * this.P[2][0];
-          const HP11 = H10 * this.P[0][1] + H11 * this.P[1][1] + H12 * this.P[2][1];
-          const HP12 = H10 * this.P[0][2] + H11 * this.P[1][2] + H12 * this.P[2][2];
-
-          const S00 = HP00 * H00 + HP01 * H01 + HP02 * H02 + this.R_range;
-          const S01 = HP00 * H10 + HP01 * H11 + HP02 * H12;
-          const S10 = HP10 * H00 + HP11 * H01 + HP12 * H02;
-          const S11 = HP10 * H10 + HP11 * H11 + HP12 * H12 + this.R_bearing;
-
-          const detS = S00 * S11 - S01 * S10;
-          if (Math.abs(detS) < 1e-6) continue;
-
-          const Sinv00 = S11 / detS,  Sinv01 = -S01 / detS;
-          const Sinv10 = -S10 / detS, Sinv11 = S00 / detS;
-
-          // Kalman Gain K = P * H^T * S_inv
-          const PHT00 = this.P[0][0] * H00 + this.P[0][1] * H01 + this.P[0][2] * H02;
-          const PHT01 = this.P[0][0] * H10 + this.P[0][1] * H11 + this.P[0][2] * H12;
-
-          const PHT10 = this.P[1][0] * H00 + this.P[1][1] * H01 + this.P[1][2] * H02;
-          const PHT11 = this.P[1][0] * H10 + this.P[1][1] * H11 + this.P[1][2] * H12;
-
-          const PHT20 = this.P[2][0] * H00 + this.P[2][1] * H01 + this.P[2][2] * H02;
-          const PHT21 = this.P[2][0] * H10 + this.P[2][1] * H11 + this.P[2][2] * H12;
-
-          const K00 = PHT00 * Sinv00 + PHT01 * Sinv10;
-          const K01 = PHT00 * Sinv01 + PHT01 * Sinv11;
-
-          const K10 = PHT10 * Sinv00 + PHT11 * Sinv10;
-          const K11 = PHT10 * Sinv01 + PHT11 * Sinv11;
-
-          const K20 = PHT20 * Sinv00 + PHT21 * Sinv10;
-          const K21 = PHT20 * Sinv01 + PHT21 * Sinv11;
-
-          // State update
-          this.state[0] += K00 * y_r + K01 * y_phi;
-          this.state[1] += K10 * y_r + K11 * y_phi;
-          let nextTh = this.state[2] + K20 * y_r + K21 * y_phi;
-          while (nextTh > Math.PI) nextTh -= 2 * Math.PI;
-          while (nextTh < -Math.PI) nextTh += 2 * Math.PI;
-          this.state[2] = nextTh;
-
-          // Covariance update: P = (I - K * H) * P
-          const KH00 = K00 * H00 + K01 * H10, KH01 = K00 * H01 + K01 * H11, KH02 = K00 * H02 + K01 * H12;
-          const KH10 = K10 * H00 + K11 * H10, KH11 = K10 * H01 + K11 * H11, KH12 = K10 * H02 + K11 * H12;
-          const KH20 = K20 * H00 + K21 * H10, KH21 = K20 * H01 + K21 * H11, KH22 = K20 * H02 + K21 * H12;
-
-          const I_KH00 = 1 - KH00, I_KH01 = -KH01, I_KH02 = -KH02;
-          const I_KH10 = -KH10, I_KH11 = 1 - KH11, I_KH12 = -KH12;
-          const I_KH20 = -KH20, I_KH21 = -KH21, I_KH22 = 1 - KH22;
-
-          const Pnew00 = I_KH00 * this.P[0][0] + I_KH01 * this.P[1][0] + I_KH02 * this.P[2][0];
-          const Pnew01 = I_KH00 * this.P[0][1] + I_KH01 * this.P[1][1] + I_KH02 * this.P[2][1];
-          const Pnew02 = I_KH00 * this.P[0][2] + I_KH01 * this.P[1][2] + I_KH02 * this.P[2][2];
-
-          const Pnew10 = I_KH10 * this.P[0][0] + I_KH11 * this.P[1][0] + I_KH12 * this.P[2][0];
-          const Pnew11 = I_KH10 * this.P[0][1] + I_KH11 * this.P[1][1] + I_KH12 * this.P[2][1];
-          const Pnew12 = I_KH10 * this.P[0][2] + I_KH11 * this.P[1][2] + I_KH12 * this.P[2][2];
-
-          const Pnew20 = I_KH20 * this.P[0][0] + I_KH21 * this.P[1][0] + I_KH22 * this.P[2][0];
-          const Pnew21 = I_KH20 * this.P[0][1] + I_KH21 * this.P[1][1] + I_KH22 * this.P[2][1];
-          const Pnew22 = I_KH20 * this.P[0][2] + I_KH21 * this.P[1][2] + I_KH22 * this.P[2][2];
-
-          this.P[0][0] = Math.max(0.01, Pnew00);
-          this.P[0][1] = this.P[1][0] = (Pnew01 + Pnew10) * 0.5;
-          this.P[0][2] = this.P[2][0] = (Pnew02 + Pnew20) * 0.5;
-          this.P[1][1] = Math.max(0.01, Pnew11);
-          this.P[1][2] = this.P[2][1] = (Pnew12 + Pnew21) * 0.5;
-          this.P[2][2] = Math.max(0.0001, Pnew22);
-        }
-      }
-
-      // Compute 2-sigma uncertainty ellipse parameters from position covariance
-      getCovarianceEllipse2Sigma() {
-        const sxx = this.P[0][0];
-        const syy = this.P[1][1];
-        const sxy = this.P[0][1];
-
-        const trace = sxx + syy;
-        const det = sxx * syy - sxy * sxy;
-        const disc = Math.max(0, Math.sqrt(Math.max(0, (trace * trace) / 4 - det)));
-
-        const lambda1 = Math.max(0.01, trace / 2 + disc);
-        const lambda2 = Math.max(0.01, trace / 2 - disc);
-
-        const semiMajor = 2 * Math.sqrt(lambda1);
-        const semiMinor = 2 * Math.sqrt(lambda2);
-        const angle = 0.5 * Math.atan2(2 * sxy, sxx - syy);
-
-        return {
-          x: this.state[0],
-          y: this.state[1],
-          theta: this.state[2],
-          semiMajor,
-          semiMinor,
-          angle,
-          uncertaintyRadius: Math.sqrt(semiMajor * semiMinor)
-        };
-      }
-    }
+    // EKFEstimator imported from ./src/EKFEstimator.js (split-and-merge corners, Mahalanobis gate, Joseph covariance)
 
     // ═══════════════════════════════════════════════════
     //  DYNAMIC OBSTACLES (preserved)
@@ -2506,8 +2279,9 @@
     //  STATS TRACKER (preserved)
     // ═══════════════════════════════════════════════════
     class StatsTracker {
-      constructor() { this.totalDistance = 0; this.collisions = 0; this.wasHitting = false; this.startTime = performance.now(); this.lastX = null; this.lastY = null; this.lastDomUpdate = 0; }
+      constructor() { this.totalDistance = 0; this.collisions = 0; this.wasHitting = false; this.steps = 0; this.lastX = null; this.lastY = null; this.lastDomUpdate = 0; }
       update(robot, mapper, hitWall) {
+        this.steps++;
         if (this.lastX !== null) { const dx = robot.x - this.lastX, dy = robot.y - this.lastY, step = Math.sqrt(dx * dx + dy * dy); if (step > 0.1) this.totalDistance += step; }
         this.lastX = robot.x; this.lastY = robot.y;
         if (hitWall && !this.wasHitting) this.collisions++;
@@ -2520,18 +2294,18 @@
         document.getElementById('statExplored').textContent = ((known / total) * 100).toFixed(1) + '%';
         document.getElementById('statDistance').textContent = (this.totalDistance / 100).toFixed(1) + 'm';
         document.getElementById('statCollisions').textContent = this.collisions;
-        const e = (now - this.startTime) / 1000, m = Math.floor(e / 60), s = Math.floor(e % 60);
+        const e = this.steps / 60, m = Math.floor(e / 60), s = Math.floor(e % 60);
         document.getElementById('statTime').textContent = `${m}:${s.toString().padStart(2, '0')}`;
 
         if (ekfEstimator && ekfEstimator.enabled) {
           const el = ekfEstimator.getCovarianceEllipse2Sigma();
           const elElem = document.getElementById('statEKF');
           if (elElem) {
-            elElem.textContent = `±${(el.uncertaintyRadius * SCALE).toFixed(2)}m`;
+            elElem.textContent = `±${(el.uncertaintyRadius / 100).toFixed(2)}m`;
           }
         }
       }
-      reset() { this.totalDistance = 0; this.collisions = 0; this.wasHitting = false; this.startTime = performance.now(); this.lastX = null; this.lastY = null; }
+      reset() { this.totalDistance = 0; this.collisions = 0; this.wasHitting = false; this.steps = 0; this.lastX = null; this.lastY = null; }
     }
 
     // ═══════════════════════════════════════════════════
@@ -2555,10 +2329,12 @@
         container.appendChild(this.renderer.domElement);
 
         // Lights
-        const ambient = new THREE.AmbientLight(0x1a1a2e, 0.6);
+        const ambient = new THREE.AmbientLight(0xdce7ff, 0.45);
         this.scene.add(ambient);
+        const hemi = new THREE.HemisphereLight(0xcbe2ff, 0x162030, 0.78);
+        this.scene.add(hemi);
 
-        const dirLight = new THREE.DirectionalLight(0x4488ff, 0.8);
+        const dirLight = new THREE.DirectionalLight(0xfff6e8, 1.55);
         dirLight.position.set(10, 20, 10);
         dirLight.castShadow = true;
         dirLight.shadow.mapSize.set(2048, 2048);
@@ -2571,7 +2347,10 @@
         this.scene.add(dirLight);
         this.dirLight = dirLight;
 
-        const pointLight = new THREE.PointLight(0x00f5ff, 0.4, 30);
+        const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.85);
+        rimLight.position.set(-14, 10, -12);
+        this.scene.add(rimLight);
+        const pointLight = new THREE.PointLight(0x00f5ff, 0.35, 30);
         pointLight.position.set(0, 5, 0);
         this.scene.add(pointLight);
         this.robotLight = pointLight;
@@ -2599,7 +2378,7 @@
         // Camera will be set later
         this.bloomPass = new UnrealBloomPass(
           new THREE.Vector2(container.clientWidth, container.clientHeight),
-          0.4, 0.5, 0.8
+          0.20, 0.45, 0.85
         );
       }
 
@@ -2620,129 +2399,588 @@
     // ═══════════════════════════════════════════════════
     //  3D ROBOT MESH
     // ═══════════════════════════════════════════════════
+    // Shared procedural geometry & texture helpers for industrial AMR (Three.js ES modules)
+    function _amrCanvasTex(w, h, drawFn, isColor = true) {
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      drawFn(ctx, w, h);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = 4;
+      if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function _amrChamferRect(w, l, chamfer) {
+      const hw = w * 0.5, hl = l * 0.5, c = chamfer;
+      const s = new THREE.Shape();
+      s.moveTo(-hw + c, -hl);
+      s.lineTo(hw - c, -hl);
+      s.lineTo(hw, -hl + c);
+      s.lineTo(hw, hl - c);
+      s.lineTo(hw - c, hl);
+      s.lineTo(-hw + c, hl);
+      s.lineTo(-hw, hl - c);
+      s.lineTo(-hw, -hl + c);
+      s.closePath();
+      return s;
+    }
+
+    function _amrExtrudeY(shape, height, bevelSize = 0.012, bevelThickness = 0.012) {
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: Math.max(0.002, height - bevelThickness * 2),
+        bevelEnabled: bevelSize > 0 && bevelThickness > 0,
+        bevelThickness,
+        bevelSize,
+        bevelSegments: 2,
+        curveSegments: 12
+      });
+      geo.rotateX(-Math.PI / 2);
+      geo.translate(0, bevelThickness, 0);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
     class RobotMesh {
       constructor(scene) {
         this.group = new THREE.Group();
+        this.group.name = 'amrRobotGroup';
+        scene.add(this.group);
 
-        // Body (box)
-        const bodyGeo = new THREE.BoxGeometry(0.6, 0.25, 0.6);
-        const bodyMat = new THREE.MeshStandardMaterial({
-          color: 0x3b82f6,
-          emissive: 0x1a4dbf,
-          emissiveIntensity: 0.5,
-          metalness: 0.6,
-          roughness: 0.3,
-        });
-        this.body = new THREE.Mesh(bodyGeo, bodyMat);
-        this.body.castShadow = true;
-        this.body.position.y = 0.15;
-        this.group.add(this.body);
+        this._wheelRadius = 0.16;
+        this._casterRadius = 0.048;
+        this._halfTrack = 0.340;
+        this._prevX = null;
+        this._prevZ = null;
+        this._prevTheta = null;
+        this._wheels = [];
+        this._casterWheels = [];
+        this._casterForks = [];
 
-        // 4 Rotors
-        const rotorGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.04, 16);
-        const rotorMat = new THREE.MeshStandardMaterial({
-          color: 0x00f5ff,
-          emissive: 0x00a5af,
-          emissiveIntensity: 0.8,
-          metalness: 0.9,
-          roughness: 0.1,
+        const ventTex = _amrCanvasTex(256, 128, (ctx, w, h) => {
+          ctx.fillStyle = '#18202c';
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(4, 4, w - 8, h - 8);
+          for (let y = 16; y < h - 14; y += 14) {
+            ctx.fillStyle = '#090d14';
+            ctx.fillRect(18, y, w - 36, 7);
+            ctx.fillStyle = '#3b495e';
+            ctx.fillRect(18, y + 7, w - 36, 2);
+          }
         });
-        const rotorPositions = [
-          [-0.25, 0.3, -0.25],
-          [0.25, 0.3, -0.25],
-          [-0.25, 0.3, 0.25],
-          [0.25, 0.3, 0.25],
-        ];
-        this.rotors = [];
-        for (const pos of rotorPositions) {
-          const rotor = new THREE.Mesh(rotorGeo, rotorMat);
-          rotor.position.set(...pos);
-          rotor.castShadow = true;
-          this.group.add(rotor);
-          this.rotors.push(rotor);
+
+        const hazardTex = _amrCanvasTex(256, 64, (ctx, w, h) => {
+          ctx.fillStyle = '#1e2633';
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#d99b1e';
+          for (let x = -h; x < w + h; x += 40) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0); ctx.lineTo(x + 16, 0);
+            ctx.lineTo(x - 10, h); ctx.lineTo(x - 26, h);
+            ctx.closePath(); ctx.fill();
+          }
+        });
+
+        const badgeTex = _amrCanvasTex(256, 96, (ctx, w, h) => {
+          ctx.fillStyle = '#1b2432';
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(4, 4, w - 8, h - 8);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(14, 16, 8, h - 32);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 26px monospace';
+          ctx.fillText('AMR-100', 34, 45);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = 'bold 14px monospace';
+          ctx.fillText('LIDAR SLAM // 48V DC', 34, 72);
+        });
+
+        const treadBumpTex = _amrCanvasTex(256, 128, (ctx, w, h) => {
+          ctx.fillStyle = '#606060';
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#d8d8d8';
+          for (let x = 0; x < w; x += 16) {
+            ctx.fillRect(x + 2, 6, 8, h * 0.40);
+            ctx.fillRect((x + 10) % w, h * 0.54, 8, h * 0.40);
+          }
+        }, false);
+        treadBumpTex.wrapS = THREE.RepeatWrapping;
+        treadBumpTex.wrapT = THREE.RepeatWrapping;
+        treadBumpTex.repeat.set(3, 1);
+
+        const matChassis = new THREE.MeshStandardMaterial({ color: 0x243040, metalness: 0.72, roughness: 0.38 });
+        const matChassisDark = new THREE.MeshStandardMaterial({ color: 0x171f2b, metalness: 0.68, roughness: 0.46 });
+        const matDeck = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.76, roughness: 0.32 });
+        const matAluminum = new THREE.MeshStandardMaterial({ color: 0xb8c5d6, metalness: 0.90, roughness: 0.24 });
+        const matChrome = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.96, roughness: 0.12 });
+        const matRubber = new THREE.MeshStandardMaterial({ color: 0x181d25, metalness: 0.08, roughness: 0.88 });
+        const matTire = new THREE.MeshStandardMaterial({
+          color: 0x1a2029, metalness: 0.08, roughness: 0.86, bumpMap: treadBumpTex, bumpScale: 0.008
+        });
+        const matBrass = new THREE.MeshStandardMaterial({ color: 0xd4a63a, metalness: 0.88, roughness: 0.25 });
+        const matBolt = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.88, roughness: 0.28 });
+        const matFrontLED = new THREE.MeshStandardMaterial({
+          color: 0x00f5d4, emissive: 0x00f5d4, emissiveIntensity: 1.15, roughness: 0.2, metalness: 0.1
+        });
+        const matRearLED = new THREE.MeshStandardMaterial({
+          color: 0xff5a36, emissive: 0xff4d29, emissiveIntensity: 0.9, roughness: 0.25, metalness: 0.1
+        });
+        const matBatteryLED = new THREE.MeshStandardMaterial({
+          color: 0x22c55e, emissive: 0x10b981, emissiveIntensity: 1.0, roughness: 0.25, metalness: 0.1
+        });
+        const matEStopRed = new THREE.MeshStandardMaterial({ color: 0xdc2626, metalness: 0.25, roughness: 0.35 });
+        const matEStopYellow = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.30, roughness: 0.42 });
+        const matLidarGlass = new THREE.MeshPhysicalMaterial({
+          color: 0x0a1322, metalness: 0.12, roughness: 0.07,
+          clearcoat: 1.0, clearcoatRoughness: 0.05,
+          transparent: true, opacity: 0.36, depthWrite: false
+        });
+        const matLensGlass = new THREE.MeshPhysicalMaterial({
+          color: 0x1e3a5f, metalness: 0.25, roughness: 0.06, clearcoat: 1.0, clearcoatRoughness: 0.04
+        });
+        const matHazard = new THREE.MeshStandardMaterial({ map: hazardTex, roughness: 0.55, metalness: 0.15 });
+        const matVent = new THREE.MeshStandardMaterial({ map: ventTex, roughness: 0.55, metalness: 0.45 });
+        const matBadge = new THREE.MeshStandardMaterial({ map: badgeTex, roughness: 0.40, metalness: 0.55 });
+
+        const addMesh = (parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, shadow = true) => {
+          const m = new THREE.Mesh(geo, mat);
+          if (x || y || z) m.position.set(x, y, z);
+          if (rx || ry || rz) m.rotation.set(rx, ry, rz);
+          if (shadow) { m.castShadow = true; m.receiveShadow = true; }
+          parent.add(m);
+          return m;
+        };
+
+        // 1. Lower Chassis Tub & Skid Plate (y = -0.173 -> +0.050)
+        const hullGeo = _amrExtrudeY(_amrChamferRect(0.55, 0.78, 0.085), 0.215, 0.014, 0.014);
+        this.body = addMesh(this.group, hullGeo, matChassis, 0, -0.165, 0);
+        addMesh(this.group, _amrExtrudeY(_amrChamferRect(0.49, 0.72, 0.07), 0.016, 0.004, 0.004), matChassisDark, 0, -0.173, 0);
+
+        [-1, 1].forEach((sx) => {
+          addMesh(this.group, new THREE.BoxGeometry(0.055, 0.075, 0.36), matChassisDark, sx * 0.285, 0.025, 0);
+          addMesh(this.group, new THREE.CylinderGeometry(0.058, 0.064, 0.06, 18), matChassisDark, sx * 0.285, -0.090, 0, 0, 0, Math.PI / 2);
+          addMesh(this.group, new THREE.CylinderGeometry(0.022, 0.022, 0.09, 14), matAluminum, sx * 0.315, -0.090, 0, 0, 0, Math.PI / 2);
+        });
+
+        // 2. Wrap-Around Rubber Shock Bumper
+        [-1, 1].forEach((zSign) => {
+          const bg = new THREE.Group();
+          bg.position.set(0, -0.092, zSign * 0.405);
+          addMesh(bg, new THREE.BoxGeometry(0.46, 0.082, 0.070), matRubber, 0, 0, 0);
+          [-1, 1].forEach((sx) => {
+            addMesh(bg, new THREE.BoxGeometry(0.115, 0.080, 0.062), matRubber, sx * 0.268, 0, -zSign * 0.038, 0, zSign * sx * -0.78, 0);
+            if (zSign < 0) {
+              addMesh(bg, new THREE.BoxGeometry(0.082, 0.030, 0.008), matHazard, sx * 0.280, 0, -zSign * 0.068, 0, zSign * sx * -0.78, 0, false);
+            }
+          });
+          addMesh(bg, new THREE.BoxGeometry(0.36, 0.024, 0.074), matChassisDark, 0, 0, 0, 0, 0, 0, false);
+          this.group.add(bg);
+        });
+        [-1, 1].forEach((sx) => {
+          [-0.295, 0.295].forEach((sz) => {
+            addMesh(this.group, new THREE.BoxGeometry(0.036, 0.068, 0.14), matRubber, sx * 0.295, -0.092, sz);
+          });
+        });
+
+        // 3. Beveled Top Deck, Mounting Rails, Handles, Battery & E-Stop
+        addMesh(this.group, _amrExtrudeY(_amrChamferRect(0.565, 0.79, 0.088), 0.062, 0.012, 0.012), matDeck, 0, 0.050, 0);
+
+        [-0.195, 0.195].forEach((rx) => {
+          addMesh(this.group, new THREE.BoxGeometry(0.044, 0.014, 0.50), matAluminum, rx, 0.116, 0.01);
+          addMesh(this.group, new THREE.BoxGeometry(0.014, 0.016, 0.48), matChassisDark, rx, 0.117, 0.01, 0, 0, 0, false);
+          [-0.21, 0.23].forEach((bz) => {
+            addMesh(this.group, new THREE.CylinderGeometry(0.008, 0.008, 0.018, 6), matBolt, rx, 0.118, bz, 0, 0, 0, false);
+          });
+        });
+
+        [-1, 1].forEach((sx) => {
+          [-0.245, 0.245].forEach((hz) => {
+            addMesh(this.group, new THREE.BoxGeometry(0.022, 0.036, 0.125), matChassisDark, sx * 0.280, 0.080, hz, 0, 0, 0, false);
+            addMesh(this.group, new THREE.CylinderGeometry(0.0085, 0.0085, 0.105, 10), matAluminum, sx * 0.290, 0.080, hz, Math.PI / 2, 0, 0, false);
+          });
+        });
+
+        addMesh(this.group, new THREE.PlaneGeometry(0.18, 0.068), matBadge, 0.05, 0.1135, 0.305, -Math.PI / 2, 0, 0, false);
+
+        addMesh(this.group, new THREE.BoxGeometry(0.145, 0.008, 0.034), matChassisDark, 0.0, 0.114, 0.225, 0, 0, 0, false);
+        for (let b = 0; b < 5; b++) {
+          addMesh(this.group, new THREE.BoxGeometry(0.020, 0.010, 0.018), b < 4 ? matBatteryLED : matChassis, -0.052 + b * 0.026, 0.115, 0.225, 0, 0, 0, false);
         }
 
-        // LiDAR cylinder on top
-        const lidarGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.12, 16);
-        const lidarMat = new THREE.MeshStandardMaterial({
-          color: 0xff4757,
-          emissive: 0xff2233,
-          emissiveIntensity: 0.6,
-          metalness: 0.7,
-          roughness: 0.2,
+        addMesh(this.group, new THREE.CylinderGeometry(0.032, 0.036, 0.014, 18), matEStopYellow, -0.175, 0.118, 0.305);
+        addMesh(this.group, new THREE.CylinderGeometry(0.016, 0.016, 0.018, 14), matChassisDark, -0.175, 0.128, 0.305);
+        addMesh(this.group, new THREE.CylinderGeometry(0.026, 0.022, 0.016, 18), matEStopRed, -0.175, 0.140, 0.305);
+
+        // 4. Rear Louvres & Brass Charging Contacts (+Z)
+        addMesh(this.group, new THREE.PlaneGeometry(0.28, 0.11), matVent, 0, 0.002, 0.398, 0, 0, 0, false);
+        addMesh(this.group, new THREE.BoxGeometry(0.24, 0.056, 0.026), matChassisDark, 0, -0.028, 0.400);
+        [-0.068, 0.068].forEach((px) => {
+          addMesh(this.group, new THREE.BoxGeometry(0.056, 0.032, 0.014), matBrass, px, -0.028, 0.413, 0, 0, 0, false);
         });
-        this.lidarHead = new THREE.Mesh(lidarGeo, lidarMat);
-        this.lidarHead.position.set(0, 0.35, 0);
-        this.lidarHead.castShadow = true;
+
+        // 5. Directional LED Strips & Flush Forward Chevron (this.arrow -> -Z)
+        addMesh(this.group, new THREE.BoxGeometry(0.36, 0.016, 0.012), matFrontLED, 0, 0.058, -0.398, 0, 0, 0, false);
+        addMesh(this.group, new THREE.BoxGeometry(0.34, 0.014, 0.012), matRearLED, 0, 0.058, 0.398, 0, 0, 0, false);
+        [-1, 1].forEach((sx) => {
+          addMesh(this.group, new THREE.BoxGeometry(0.095, 0.016, 0.012), matFrontLED, sx * 0.228, 0.058, -0.358, 0, sx * 0.78, 0, false);
+          addMesh(this.group, new THREE.BoxGeometry(0.088, 0.014, 0.012), matRearLED, sx * 0.224, 0.058, 0.359, 0, sx * -0.78, 0, false);
+        });
+
+        const chevShape = new THREE.Shape();
+        chevShape.moveTo(0, 0.052);
+        chevShape.lineTo(0.068, -0.018);
+        chevShape.lineTo(0.044, -0.038);
+        chevShape.lineTo(0, 0.008);
+        chevShape.lineTo(-0.044, -0.038);
+        chevShape.lineTo(-0.068, -0.018);
+        chevShape.closePath();
+        this.arrow = addMesh(this.group, _amrExtrudeY(chevShape, 0.008, 0.002, 0.002), matFrontLED, 0, 0.111, -0.305, 0, 0, 0, false);
+
+        // 6. Differential Drive Wheels (R = 0.160, bottom strictly at y = -0.250)
+        const buildDriveWheel = (sideSign) => {
+          const wheel = new THREE.Group();
+          wheel.position.set(sideSign * this._halfTrack, -0.250 + this._wheelRadius, 0);
+
+          addMesh(wheel, new THREE.CylinderGeometry(0.155, 0.155, 0.092, 32), matTire, 0, 0, 0, 0, 0, Math.PI / 2);
+
+          const lugGeo = new THREE.BoxGeometry(0.086, 0.010, 0.022);
+          for (let i = 0; i < 16; i++) {
+            const a = (i / 16) * Math.PI * 2;
+            const lug = new THREE.Mesh(lugGeo, matRubber);
+            lug.position.set(0, Math.cos(a) * 0.155, Math.sin(a) * 0.155);
+            lug.rotation.x = a;
+            lug.castShadow = true;
+            wheel.add(lug);
+          }
+
+          [-0.043, 0.043].forEach((wx) => {
+            addMesh(wheel, new THREE.TorusGeometry(0.125, 0.010, 8, 28), matRubber, wx, 0, 0, 0, Math.PI / 2, 0, false);
+          });
+
+          addMesh(wheel, new THREE.CylinderGeometry(0.104, 0.104, 0.082, 24), matChassisDark, 0, 0, 0, 0, 0, Math.PI / 2);
+          addMesh(wheel, new THREE.TorusGeometry(0.098, 0.011, 10, 28), matAluminum, sideSign * 0.042, 0, 0, 0, Math.PI / 2, 0, false);
+
+          const spokeGeo = new THREE.BoxGeometry(0.014, 0.082, 0.022);
+          for (let s = 0; s < 5; s++) {
+            const sa = (s / 5) * Math.PI * 2;
+            const sp = new THREE.Mesh(spokeGeo, matAluminum);
+            sp.position.set(sideSign * 0.036, Math.cos(sa) * 0.056, Math.sin(sa) * 0.056);
+            sp.rotation.x = sa;
+            wheel.add(sp);
+          }
+
+          addMesh(wheel, new THREE.CylinderGeometry(0.036, 0.040, 0.024, 18), matAluminum, sideSign * 0.038, 0, 0, 0, 0, Math.PI / 2, false);
+          addMesh(wheel, new THREE.CylinderGeometry(0.016, 0.016, 0.028, 12), matChassisDark, sideSign * 0.040, 0, 0, 0, 0, Math.PI / 2, false);
+          const boltGeo = new THREE.CylinderGeometry(0.005, 0.005, 0.012, 6);
+          for (let b = 0; b < 5; b++) {
+            const ba = (b / 5) * Math.PI * 2 + Math.PI / 5;
+            addMesh(wheel, boltGeo, matBolt, sideSign * 0.049, Math.cos(ba) * 0.024, Math.sin(ba) * 0.024, 0, 0, Math.PI / 2, false);
+          }
+
+          this.group.add(wheel);
+          return wheel;
+        };
+
+        this._wheels.push(buildDriveWheel(-1));
+        this._wheels.push(buildDriveWheel(+1));
+
+        // 7. Front & Rear Recessed Swivel Casters (R = 0.048, bottom strictly at y = -0.250)
+        [-0.305, 0.305].forEach((cz) => {
+          const mount = new THREE.Group();
+          mount.position.set(0, -0.172, cz);
+          addMesh(mount, new THREE.CylinderGeometry(0.046, 0.046, 0.012, 16), matAluminum, 0, 0, 0, 0, 0, 0, false);
+
+          const fork = new THREE.Group();
+          mount.add(fork);
+          addMesh(fork, new THREE.BoxGeometry(0.056, 0.012, 0.044), matChassisDark, 0, -0.010, 0.008, 0, 0, 0, false);
+          [-0.024, 0.024].forEach((fx) => {
+            addMesh(fork, new THREE.BoxGeometry(0.009, 0.034, 0.026), matAluminum, fx, -0.024, 0.014, 0.25, 0, 0, false);
+          });
+
+          const cWheel = new THREE.Group();
+          cWheel.position.set(0, -0.030, 0.016);
+          addMesh(cWheel, new THREE.CylinderGeometry(this._casterRadius, this._casterRadius, 0.034, 20), matRubber, 0, 0, 0, 0, 0, Math.PI / 2);
+          addMesh(cWheel, new THREE.CylinderGeometry(0.024, 0.024, 0.038, 14), matAluminum, 0, 0, 0, 0, 0, Math.PI / 2, false);
+          fork.add(cWheel);
+
+          this._casterForks.push(fork);
+          this._casterWheels.push(cWheel);
+          this.group.add(mount);
+        });
+
+        // 8. Sensor Payload Mast: Avionics Pod, Stereo Camera (-Z) & 2D LiDAR Puck
+        addMesh(this.group, _amrExtrudeY(_amrChamferRect(0.32, 0.38, 0.055), 0.066, 0.010, 0.010), matChassis, 0, 0.112, -0.03);
+        [-1, 1].forEach((sx) => {
+          for (let f = -2; f <= 2; f++) {
+            addMesh(this.group, new THREE.BoxGeometry(0.014, 0.042, 0.012), matChassisDark, sx * 0.165, 0.145, -0.03 + f * 0.038, 0, 0, 0, false);
+          }
+        });
+
+        const camGrp = new THREE.Group();
+        camGrp.position.set(0, 0.146, -0.242);
+        addMesh(camGrp, new THREE.BoxGeometry(0.245, 0.056, 0.062), matChassisDark, 0, 0, 0);
+        addMesh(camGrp, new THREE.BoxGeometry(0.252, 0.010, 0.072), matAluminum, 0, 0.028, -0.003);
+        addMesh(camGrp, new THREE.BoxGeometry(0.224, 0.038, 0.008), matChassis, 0, -0.002, -0.030, 0, 0, 0, false);
+        [-0.072, 0.072].forEach((lx) => {
+          addMesh(camGrp, new THREE.CylinderGeometry(0.015, 0.016, 0.012, 18), matAluminum, lx, -0.002, -0.032, Math.PI / 2, 0, 0, false);
+          addMesh(camGrp, new THREE.CylinderGeometry(0.011, 0.011, 0.014, 16), matLensGlass, lx, -0.002, -0.034, Math.PI / 2, 0, 0, false);
+        });
+        addMesh(camGrp, new THREE.CylinderGeometry(0.007, 0.007, 0.010, 12), matLensGlass, 0, -0.002, -0.033, Math.PI / 2, 0, 0, false);
+        addMesh(camGrp, new THREE.BoxGeometry(0.010, 0.005, 0.005), matFrontLED, 0.032, 0.010, -0.035, 0, 0, 0, false);
+        this.group.add(camGrp);
+
+        const lidarZ = -0.02;
+        addMesh(this.group, new THREE.CylinderGeometry(0.114, 0.122, 0.036, 28), matAluminum, 0, 0.196, lidarZ);
+        addMesh(this.group, new THREE.CylinderGeometry(0.106, 0.110, 0.012, 28), matChassisDark, 0, 0.216, lidarZ);
+        const fBoltGeo = new THREE.CylinderGeometry(0.0055, 0.0055, 0.010, 6);
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          addMesh(this.group, fBoltGeo, matBolt, Math.cos(a) * 0.108, 0.214, lidarZ + Math.sin(a) * 0.108, 0, 0, 0, false);
+        }
+
+        this.lidarHead = new THREE.Group();
+        this.lidarHead.position.set(0, 0.265, lidarZ);
+        addMesh(this.lidarHead, new THREE.CylinderGeometry(0.056, 0.058, 0.076, 20), matChassisDark, 0, 0, 0, 0, 0, 0, false);
+        addMesh(this.lidarHead, new THREE.CylinderGeometry(0.062, 0.062, 0.012, 20), matBrass, 0, -0.034, 0, 0, 0, 0, false);
+        addMesh(this.lidarHead, new THREE.BoxGeometry(0.058, 0.048, 0.008), matChrome, 0, 0.004, -0.048, 0.42, 0, 0, false);
+        addMesh(this.lidarHead, new THREE.CylinderGeometry(0.016, 0.018, 0.036, 16), matAluminum, 0, 0.008, -0.052, Math.PI / 2, 0, 0, false);
+        addMesh(this.lidarHead, new THREE.CylinderGeometry(0.011, 0.011, 0.010, 14), matFrontLED, 0, 0.008, -0.069, Math.PI / 2, 0, 0, false);
+        addMesh(this.lidarHead, new THREE.CylinderGeometry(0.014, 0.014, 0.030, 14), matAluminum, 0, -0.006, 0.050, Math.PI / 2, 0, 0, false);
+        addMesh(this.lidarHead, new THREE.CylinderGeometry(0.006, 0.006, 0.008, 12), matRearLED, 0, -0.006, 0.064, Math.PI / 2, 0, 0, false);
         this.group.add(this.lidarHead);
 
-        // Heading arrow (bright neon green cone)
-        const arrowGeo = new THREE.ConeGeometry(0.12, 0.35, 16);
-        const arrowMat = new THREE.MeshStandardMaterial({
-          color: 0x00ff88,
-          emissive: 0x00ff88,
-          emissiveIntensity: 1.5,
-          metalness: 0.5,
-          roughness: 0.2
-        });
-        this.arrow = new THREE.Mesh(arrowGeo, arrowMat);
-        this.arrow.rotation.x = -Math.PI / 2;
-        this.arrow.position.set(0, 0.15, -0.55); // Clearly in front of chassis
-        this.group.add(this.arrow);
+        const glassCyl = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.109, 0.109, 0.096, 32, 1, true),
+          matLidarGlass
+        );
+        glassCyl.position.set(0, 0.266, lidarZ);
+        glassCyl.renderOrder = 2;
+        this.group.add(glassCyl);
 
-        // Glowing connector line (indicating heading)
-        const lineGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.4, 8);
-        const lineMat = new THREE.MeshStandardMaterial({
-          color: 0x00ff88,
-          emissive: 0x00ff88,
-          emissiveIntensity: 1.0
-        });
-        const connector = new THREE.Mesh(lineGeo, lineMat);
-        connector.rotation.x = -Math.PI / 2;
-        connector.position.set(0, 0.15, -0.3);
-        this.group.add(connector);
-
-        scene.add(this.group);
+        addMesh(this.group, new THREE.CylinderGeometry(0.104, 0.113, 0.024, 28), matChassisDark, 0, 0.326, lidarZ);
+        addMesh(this.group, new THREE.CylinderGeometry(0.092, 0.104, 0.012, 28), matChassis, 0, 0.344, lidarZ);
+        addMesh(this.group, new THREE.TorusGeometry(0.088, 0.0045, 8, 28), matAluminum, 0, 0.348, lidarZ, Math.PI / 2, 0, 0, false);
       }
 
       update(robot, dt) {
         const wp = toWorld(robot.x, robot.y);
-        this.group.position.set(wp.x, 0.25 + robot.z * SCALE, wp.z);
+        const zElev = (typeof robot.z === 'number') ? robot.z * SCALE : 0;
+        this.group.position.set(wp.x, 0.25 + zElev, wp.z);
         this.group.rotation.y = -robot.theta - Math.PI / 2;
 
-        // Spin rotors
-        for (const rotor of this.rotors) {
-          rotor.rotation.y += 0.3;
+        const stepDt = (typeof dt === 'number' && dt > 0 && dt < 0.25) ? dt : 1 / 60;
+
+        if (this.lidarHead) {
+          this.lidarHead.rotation.y += stepDt * 11.0;
         }
-        // Spin LiDAR
-        this.lidarHead.rotation.y += 0.15;
+
+        if (this._prevX !== null) {
+          const dx = wp.x - this._prevX;
+          const dz = wp.z - this._prevZ;
+
+          let dTheta = robot.theta - this._prevTheta;
+          while (dTheta > Math.PI) dTheta -= Math.PI * 2;
+          while (dTheta < -Math.PI) dTheta += Math.PI * 2;
+
+          const ds = dx * Math.cos(robot.theta) + dz * Math.sin(robot.theta);
+          const dsL = ds + dTheta * this._halfTrack;
+          const dsR = ds - dTheta * this._halfTrack;
+
+          this._wheels[0].rotation.x -= dsL / this._wheelRadius;
+          this._wheels[1].rotation.x -= dsR / this._wheelRadius;
+
+          const casterRot = ds / this._casterRadius;
+          const targetForkYaw = Math.max(-0.65, Math.min(0.65, dTheta * 8.0));
+          for (let i = 0; i < this._casterWheels.length; i++) {
+            this._casterWheels[i].rotation.x -= casterRot;
+            const sign = (i === 0) ? 1 : -1;
+            this._casterForks[i].rotation.y += (sign * targetForkYaw - this._casterForks[i].rotation.y) * Math.min(1, stepDt * 12);
+          }
+        }
+
+        this._prevX = wp.x;
+        this._prevZ = wp.z;
+        this._prevTheta = robot.theta;
       }
     }
 
     // ═══════════════════════════════════════════════════
-    //  BELIEVED POSE MESH (ghost robot for odometry drift)
+    //  BELIEVED POSE MESH (ghost AMR silhouette for odometry drift)
     // ═══════════════════════════════════════════════════
     class BelievedPoseMesh {
       constructor(scene) {
-        const geo = new THREE.SphereGeometry(0.25, 16, 16);
-        const mat = new THREE.MeshStandardMaterial({
-          color: 0xffd166,
-          emissive: 0xffd166,
-          emissiveIntensity: 0.3,
-          transparent: true,
-          opacity: 0.4,
+        this.group = new THREE.Group();
+        this.group.name = 'believedPoseGhost';
+        this.group.visible = false;
+        scene.add(this.group);
+
+        const matGhostFill = new THREE.MeshStandardMaterial({
+          color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.45,
+          roughness: 0.35, metalness: 0.10, transparent: true, opacity: 0.16, depthWrite: false
         });
-        this.mesh = new THREE.Mesh(geo, mat);
-        this.mesh.visible = false;
-        scene.add(this.mesh);
-      }
-      update(robot) {
-        this.mesh.visible = robot.driftAmount > 0;
-        if (robot.driftAmount > 0) {
-          const wp = toWorld(robot.believedX, robot.believedY);
-          this.mesh.position.set(wp.x, 0.25, wp.z);
+        const matGhostLine = new THREE.LineBasicMaterial({
+          color: 0xfbbf24, transparent: true, opacity: 0.85, depthWrite: false
+        });
+        const matGhostAccent = new THREE.MeshBasicMaterial({
+          color: 0xfde047, transparent: true, opacity: 0.78, depthWrite: false
+        });
+
+        const addGhostPart = (geo, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+          const holder = new THREE.Group();
+          holder.position.set(x, y, z);
+          holder.rotation.set(rx, ry, rz);
+
+          const fill = new THREE.Mesh(geo, matGhostFill);
+          fill.renderOrder = 3;
+          holder.add(fill);
+
+          const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 22), matGhostLine);
+          edges.renderOrder = 4;
+          holder.add(edges);
+
+          this.group.add(holder);
+        };
+
+        addGhostPart(_amrExtrudeY(_amrChamferRect(0.56, 0.84, 0.085), 0.275, 0.012, 0.012), 0, -0.165, 0);
+
+        const wheelGeo = new THREE.CylinderGeometry(0.160, 0.160, 0.090, 20);
+        addGhostPart(wheelGeo, -0.340, -0.090, 0, 0, 0, Math.PI / 2);
+        addGhostPart(wheelGeo, +0.340, -0.090, 0, 0, 0, Math.PI / 2);
+
+        addGhostPart(new THREE.BoxGeometry(0.245, 0.056, 0.062), 0, 0.146, -0.242);
+        addGhostPart(new THREE.CylinderGeometry(0.112, 0.116, 0.172, 20), 0, 0.264, -0.02);
+
+        const chevShape = new THREE.Shape();
+        chevShape.moveTo(0, 0.09);
+        chevShape.lineTo(0.10, -0.03);
+        chevShape.lineTo(0.06, -0.06);
+        chevShape.lineTo(0, 0.015);
+        chevShape.lineTo(-0.06, -0.06);
+        chevShape.lineTo(-0.10, -0.03);
+        chevShape.closePath();
+        const chevMesh = new THREE.Mesh(_amrExtrudeY(chevShape, 0.012, 0, 0), matGhostAccent);
+        chevMesh.position.set(0, 0.116, -0.29);
+        chevMesh.renderOrder = 5;
+        this.group.add(chevMesh);
+
+        const ringPts = [];
+        for (let i = 0; i <= 36; i++) {
+          const a = (i / 36) * Math.PI * 2;
+          ringPts.push(new THREE.Vector3(Math.cos(a) * 0.45, -0.246, Math.sin(a) * 0.48));
         }
+        const ringLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts), matGhostLine);
+        ringLine.renderOrder = 4;
+        this.group.add(ringLine);
       }
+
+      update(robot) {
+        const show = !!(robot && robot.driftAmount > 0);
+        this.group.visible = show;
+        if (!show) return;
+
+        const bp = robot.believedPose || robot.believed || robot.odom;
+        const bx = (bp && bp.x !== undefined) ? bp.x : (robot.believedX ?? robot.odomX ?? robot.estX ?? robot.bx ?? robot.x);
+        const by = (bp && bp.y !== undefined) ? bp.y : (robot.believedY ?? robot.odomY ?? robot.estY ?? robot.by ?? robot.y);
+        const btheta = (bp && bp.theta !== undefined) ? bp.theta : (robot.believedTheta ?? robot.odomTheta ?? robot.estTheta ?? robot.btheta ?? robot.theta);
+
+        const wp = toWorld(bx, by);
+        const zElev = (typeof robot.z === 'number') ? robot.z * SCALE : 0;
+        this.group.position.set(wp.x, 0.25 + zElev, wp.z);
+        this.group.rotation.y = -btheta - Math.PI / 2;
+      }
+    }
+
+    function createVirtualJoystick(container, onChange) {
+      const size = 112;
+      const knobSize = 42;
+      const maxRadius = (size - knobSize) * 0.5;
+      const deadzone = 0.08;
+
+      const root = document.createElement('div');
+      Object.assign(root.style, {
+        position: 'relative', width: size + 'px', height: size + 'px',
+        borderRadius: '50%', touchAction: 'none', userSelect: 'none', cursor: 'grab',
+        background: 'radial-gradient(circle at 50% 50%, rgba(30,41,59,0.82), rgba(15,23,38,0.92))',
+        border: '1.5px solid rgba(148,163,184,0.32)',
+        boxShadow: 'inset 0 0 18px rgba(0,0,0,0.55), 0 8px 24px rgba(0,0,0,0.45)'
+      });
+      root.innerHTML = `
+        <svg viewBox="0 0 128 128" width="${size}" height="${size}" style="position:absolute;inset:0;pointer-events:none;">
+          <circle cx="64" cy="64" r="44" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="64" y1="14" x2="64" y2="114" stroke="rgba(148,163,184,0.12)" stroke-width="1"/>
+          <line x1="14" y1="64" x2="114" y2="64" stroke="rgba(148,163,184,0.12)" stroke-width="1"/>
+          <polygon points="64,9 59,17 69,17" fill="rgba(56,189,248,0.65)"/>
+          <polygon points="64,119 59,111 69,111" fill="rgba(148,163,184,0.35)"/>
+          <polygon points="9,64 17,59 17,69" fill="rgba(148,163,184,0.35)"/>
+          <polygon points="119,64 111,59 111,69" fill="rgba(148,163,184,0.35)"/>
+        </svg>
+      `;
+
+      const knob = document.createElement('div');
+      Object.assign(knob.style, {
+        position: 'absolute', left: '50%', top: '50%',
+        width: knobSize + 'px', height: knobSize + 'px',
+        marginLeft: (-knobSize * 0.5) + 'px', marginTop: (-knobSize * 0.5) + 'px',
+        borderRadius: '50%',
+        background: 'radial-gradient(circle at 35% 30%, #475569, #1e293b 70%)',
+        border: '1.5px solid rgba(56,189,248,0.75)',
+        boxShadow: '0 4px 14px rgba(0,0,0,0.6), inset 0 1px 2px rgba(255,255,255,0.2)',
+        pointerEvents: 'none',
+        transition: 'transform 0.14s cubic-bezier(0.22, 1, 0.36, 1)'
+      });
+      root.appendChild(knob);
+      container.appendChild(root);
+
+      let activeId = null;
+      const emit = (nx, ny) => {
+        const mag = Math.hypot(nx, ny);
+        if (mag < deadzone) { if (onChange) onChange({ throttle: 0, turn: 0 }); return; }
+        const scaled = (mag - deadzone) / (1 - deadzone);
+        if (onChange) onChange({ throttle: (-ny / mag) * scaled, turn: (nx / mag) * scaled });
+      };
+      const updateFromEvent = (e) => {
+        const rect = root.getBoundingClientRect();
+        let dx = e.clientX - (rect.left + rect.width * 0.5);
+        let dy = e.clientY - (rect.top + rect.height * 0.5);
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxRadius) { dx = (dx / dist) * maxRadius; dy = (dy / dist) * maxRadius; }
+        knob.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+        emit(dx / maxRadius, dy / maxRadius);
+      };
+      const onDown = (e) => {
+        if (activeId !== null) return;
+        activeId = e.pointerId; root.setPointerCapture(activeId);
+        root.style.cursor = 'grabbing'; knob.style.transition = 'none';
+        updateFromEvent(e);
+      };
+      const onMove = (e) => { if (e.pointerId === activeId) updateFromEvent(e); };
+      const onEnd = (e) => {
+        if (e.pointerId !== activeId) return;
+        if (root.hasPointerCapture(activeId)) root.releasePointerCapture(activeId);
+        activeId = null; root.style.cursor = 'grab';
+        knob.style.transition = 'transform 0.14s cubic-bezier(0.22, 1, 0.36, 1)';
+        knob.style.transform = 'translate3d(0px, 0px, 0)';
+        if (onChange) onChange({ throttle: 0, turn: 0 });
+      };
+      root.addEventListener('pointerdown', onDown);
+      root.addEventListener('pointermove', onMove);
+      root.addEventListener('pointerup', onEnd);
+      root.addEventListener('pointercancel', onEnd);
+      return {
+        destroy() {
+          root.removeEventListener('pointerdown', onDown);
+          root.removeEventListener('pointermove', onMove);
+          root.removeEventListener('pointerup', onEnd);
+          root.removeEventListener('pointercancel', onEnd);
+          if (root.parentNode) root.parentNode.removeChild(root);
+        }
+      };
     }
 
     // ═══════════════════════════════════════════════════
@@ -3267,6 +3505,14 @@
         this.orbitControls.enabled = (mode === 'free');
         this.orthoControls.enabled = (mode === 'topdown');
 
+        if (mode === 'free' && typeof robot !== 'undefined' && robot) {
+          const rw = toWorld(robot.x, robot.y);
+          const ry = 0.25 + (robot.z || 0) * SCALE;
+          this.orbitControls.target.set(rw.x, ry, rw.z);
+          this.perspCam.position.set(rw.x + 1.35, ry + 0.72, rw.z + 1.35);
+          this.orbitControls.update();
+        }
+
         const el = document.getElementById('valCam');
         if (el) el.textContent = mode.toUpperCase();
         document.getElementById('robCam').textContent = mode.toUpperCase();
@@ -3329,13 +3575,13 @@
             break;
 
           case 'follow':
-            const behindDist = 4 * this.followZoom;
-            const aboveHeight = 3 * this.followZoom;
-            const targetX = rw.x - Math.sin(robot.theta) * behindDist;
-            const targetZ = rw.z - Math.cos(robot.theta) * behindDist;
+            const behindDist = 2.6 * this.followZoom;
+            const aboveHeight = 1.65 * this.followZoom;
+            const targetX = rw.x - Math.cos(robot.theta) * behindDist;
+            const targetZ = rw.z - Math.sin(robot.theta) * behindDist;
             // Smooth lerp
-            this.perspCam.position.lerp(new THREE.Vector3(targetX, aboveHeight + robot.z * SCALE, targetZ), 0.05);
-            this.perspCam.lookAt(rw.x, 0.5 + robot.z * SCALE, rw.z);
+            this.perspCam.position.lerp(new THREE.Vector3(targetX, aboveHeight + robot.z * SCALE, targetZ), 0.08);
+            this.perspCam.lookAt(rw.x, 0.22 + robot.z * SCALE, rw.z);
             break;
 
           case 'free':
@@ -3371,6 +3617,8 @@
         this.RING = 120;
         this.rmseOdomBuf = new Float32Array(this.RING);
         this.rmseEkfBuf  = new Float32Array(this.RING);
+        this.rmseEkfBuf.fill(-1);
+        this.ekfSamples = 0;
         this.bufPtr      = 0;
         this.filled      = false;
 
@@ -3446,6 +3694,7 @@
         const oldEkf  = this.rmseEkfBuf[this.bufPtr];
         this.sumSqOdom += sqOdom - oldOdom;
         this.sumSqEkf  += (sqEkf >= 0 ? sqEkf : 0) - (oldEkf >= 0 ? oldEkf : 0);
+        this.ekfSamples += Number(sqEkf >= 0) - Number(oldEkf >= 0);
 
         this.rmseOdomBuf[this.bufPtr] = sqOdom;
         this.rmseEkfBuf[this.bufPtr]  = sqEkf >= 0 ? sqEkf : -1;
@@ -3454,8 +3703,8 @@
 
         const windowSize = this.filled ? this.RING : this.bufPtr;
         const rmseOdom = windowSize > 0 ? Math.sqrt(Math.max(0, this.sumSqOdom) / windowSize) : 0;
-        const rmseEkf  = (ekf && ekf.enabled && windowSize > 0)
-          ? Math.sqrt(Math.max(0, this.sumSqEkf) / windowSize)
+        const rmseEkf  = (ekf && ekf.enabled && this.ekfSamples > 0)
+          ? Math.sqrt(Math.max(0, this.sumSqEkf) / this.ekfSamples)
           : -1;
 
         // ── 3. Map entropy (every ENTROPY_INTERVAL frames) ──
@@ -3491,7 +3740,7 @@
         this._lastDomUpdate = nowMs;
 
         // Pose table
-        const fmt1 = v => v.toFixed(1);
+        const fmt1 = v => (v / 100).toFixed(2);
         const fmtDeg = v => (v * 180 / Math.PI).toFixed(1);
         const set = (id, v) => { const el = this._el(id); if (el) el.textContent = v; };
 
@@ -3620,13 +3869,14 @@
         ctx.fillStyle = 'rgba(255,255,255,0.2)';
         ctx.font = '8px monospace';
         ctx.textAlign = 'right';
-        ctx.fillText(MAX_RMSE + 'px', W - 2, 9);
+        ctx.fillText(MAX_RMSE / 100 + 'm', W - 2, 9);
         ctx.fillText('0', W - 2, H - 2);
       }
 
       reset() {
         this.rmseOdomBuf.fill(0);
-        this.rmseEkfBuf.fill(0);
+        this.rmseEkfBuf.fill(-1);
+        this.ekfSamples = 0;
         this.bufPtr = 0; this.filled = false;
         this.sumSqOdom = 0; this.sumSqEkf = 0;
         this.resampleCount = 0;
@@ -3664,12 +3914,85 @@
       cameraCtrl = new CameraController(sceneBuilder);
       robotMesh = new RobotMesh(sceneBuilder.scene);
       believedMesh = new BelievedPoseMesh(sceneBuilder.scene);
+      const _joyMount = document.getElementById('virtual-joystick-mount');
+      const _joyToggle = document.getElementById('btn-toggle-joy');
+      if (_joyMount && _joyToggle && !_joyMount.dataset.bound) {
+        _joyMount.dataset.bound = '1';
+        const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse), (max-width: 900px)').matches;
+        if (isTouch) _joyMount.style.display = 'block';
+        _joyToggle.addEventListener('click', () => {
+          _joyMount.style.display = (_joyMount.style.display === 'none') ? 'block' : 'none';
+        });
+        let _joyActive = false;
+        createVirtualJoystick(_joyMount, ({ throttle, turn }) => {
+          if (Math.abs(throttle) > 0.01 || Math.abs(turn) > 0.01) {
+            _joyActive = true;
+            keys['w'] = throttle > 0.18;
+            keys['s'] = throttle < -0.18;
+            keys['d'] = turn > 0.18;
+            keys['a'] = turn < -0.18;
+          } else if (_joyActive) {
+            _joyActive = false;
+            keys['w'] = false; keys['s'] = false; keys['a'] = false; keys['d'] = false;
+          }
+        });
+      }
+      const _slamCanvasArea = document.getElementById('canvas-area');
+      if (_slamCanvasArea && !_slamCanvasArea.dataset.pbBound) {
+        _slamCanvasArea.dataset.pbBound = '1';
+        window._slamPlaybackBar = createPlaybackBar(_slamCanvasArea, {
+          theme: 'dark',
+          bottomOffset: 14,
+          initialPlaying: running,
+          initialSpeed: 1,
+          initialMuted: true,
+          cameras: [
+            { id: 'topdown', label: 'Top-Down' },
+            { id: 'follow', label: 'Follow AMR' },
+            { id: 'free', label: 'Free Orbit' }
+          ],
+          shortcuts: [
+            { key: 'WASD', action: 'Drive AMR manually' },
+            { key: 'Space', action: 'Launch / Stop simulation' },
+            { key: 'R', action: 'Reset simulation' },
+            { key: 'C', action: 'Cycle camera mode' },
+            { key: '?', action: 'Toggle shortcuts' }
+          ],
+          onPlayToggle: () => { if (typeof window.toggleSimulation === 'function') window.toggleSimulation(); },
+          onSpeedChange: (spd) => {
+            const sl = document.getElementById('slSpeed');
+            if (sl) { sl.value = String(Math.max(1, Math.min(15, Math.round(5 * spd)))); sl.dispatchEvent(new Event('input', { bubbles: true })); }
+          },
+          onReset: () => { if (typeof window.resetSim === 'function') window.resetSim(); },
+          onCameraChange: (id) => { if (typeof window.setCameraMode === 'function') window.setCameraMode(id); },
+          onMuteToggle: (m) => { window._slamAudioMuted = m; _slamSound.setEnabled(!m); if (!m) _slamSound.playJawClick(false); }
+        });
+      }
       obstacleMgr = new ObstacleMeshManager(sceneBuilder.scene);
       lidarViz = new LidarVisualizer3D(sceneBuilder.scene);
       trajectoryLine = new TrajectoryLine(sceneBuilder.scene);
       particleViz = new ParticleViz3D(sceneBuilder.scene);
       frontierMarker = new FrontierMarker3D(sceneBuilder.scene);
-      ekfViz = new EKFCovarianceVisualizer3D(sceneBuilder.scene);
+      try {
+        const points = Array.from({length:96}, (_, i) => {
+          const a = i * Math.PI / 48;
+          return new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
+        });
+        const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points),
+          new THREE.LineBasicMaterial({color:0x00f5ff}));
+        ring.visible = false;
+        sceneBuilder.scene.add(ring);
+        ekfViz = { update(filter) {
+          ring.visible = filter.enabled && filter.showEllipse;
+          if (!ring.visible) return;
+          const e = filter.getCovarianceEllipse2Sigma();
+          ring.position.set(e.x*SCALE, 0.06, e.y*SCALE);
+          ring.rotation.y = -e.angle;
+          ring.scale.set(e.semiMajor*SCALE, 1, e.semiMinor*SCALE);
+        }};
+      } catch {
+        log('3D covariance unavailable. See minimap.', 'warn');
+      }
 
       // Minimap
       minimapCanvas = document.getElementById('minimapCanvas');
@@ -3989,11 +4312,11 @@
     function updateRobotState() {
       const now = performance.now();
       if (now % 100 < 16) {
-        document.getElementById('robX').textContent = Math.round(robot.x);
-        document.getElementById('robY').textContent = Math.round(robot.y);
-        document.getElementById('robZ').textContent = robot.z.toFixed(1);
+        document.getElementById('robX').textContent = (robot.x / 100).toFixed(2);
+        document.getElementById('robY').textContent = (robot.y / 100).toFixed(2);
+        document.getElementById('robZ').textContent = (robot.z / 100).toFixed(2);
         document.getElementById('robTheta').textContent = (robot.theta * 180 / Math.PI).toFixed(1) + '°';
-        document.getElementById('robSpeed').textContent = Math.abs(robot.forwardSpeed).toFixed(2);
+        document.getElementById('robSpeed').textContent = Math.abs(robot.forwardSpeed * 0.6).toFixed(2);
       }
     }
 
@@ -4227,12 +4550,12 @@
       const mouse = new THREE.Vector2();
       let startX = 0, startY = 0;
 
-      container.addEventListener('mousedown', (e) => {
+      container.addEventListener('pointerdown', (e) => {
         startX = e.clientX;
         startY = e.clientY;
       });
 
-      container.addEventListener('mouseup', (e) => {
+      container.addEventListener('pointerup', (e) => {
         if (!running || !robot) return;
 
         // Check if the user was dragging (e.g. OrbitControls panning/rotating)
@@ -4301,10 +4624,66 @@
     window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
     // ── INIT ──
+    let recording;
+    document.getElementById('replay').onclick = () => {
+      if (!recording) {
+        const room = new Environment(600,400);
+        room.loadPreset('open');
+        const sensor = new Lidar();
+        sensor.setParameters(90,0);
+        recording = Array.from({length:180}, (_,i) => {
+          const x = 150 + (i+1)*300/180;
+          return {x, hits:sensor.scan({x,y:200,theta:0},room)};
+        });
+      }
+      const step = 300/180 * (1 + Number(document.getElementById('bias').value)/100);
+      const filter = new EKFEstimator();
+      filter.enabled = true;
+      filter.init(150,200);
+      {
+        const initRoom = new Environment(600,400); initRoom.loadPreset('open');
+        const initSensor = new Lidar(); initSensor.setParameters(90,0);
+        filter.update(initSensor.scan({x:150,y:200,theta:0},initRoom), null);
+      }
+      const odom = [], fused = [];
+      recording.forEach(({x,hits},i) => {
+        filter.predict(step,0);
+        filter.update(hits);
+        odom.push(Math.abs(150+(i+1)*step-x)/100);
+        fused.push(Math.hypot(filter.state[0]-x,filter.state[1]-200)/100);
+      });
+      const ctx = document.getElementById('errors').getContext('2d');
+      const peak = Math.max(0.01,...odom,...fused);
+      ctx.clearRect(0,0,240,90);
+      for (const [values,color] of [[odom,'#ffd166'],[fused,'#00f5ff']]) {
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        values.forEach((v,i)=>ctx.lineTo(i*239/179,88-86*v/peak));
+        ctx.stroke();
+      }
+      const rms = values => Math.sqrt(values.reduce((a,v)=>a+v*v,0)/values.length).toFixed(4);
+      document.getElementById('replay-result').textContent =
+        `Error 0–${peak.toFixed(3)} m · 0–3 s. RMSE in metres · gold odometry ${rms(odom)} · cyan EKF ${rms(fused)}. Both use identical motion. EKF adds noise-free simulated wall scans.`;
+    };
+
     function startApp() {
       if (!sceneBuilder) initThreeJS();
       if (!environment) initSim();
       setupClickHandler();
+      document.querySelectorAll('.map-btn').forEach(b => b.disabled = false);
+      const main = document.getElementById('main');
+      function showPanel(side) {
+        main.dataset.panel = side;
+        document.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.side === side)));
+      }
+      document.querySelectorAll('[data-side]').forEach(b => b.onclick = () =>
+        showPanel(main.dataset.panel === b.dataset.side ? '' : b.dataset.side));
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') showPanel(''); });
+      document.getElementById('btnStartStop').addEventListener('click', () => showPanel(''));
+      document.querySelectorAll('input[id]').forEach(input => {
+        if (!input.labels?.length && !input.hasAttribute('aria-label'))
+          input.setAttribute('aria-label', input.id.replace(/^chk/, 'Show').replace(/([A-Z])/g,' $1').trim());
+      });
 
       // Start render loop (always running for scene display)
       if (sceneBuilder && sceneBuilder.renderer) {
