@@ -25,19 +25,19 @@ try {
             })));
             await page.goto(new URL('/'+engine+'.html',base).href,{waitUntil:'domcontentloaded'});
             if(engine==='slam'){
-                await page.click('[data-side=left]');
-                await page.click('#map-maze');
-                await page.click('#btnStartStop');
-                await page.waitForFunction(()=>document.querySelector('#statTime').textContent!=='0:00');
-                await page.click('#btnStartStop');
-                await page.click('button[onclick="resetSim()"]');
-                await page.click('[data-side=left]');
-                await page.click('#map-open');
-                await page.click('#btnStartStop');
-                const box = await page.locator('#canvas-container').boundingBox();
-                assert.ok(box.width>=385 && box.height>300);
-                await page.mouse.click(box.x+box.width*0.6,box.y+box.height/2);
-                await page.waitForFunction(()=>document.querySelector('#log-panel').textContent.includes('Waypoint reached'),null,{timeout:60000});
+                await page.waitForFunction(()=>Boolean(window._slamStudio),{timeout:20000});
+                await page.click('#btn-toggle-left');
+                await page.selectOption('#preset-select','maze');
+                await page.click('#replay');
+                await page.waitForFunction(()=>document.querySelector('#replay-result')?.textContent.includes('0.0113 m'));
+                const replayText = await page.locator('#replay-result').textContent();
+                console.log('slam replay:', replayText?.replace(/\s+/g,' ').trim());
+                await page.selectOption('#preset-select','open');
+                await page.click('#btn-toggle-left');
+                const box = await page.locator('#canvas-area').boundingBox();
+                assert.ok(box && box.width>=385 && box.height>300);
+                const cov = await page.locator('#st-cov').textContent();
+                assert.ok(cov && cov.includes('%'));
             } else if(engine==='nexus'){
                 await page.waitForFunction(()=>Boolean(window._nexusDemo));
                 await page.click('[data-open-tab="tab-btn-kine"]');

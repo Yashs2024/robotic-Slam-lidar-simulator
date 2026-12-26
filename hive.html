@@ -1301,6 +1301,270 @@
         }
         .cmp-robot-chip-stat .v { color: var(--white); font-weight: 600; }
     </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" />
+    <link rel="stylesheet" href="./src/sim-studio.css" />
+    <style id="hive-cockpit-cleanup">
+        /* HIVE Mission Cockpit — 4-Bug Visual Cleanup (1280px–1440px) */
+
+        /* 1. Right Panel Tab Bar: crisp 3-col grid, zero right-edge clipping */
+        #right-panel .tab-strip {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 4px !important;
+            padding: 6px 8px !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
+            overflow: hidden !important;
+        }
+        #right-panel .tab-strip .tab {
+            min-width: 0 !important;
+            width: 100% !important;
+            padding: 6px 2px !important;
+            font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+            font-size: 10px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.02em !important;
+            text-align: center !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            border-radius: 5px !important;
+            border: 1px solid transparent !important;
+            color: #8392a6 !important;
+            background: transparent !important;
+        }
+        #right-panel .tab-strip .tab:hover {
+            color: #e2e8f0 !important;
+            background: rgba(148, 163, 184, 0.08) !important;
+        }
+        #right-panel .tab-strip .tab.active {
+            color: #ecfdf5 !important;
+            background: rgba(16, 185, 129, 0.14) !important;
+            border-color: rgba(16, 185, 129, 0.5) !important;
+        }
+
+        /* 2. Bottom-Left .kpi-mini-grid: crisp 3x2 grid, zero collision */
+        .kpi-mini-grid {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            grid-auto-rows: minmax(50px, auto) !important;
+            gap: 6px !important;
+            padding: 8px !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+        }
+        .kpi-mini-grid .kpi-tile {
+            min-width: 0 !important;
+            max-width: 100% !important;
+            padding: 7px 6px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            justify-content: center !important;
+            gap: 3px !important;
+            background: #111824 !important;
+            border: 1px solid rgba(148, 163, 184, 0.16) !important;
+            border-radius: 6px !important;
+            box-shadow: none !important;
+            text-align: left !important;
+            overflow: hidden !important;
+        }
+        .kpi-mini-grid .kpi-tile .val {
+            display: block !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            line-height: 1.15 !important;
+            color: #f1f5f9 !important;
+            font-variant-numeric: tabular-nums !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+        #ts-deadlocks {
+            color: #34d399 !important;
+        }
+        .kpi-mini-grid .kpi-tile .lbl {
+            display: block !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+            font-size: 9.5px !important;
+            font-weight: 500 !important;
+            line-height: 1.1 !important;
+            letter-spacing: 0.03em !important;
+            color: #8392a6 !important;
+            text-transform: uppercase !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+
+        /* 3. De-cluttered #topbar (duplicate transport DOM nodes stay alive) */
+        #topbar {
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+            padding: 0 12px !important;
+            overflow: hidden !important;
+        }
+        #topbar .hive-dup-hidden {
+            display: none !important;
+        }
+        #topbar .telemetry-capsule {
+            background: transparent !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            gap: 8px !important;
+            min-width: 0 !important;
+            height: auto !important;
+        }
+        #topbar #scenario-select {
+            height: 30px !important;
+            padding: 0 8px !important;
+            font-family: 'Inter', system-ui, sans-serif !important;
+            font-size: 11.5px !important;
+            font-weight: 600 !important;
+            color: #e2e8f0 !important;
+            flex-shrink: 0 !important;
+        }
+        #topbar .hive-kpi-strip {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+            height: 30px !important;
+            padding: 0 10px !important;
+            background: #111824 !important;
+            border: 1px solid rgba(148, 163, 184, 0.18) !important;
+            border-radius: 6px !important;
+            font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+            font-size: 11px !important;
+            color: #8392a6 !important;
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+        }
+        #topbar .hive-kpi-strip .pill-stat {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 4px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            background: transparent !important;
+            border: 0 !important;
+            font-size: 11px !important;
+            color: #8392a6 !important;
+        }
+        #topbar .hive-kpi-strip .pill-stat + .pill-stat::before {
+            content: '·';
+            margin-right: 6px;
+            color: rgba(148, 163, 184, 0.35);
+        }
+        #stat-active,
+        #stat-done,
+        #stat-battery,
+        #stat-uptime {
+            color: #f1f5f9 !important;
+            font-weight: 600 !important;
+            font-variant-numeric: tabular-nums !important;
+        }
+        #topbar .action-cluster {
+            gap: 6px !important;
+            flex-shrink: 0 !important;
+        }
+        #quad-cam-toggle-btn,
+        #strat-compare-btn,
+        #topbar .action-cluster > button {
+            height: 30px !important;
+            padding: 0 10px !important;
+            font-size: 11.5px !important;
+            flex-shrink: 0 !important;
+        }
+        #strat-compare-btn {
+            border-color: rgba(245, 158, 11, 0.45) !important;
+            color: #fbbf24 !important;
+            background: rgba(245, 158, 11, 0.08) !important;
+        }
+        #strat-compare-btn:hover {
+            background: rgba(245, 158, 11, 0.16) !important;
+            border-color: #f59e0b !important;
+            color: #fef3c7 !important;
+        }
+
+        /* 4. Calm Matte Fleet Status Cards (R-01 ATLAS .. R-04 ECHO) */
+        #robot-cards .robot-card {
+            position: relative !important;
+            background: #111824 !important;
+            border: 1px solid rgba(148, 163, 184, 0.14) !important;
+            border-left: 3px solid var(--bot-accent, #38bdf8) !important;
+            border-radius: 7px !important;
+            box-shadow: none !important;
+            padding: 10px 11px !important;
+            color: #e2e8f0 !important;
+            transition: border-color 0.14s ease, background-color 0.14s ease !important;
+        }
+        #robot-cards .robot-card:hover {
+            background: #151e2e !important;
+            border-color: rgba(148, 163, 184, 0.26) !important;
+            border-left-color: var(--bot-accent, #38bdf8) !important;
+        }
+        #robot-cards .robot-card.selected {
+            background: #162235 !important;
+            border-color: rgba(148, 163, 184, 0.34) !important;
+            border-left-color: var(--bot-accent, #38bdf8) !important;
+            box-shadow: none !important;
+        }
+        #robot-cards .robot-card-name {
+            font-family: 'Space Grotesk', 'Inter', sans-serif !important;
+            font-size: 12.5px !important;
+            font-weight: 600 !important;
+            color: #f1f5f9 !important;
+            letter-spacing: 0.01em !important;
+            text-shadow: none !important;
+        }
+        #robot-cards .robot-state-pill {
+            font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+            font-size: 9px !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.04em !important;
+            border: 1px solid rgba(148, 163, 184, 0.18) !important;
+            background: rgba(15, 23, 42, 0.65) !important;
+        }
+        #robot-cards .battery-bar,
+        #robot-cards .battery-fill {
+            box-shadow: none !important;
+            filter: none !important;
+        }
+        #robot-cards .battery-pct {
+            font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            color: #e2e8f0 !important;
+            width: 34px !important;
+            font-variant-numeric: tabular-nums !important;
+        }
+        #robot-cards .robot-meta-row {
+            font-family: 'Inter', system-ui, sans-serif !important;
+            font-size: 11px !important;
+            font-weight: 500 !important;
+            color: #94a3b8 !important;
+            letter-spacing: 0.01em !important;
+            margin-top: 4px !important;
+        }
+        #robot-cards .robot-meta-row .val {
+            font-family: 'JetBrains Mono', ui-monospace, monospace !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            color: #e2e8f0 !important;
+            font-variant-numeric: tabular-nums !important;
+            text-shadow: none !important;
+        }
+    </style>
 </head>
 <body>
     <!-- Loading Overlay -->
@@ -1338,16 +1602,18 @@
                 <option value="assembly">🔧 CONVEYOR ASSEMBLY</option>
                 <option value="mapping">🗺 MAPPING EXPLORATION</option>
             </select>
-            <div class="pill-stat">BUSY: <span class="val cyan" id="stat-active">0 / 4</span></div>
-            <div class="pill-stat">DONE: <span class="val green" id="stat-done">0</span></div>
-            <div class="pill-stat">BATT: <span class="val" id="stat-battery">100%</span></div>
-            <div class="pill-stat">YIELDS: <span class="val amber" id="stat-yields">0</span></div>
-            <div class="pill-stat">TIME: <span class="val" id="stat-uptime">00:00</span></div>
+            <div class="hive-kpi-strip">
+                <div class="pill-stat">BUSY <span class="val" id="stat-active">0 / 4</span></div>
+                <div class="pill-stat">DONE <span class="val" id="stat-done">0</span></div>
+                <div class="pill-stat">BATT <span class="val" id="stat-battery">100%</span></div>
+                <div class="pill-stat">TIME <span class="val" id="stat-uptime">00:00</span></div>
+            </div>
+            <div class="pill-stat hive-dup-hidden">YIELDS: <span class="val amber" id="stat-yields">0</span></div>
         </div>
 
         <!-- Action Cluster -->
         <div class="action-cluster">
-            <select id="cam-select" title="Switch 3D Viewport Camera">
+            <select id="cam-select" class="hive-dup-hidden" title="Switch 3D Viewport Camera">
                 <option value="chase" selected>🎥 CHASE CAM (3RD)</option>
                 <option value="sensor">👁 SENSOR EYE (1ST)</option>
                 <option value="free">🌐 FREE ORBIT</option>
@@ -1356,44 +1622,23 @@
 
             <button class="btn-primary" id="quad-cam-toggle-btn" style="white-space:nowrap;flex-shrink:0;" onclick="toggleQuadCamPanel()">⊞ 4-CAM GRID</button>
 
-            <select id="speed-select" style="width:68px;">
+            <select id="speed-select" class="hive-dup-hidden" style="width:68px;">
                 <option value="2">0.5×</option>
                 <option value="1" selected>1.0×</option>
                 <option value="0.5">2.0×</option>
                 <option value="0.25">4.0×</option>
             </select>
 
-            <button id="pause-btn" class="btn-primary" style="width:32px;justify-content:center;" title="Pause / Resume">⏸</button>
-            <button id="reset-btn" style="width:32px;justify-content:center;" title="Reset Simulation">↺</button>
+            <button id="pause-btn" class="btn-primary hive-dup-hidden" style="width:32px;justify-content:center;" title="Pause / Resume">⏸</button>
+            <button id="reset-btn" class="hive-dup-hidden" style="width:32px;justify-content:center;" title="Reset Simulation">↺</button>
             <button onclick="togglePipPanel()" title="Toggle Sensor PiP">📡 PIP</button>
-            <button class="btn-primary" id="strat-compare-btn" onclick="openStrategyComparisonModal()" style="border-color:var(--amber);color:var(--amber);padding:4px 8px;font-size:10px;" title="Task Allocation Strategy Comparison Scorecard">⚖ STRATEGIES</button>
-            <button onclick="openReport()">📊</button>
-            <button onclick="openHelp()">?</button>
+            <button class="btn-primary" id="strat-compare-btn" onclick="openStrategyComparisonModal()" title="Task Allocation Strategy Comparison Scorecard">⚖ STRATEGIES</button>
+            <button onclick="openReport()" title="Session Report">📊</button>
+            <button class="hive-dup-hidden" onclick="openHelp()" title="Help">?</button>
         </div>
     </div>
 
-    <!-- ── WHAT TO TRY FIRST PANEL (HIVE) ── -->
-    <div id="hive-wtf-panel">
-      <div class="wtf-orb"></div>
-      <div class="wtf-header">
-        <div class="wtf-title"><span>🏭</span> What to Try First</div>
-        <div class="wtf-controls">
-          <button class="wtf-btn" id="hive-wtf-toggle" title="Collapse" onclick="const p=document.getElementById('hive-wtf-panel');p.classList.toggle('collapsed');this.textContent=p.classList.contains('collapsed')?'▸':'▾';">▾</button>
-          <button class="wtf-btn" title="Dismiss" onclick="document.getElementById('hive-wtf-panel').style.display='none';">✕</button>
-        </div>
-      </div>
-      <div id="hive-wtf-body">
-        <ol>
-          <li><strong style="color:#F59E0B;">⏸ Pause &amp; Observe</strong> — Hit pause and study the warehouse layout before robots start moving</li>
-          <li><strong style="color:#10B981;">🎥 Switch Camera</strong> — Use the CAM dropdown: try CHASE (3rd-person), SENSOR (1st-person YOLO view), or TOP (macro dispatcher)</li>
-          <li><strong style="color:#60A5FA;">⊞ 4-Cam Grid</strong> — Hit the <strong>4-CAM GRID</strong> button to stream all 4 AMR cameras simultaneously</li>
-          <li><strong style="color:#F59E0B;">🗺 Try Mapping mode</strong> — Switch scenario to "Mapping Exploration" to see robots map an unknown space</li>
-          <li><strong style="color:#10B981;">⚡ Speed it up</strong> — Change the speed multiplier to 4× to watch the full warehouse cycle in seconds</li>
-          <li><strong style="color:#FFD166;">🛑 Safety Zones</strong> — Walk a human near a robot and watch emergency braking + dynamic re-routing kick in</li>
-        </ol>
-        <div class="wtf-tip">💡 Tip: Click any cam-box in the 4-CAM view to lock the main follower camera to that AMR</div>
-      </div>
-    </div>
+    <!-- Collapsible "? Guide" chip mounted via ./src/components/hint-chip.js -->
 
     <!-- ── FLOATING QUAD-CAM FLEET DRAWER ────────────────── -->
     <div id="quad-cam-panel" class="collapsed">
@@ -1515,11 +1760,11 @@
             <div class="task-list" id="task-list"></div>
             <div class="kpi-mini-grid">
                 <div class="kpi-tile"><div class="val" id="ts-completed">0</div><div class="lbl">DONE</div></div>
-                <div class="kpi-tile"><div class="val" id="ts-avgtime">—</div><div class="lbl">AVG(s)</div></div>
+                <div class="kpi-tile"><div class="val" id="ts-avgtime">—</div><div class="lbl">AVG (s)</div></div>
                 <div class="kpi-tile"><div class="val" id="ts-queued">0</div><div class="lbl">QUEUE</div></div>
                 <div class="kpi-tile"><div class="val" id="ts-collisions">0</div><div class="lbl">AVOIDS</div></div>
-                <div class="kpi-tile"><div class="val" id="ts-deadlocks" style="color:var(--green);">0</div><div class="lbl">RESOLVED</div></div>
-                <div class="kpi-tile"><div class="val" id="ts-throughput">0</div><div class="lbl">PER/MIN</div></div>
+                <div class="kpi-tile"><div class="val" id="ts-deadlocks">0</div><div class="lbl">RESOLVED</div></div>
+                <div class="kpi-tile"><div class="val" id="ts-throughput">0</div><div class="lbl">RATE/MIN</div></div>
             </div>
         </div>
 
@@ -1587,9 +1832,9 @@
                 <div></div>
             </div>
             <div class="tab-strip">
-                <div class="tab active" id="tab-status" onclick="switchRightTab('status')">STATUS</div>
-                <div class="tab" id="tab-analytics" onclick="switchRightTab('analytics')">ANALYTICS</div>
-                <div class="tab" id="tab-compare" onclick="switchRightTab('compare')">STRATEGIES</div>
+                <div class="tab active" id="tab-status" title="Fleet Status" onclick="switchRightTab('status')">STATUS</div>
+                <div class="tab" id="tab-analytics" title="Analytics & Telemetry" onclick="switchRightTab('analytics')">CHARTS</div>
+                <div class="tab" id="tab-compare" title="Dispatch Strategies" onclick="switchRightTab('compare')">POLICY</div>
             </div>
             <div id="robot-cards"></div>
             <div id="analytics-tab">
@@ -1796,6 +2041,12 @@
     import {auctionBid, pickRobot, prioritize, trial} from './src/dispatch.js';
     import { createDispatchChart } from './src/components/dispatch-chart.js';
     import { createPlaybackBar } from './src/components/playback-bar.js';
+    import { mountHintChip } from './src/components/hint-chip.js';
+    import { createDiagnosticsDrawer } from './src/components/diagnostics-drawer.js';
+    import { parseExperimentParams, mountShareAndRecordControls } from './src/components/experiment-link.js';
+    import { buildWarehouseShell } from './src/hive/warehouse-shell.js';
+    import { createLabelProjector } from './src/hive/label-projector.js';
+    import { createAuctionBreakdown } from './src/hive/auction-breakdown.js';
     import { SoundManager } from './src/SoundManager.js';
     const _hiveSound = new SoundManager({ volume: 0.45 });
     window._hiveSound = _hiveSound;
@@ -1959,7 +2210,7 @@
         renderer.setSize(width, height);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.shadowMap.type = THREE.PCFShadowMap;
 
         // OrbitControls
         orbitControls = new OrbitControls(mainCamera, renderer.domElement);
@@ -2040,22 +2291,13 @@
         floorMesh.receiveShadow = true;
         scene.add(floorMesh);
 
-        // Outer Warehouse Boundary Walls
-        const wallMat = new THREE.MeshStandardMaterial({ color: 0x0E131E, roughness: 0.85 });
-        const wallH = 7.5;
-        const wallLen = GRID * TILE_SIZE + 8;
-
-        const wN = new THREE.Mesh(new THREE.BoxGeometry(wallLen, wallH, 1), wallMat);
-        wN.position.set(0, wallH / 2, -wallLen / 2); scene.add(wN);
-
-        const wS = new THREE.Mesh(new THREE.BoxGeometry(wallLen, wallH, 1), wallMat);
-        wS.position.set(0, wallH / 2, wallLen / 2); scene.add(wS);
-
-        const wW = new THREE.Mesh(new THREE.BoxGeometry(1, wallH, wallLen), wallMat);
-        wW.position.set(-wallLen / 2, wallH / 2, 0); scene.add(wW);
-
-        const wE = new THREE.Mesh(new THREE.BoxGeometry(1, wallH, wallLen), wallMat);
-        wE.position.set(wallLen / 2, wallH / 2, 0); scene.add(wE);
+        // Industrial fulfillment hall shell (corrugated steel, I-beams, DOCK 01-04, chevrons, LED trusses)
+        buildWarehouseShell({
+            scene,
+            gridSize: GRID,
+            tileSize: TILE_SIZE,
+            margin: 4
+        });
 
         // High-Bay Industrial Pallet Racks (Aisles A-H)
         buildRackingSystem();
@@ -3507,6 +3749,16 @@
                 selectedRobot.pathIdx = 0;
                 const strat = this.strategies[this.currentStrategy];
                 addLog(`${selectedRobot.shortName} dispatched → ${task.name.split(' ')[0]} [#${task.id}] [${strat.shortName}]`, 'blue');
+                if (typeof _auctionBreakdown !== 'undefined' && _auctionBreakdown) {
+                    _auctionBreakdown.update({
+                        task,
+                        robots,
+                        winnerId: this.currentStrategy === 'auction' ? selectedRobot.id : null
+                    });
+                }
+                if (typeof _pushHiveAuctionDiagnostics === 'function') {
+                    _pushHiveAuctionDiagnostics(task, robots, this.currentStrategy === 'auction' ? selectedRobot : null, this.currentStrategy);
+                }
                 updateTaskUI();
             }
         }
@@ -3871,9 +4123,115 @@
         }
     }
 
-    // ── YOLO-STYLE AI VISION HUD ──────────────────────────
+    // ── YOLO-STYLE AI VISION HUD & SAFE WORKER LABELS ─────
+    const _yoloOverlayEl = document.getElementById('yolo-hud-overlay');
+    const _labelProjector = createLabelProjector(
+        _yoloOverlayEl ? (_yoloOverlayEl.parentElement || document.body) : document.body,
+        {
+            margin: 12,
+            nearFade: 42,
+            farCutoff: 80,
+            avoidSelectors: ['#topbar', '#left-panel', '#right-panel', '.spb-anchor', '#bottom-bar', '#telemetry-bar']
+        }
+    );
+    const _compareTabEl = document.getElementById('compare-tab');
+    const _auctionBreakdown = _compareTabEl
+        ? createAuctionBreakdown(_compareTabEl, { auctionBid })
+        : null;
+
+    const _hiveCanvasHost = document.getElementById('canvas-area') || document.body;
+    const _hiveDiag = createDiagnosticsDrawer(_hiveCanvasHost, {
+        title: 'Auction Bid Math',
+        position: 'bottom-right',
+        offset: { x: 14, y: 62 },
+        collapsed: true,
+        hotkey: 'i',
+        sections: [
+            {
+                id: 'totals',
+                type: 'bars',
+                label: 'Total Bid Score (R-01..R-04)',
+                caption: 'live auctionBid()',
+                items: [
+                    { key: 'r0', label: 'R-01', max: 100, color: '#38bdf8', precision: 2 },
+                    { key: 'r1', label: 'R-02', max: 100, color: '#10b981', precision: 2 },
+                    { key: 'r2', label: 'R-03', max: 100, color: '#f59e0b', precision: 2 },
+                    { key: 'r3', label: 'R-04', max: 100, color: '#a78bfa', precision: 2 }
+                ]
+            },
+            {
+                id: 'terms',
+                type: 'matrix',
+                label: 'Per-Term Decomposition',
+                caption: 'Dist · Batt · Load · Urg',
+                rows: 4,
+                cols: 4,
+                rowLabels: ['R-01', 'R-02', 'R-03', 'R-04'],
+                colLabels: ['Dist', 'Batt', 'Load', 'Urg'],
+                precision: 1,
+                signed: true
+            },
+            {
+                id: 'summary',
+                type: 'kv',
+                label: 'Latest Dispatch',
+                items: [
+                    { key: 'task',   label: 'Task' },
+                    { key: 'winner', label: 'Winner' },
+                    { key: 'margin', label: 'Margin', precision: 2 },
+                    { key: 'policy', label: 'Policy' }
+                ]
+            }
+        ]
+    });
+    window._hiveDiag = _hiveDiag;
+
+    function _pushHiveAuctionDiagnostics(task, allRobots, winnerRobot, activePolicy) {
+        if (!task || !Array.isArray(allRobots) || allRobots.length === 0) return;
+        const slice = allRobots.slice(0, 4);
+        const totalsObj = {};
+        const termMatrix = [];
+        const rowLabels = [];
+        const rawTotals = [];
+
+        for (let i = 0; i < slice.length; i++) {
+            const r = slice[i];
+            const total = Number(auctionBid(task, r) ?? 0);
+            const rx = Number(r.gx ?? r.x ?? 0);
+            const ry = Number(r.gy ?? r.y ?? 0);
+            const dist = total - Number(auctionBid({ ...task, pickX: rx, pickY: ry }, r) ?? total);
+            const batt = total - Number(auctionBid(task, { ...r, battery: 100 }) ?? total);
+            const load = total - Number(auctionBid(task, { ...r, tasksCompleted: 0 }) ?? total);
+            const urg  = total - Number(auctionBid({ ...task, priority: 'normal' }, r) ?? total);
+            const label = String(r.shortName ?? r.id ?? `R-0${i + 1}`);
+            rowLabels.push(label);
+            termMatrix.push([dist, batt, load, urg]);
+            rawTotals.push({ i, label, total });
+        }
+
+        const maxTotal = Math.max(1, ...rawTotals.map((x) => Math.abs(x.total))) * 1.15;
+        const sorted = rawTotals.map((x) => x).sort((a, b) => a.total - b.total);
+        const winLabel = winnerRobot ? String(winnerRobot.shortName ?? winnerRobot.id) : sorted[0]?.label;
+        const margin = sorted.length >= 2 ? Math.abs(sorted[1].total - sorted[0].total) : 0;
+
+        rawTotals.forEach(({ i, label, total }) => {
+            totalsObj[`r${i}`] = { label, value: total, max: maxTotal, status: label === winLabel ? 'ok' : null };
+        });
+
+        _hiveDiag.update({
+            totals: totalsObj,
+            terms: { values: termMatrix, rowLabels },
+            summary: {
+                task: { value: `#${String(task.id ?? 'ORD')}`, status: 'sky' },
+                winner: { value: winLabel || '—', status: 'ok' },
+                margin: { value: margin },
+                policy: { value: String(activePolicy || 'AUCTION').toUpperCase() }
+            }
+        });
+    }
+
     function updateYoloHUD() {
-        const overlay = document.getElementById('yolo-hud-overlay');
+        const overlay = _yoloOverlayEl;
         overlay.innerHTML = '';
 
         const activeCam = (cameraMode === 'sensor') ? robots[selectedRobotId].meshObj.onboardCam : mainCamera;
@@ -3911,19 +4269,18 @@
         }
 
         if (workersEnabled) {
-            workers.forEach(w => {
-                const p = toScreen(new THREE.Vector3(w.x, 1.2, w.z));
-                if (p && p.x > 0 && p.x < width && p.y > 0 && p.y < height) {
-                    const box = document.createElement('div');
-                    box.className = 'yolo-box worker';
-                    box.style.left = `${p.x - 22}px`;
-                    box.style.top = `${p.y - 30}px`;
-                    box.style.width = `44px`;
-                    box.style.height = `60px`;
-                    box.setAttribute('data-label', `WORKER: ${w.name.split(' ')[0]} [CAUTION]`);
-                    overlay.appendChild(box);
-                }
+            workers.forEach((w, idx) => {
+                _labelProjector.upsert(`worker-${idx}`, {
+                    text: `WORKER · ${w.name.split(' ')[0].toUpperCase()}`,
+                    subtext: 'CAUTION',
+                    variant: 'caution',
+                    worldPos: { x: w.x, y: 0, z: w.z },
+                    yOffset: 2.05
+                });
             });
+            _labelProjector.update(activeCam);
+        } else {
+            _labelProjector.clear();
         }
     }
 
@@ -4011,6 +4368,60 @@
             updateUI(); updateTaskUI();
         });
 
+        const _hiveCanvasArea = document.getElementById('canvas-area');
+        if (_hiveCanvasArea) {
+            window._hiveHint = mountHintChip({
+                storageKey: 'vectrasim_hive_guide_v1',
+                title: 'HIVE Fleet Quick Start',
+                kicker: 'Multi-Agent Dispatch',
+                accent: '#10b981',
+                position: 'top-right',
+                container: _hiveCanvasArea,
+                offset: { x: 14, y: 12 },
+                steps: [
+                    { title: 'Start & Speed Up', text: 'Use the bottom transport bar to pause, resume, or run at 2× speed.' },
+                    { title: 'Dispatch Urgent Orders', text: 'Press Space or click URGENT to inject priority SKU orders into the fleet.' },
+                    { title: 'Benchmark Strategies', text: 'Click COMPARE or STRATEGIES to test Nearest, Battery, Priority, and Auction on Seed 42.' },
+                    { title: 'Inspect Safety Yielding', text: 'Watch chassis LED strips and workers trigger right-of-way braking in corridors.' },
+                    { title: 'Multi-Camera Views', text: 'Toggle 4-CAM GRID or switch between Chase, Sensor Eye, Free Orbit, and Overhead.' }
+                ],
+                tip: 'Low-battery AMRs route automatically to CHG-01..CHG-04 inductive charging pads.'
+            });
+
+            const _hiveUrlParams = parseExperimentParams(window.location.search);
+            let _activeOrdersMode = _hiveUrlParams.orders || 'normal';
+
+            if (_hiveUrlParams.strategy && typeof window.setAllocationStrategy === 'function') {
+                window.setAllocationStrategy(_hiveUrlParams.strategy);
+            }
+            if (_hiveUrlParams.orders === 'urgent' && typeof window.addUrgentTask === 'function') {
+                window.addUrgentTask();
+            }
+            if (_hiveUrlParams.cam && ['chase', 'sensor', 'free', 'top'].includes(_hiveUrlParams.cam)) {
+                setCameraMode(_hiveUrlParams.cam);
+            }
+
+            const _hiveShareSlot = document.createElement('div');
+            _hiveShareSlot.style.cssText = 'position:absolute;top:12px;right:104px;z-index:36;';
+            _hiveCanvasArea.appendChild(_hiveShareSlot);
+            mountShareAndRecordControls(_hiveShareSlot, {
+                filePrefix: 'vectrasim-hive',
+                defaults: { strategy: 'nearest', orders: 'normal', cam: 'chase', speed: 1 },
+                getCanvas: () => renderer.domElement,
+                getParams: () => ({
+                    strategy: hiveAllocator ? hiveAllocator.currentStrategy : (_hiveUrlParams.strategy || 'nearest'),
+                    orders: _activeOrdersMode,
+                    cam: cameraMode,
+                    speed: speedMult
+                })
+            });
+            document.addEventListener('click', (ev) => {
+                if (ev.target.closest?.('button')?.textContent?.toUpperCase().includes('URGENT')) {
+                    _activeOrdersMode = 'urgent';
+                }
+            });
+        }
+
         window._hivePlaybackBar = createPlaybackBar(document.body, {
             theme: 'dark',
             enableKeyboard: false, // Preserve HIVE Space = urgent order shortcut
@@ -4047,6 +4458,13 @@
             },
             onMuteToggle: (m) => { window._hiveAudioMuted = m; _hiveSound.setEnabled(!m); if (!m) _hiveSound.playJawClick(false); }
         });
+        {
+            const _spdParam = parseExperimentParams(window.location.search).speed;
+            if (_spdParam) {
+                speedMult = _spdParam;
+                window._hivePlaybackBar.setSpeed(_spdParam);
+            }
+        }
 
         window.addEventListener('keydown', e => {
             if (e.key === '1') selectRobot(0);
@@ -4296,7 +4714,11 @@
         document.getElementById('ts-queued').textContent = taskQueue.filter(t => t.status === 'queued').length;
         document.getElementById('ts-collisions').textContent = collisionCount;
         if (hiveAllocator) {
-            document.getElementById('ts-throughput').textContent = hiveAllocator.getLiveThroughputText();
+            const tpEl = document.getElementById('ts-throughput');
+            const rawTp = hiveAllocator.getLiveThroughputText();
+            const matchTp = String(rawTp).match(/-?\d+(?:\.\d+)?/);
+            tpEl.textContent = matchTp ? matchTp[0] : '0';
+            tpEl.title = rawTp;
         }
 
         // Update analytics charts if visible
@@ -4350,24 +4772,27 @@
     }
 
     function renderRobotCards() {
+        const ROBOT_ACCENTS = ['#38bdf8', '#10b981', '#f59e0b', '#a78bfa'];
         const wrap = document.getElementById('robot-cards');
         wrap.innerHTML = '';
         robots.forEach(r => {
+            const accent = ROBOT_ACCENTS[r.id % ROBOT_ACCENTS.length];
             const card = document.createElement('div');
             card.className = `robot-card ${r.id === selectedRobotId ? 'selected' : ''}`;
             card.id = `rcard-${r.id}`;
+            card.style.setProperty('--bot-accent', accent);
             card.onclick = () => selectRobot(r.id);
             card.innerHTML = `
                 <div class="robot-card-top">
-                    <div class="robot-card-name" style="color:${r.hex};"><span class="dot" style="background:${r.hex};"></span>${r.name}</div>
-                    <span class="robot-state-pill" id="rst-${r.id}" style="color:${r.hex};background:rgba(255,255,255,0.06);">${r.state}</span>
+                    <div class="robot-card-name"><span class="dot" style="background:${accent};"></span>${r.name}</div>
+                    <span class="robot-state-pill" id="rst-${r.id}" style="color:${accent};">${r.state}</span>
                 </div>
                 <div class="battery-bar-wrap">
-                    <div class="battery-bar"><div class="battery-fill" id="rbf-${r.id}" style="width:${r.battery}%;background:#00FF9D;"></div></div>
+                    <div class="battery-bar"><div class="battery-fill" id="rbf-${r.id}" style="width:${r.battery}%;background:#10b981;"></div></div>
                     <div class="battery-pct" id="rbp-${r.id}">${r.battery.toFixed(0)}%</div>
                 </div>
-                <div class="robot-meta-row"><span>ODOMETER:</span><span class="val" id="rodo-${r.id}">0m</span></div>
-                <div class="robot-meta-row"><span>ORDERS DONE:</span><span class="val">${r.tasksCompleted}</span></div>
+                <div class="robot-meta-row"><span>Odometer</span><span class="val" id="rodo-${r.id}">0m</span></div>
+                <div class="robot-meta-row"><span>Orders</span><span class="val">${r.tasksCompleted}</span></div>
             `;
             wrap.appendChild(card);
         });

@@ -17,6 +17,16 @@ export class EKFEstimator {
     this._stepCount = 0;
     this._pendingCandidates = [];
     this._nextLandmarkId = 1;
+    this.lastDiagnostics = {
+      chi2Gate: this._chi2Gate2D,
+      maxD2: 0,
+      meanD2: 0,
+      acceptedCorners: 0,
+      rejectedCorners: 0,
+      totalAccepted: 0,
+      totalRejected: 0,
+      gateStatus: 'IDLE'
+    };
   }
 
   init(x, y, theta = 0) {
@@ -30,6 +40,16 @@ export class EKFEstimator {
     this._pendingCandidates = [];
     this._stepCount = 0;
     this._nextLandmarkId = 1;
+    this.lastDiagnostics = {
+      chi2Gate: this._chi2Gate2D,
+      maxD2: 0,
+      meanD2: 0,
+      acceptedCorners: 0,
+      rejectedCorners: 0,
+      totalAccepted: 0,
+      totalRejected: 0,
+      gateStatus: 'IDLE'
+    };
   }
 
   predict(forwardSpeed, turnSpeed, dt = 1) {
@@ -80,7 +100,7 @@ export class EKFEstimator {
     return this.state;
   }
 
-  update(scanHits, environment = null) {
+  update(scanHits) {
     if (!this.enabled || !Array.isArray(scanHits) || scanHits.length < 6) {
       return this.state;
     }
@@ -92,6 +112,11 @@ export class EKFEstimator {
     const matchedLandmarkIdx = new Set();
     const unmatchedCorners = [];
     let matchedCount = 0;
+    let scanAccepted = 0;
+    let scanRejected = 0;
+    let scanMaxD2 = 0;
+    let scanD2Sum = 0;
+    let scanD2Count = 0;
 
     for (let i = 0; i < corners.length; i++) {
       const feat = corners[i];
@@ -102,6 +127,7 @@ export class EKFEstimator {
 
       let bestIdx = -1;
       let bestD2 = this._chi2Gate2D;
+      let minCandidateD2 = Infinity;
       let bestPayload = null;
 
       for (let j = 0; j < this.landmarks.length; j++) {
@@ -124,6 +150,9 @@ export class EKFEstimator {
         ];
 
         const evalRes = this._evaluateInnovation2D(H, R, v0, v1);
+        if (evalRes && evalRes.d2 < minCandidateD2) {
+          minCandidateD2 = evalRes.d2;
+        }
         if (evalRes && evalRes.d2 < bestD2) {
           bestD2 = evalRes.d2;
           bestIdx = j;
@@ -142,22 +171,34 @@ export class EKFEstimator {
           bestPayload.v1
         );
         matchedCount += 1;
+        scanAccepted += 1;
+        scanD2Sum += bestD2;
+        scanD2Count += 1;
+        if (bestD2 > scanMaxD2) scanMaxD2 = bestD2;
       } else {
+        if (Number.isFinite(minCandidateD2)) {
+          scanRejected += 1;
+          if (minCandidateD2 > scanMaxD2) scanMaxD2 = minCandidateD2;
+        }
         unmatchedCorners.push(feat);
       }
     }
 
-    // 3. Optional line-to-wall association fallback if < 2 corners matched and walls exist
-    if (matchedCount < 2 && environment) {
-      const envWalls = this._collectEnvironmentWalls(environment);
-      if (envWalls.length > 0 && segments.length > 0) {
-        this._updateFromWallFallback(segments, envWalls);
-      }
-    }
-
-    // 4. Register genuinely new geometric corners into landmark map (post-update pose)
+    // 3. Register genuinely new geometric corners into landmark map (post-update pose)
     this._registerNewLandmarks(unmatchedCorners);
     this._stepCount += 1;
+
+    this.lastDiagnostics.acceptedCorners = scanAccepted;
+    this.lastDiagnostics.rejectedCorners = scanRejected;
+    this.lastDiagnostics.totalAccepted += scanAccepted;
+    this.lastDiagnostics.totalRejected += scanRejected;
+    this.lastDiagnostics.maxD2 = scanMaxD2;
+    this.lastDiagnostics.meanD2 = scanD2Count > 0 ? scanD2Sum / scanD2Count : 0;
+    this.lastDiagnostics.gateStatus = !this.enabled
+      ? 'BYPASSED'
+      : (scanRejected > 0 && scanAccepted === 0
+          ? 'REJECTED'
+          : (scanAccepted > 0 ? 'LOCKED' : 'SEARCHING'));
 
     return this.state;
   }
@@ -655,93 +696,6 @@ export class EKFEstimator {
     }
 
     this._pendingCandidates = nextPending.slice(0, 24);
-  }
-
-  _collectEnvironmentWalls(env) {
-    const raw = Array.isArray(env)
-      ? env
-      : (typeof env.getWalls === 'function'
-        ? env.getWalls()
-        : (Array.isArray(env.walls) ? env.walls : (Array.isArray(env.segments) ? env.segments : [])));
-    const walls = [];
-    for (let i = 0; i < raw.length; i++) {
-      const w = raw[i];
-      if (!w) continue;
-      if (Number.isFinite(w.x1) && Number.isFinite(w.y1) && Number.isFinite(w.x2) && Number.isFinite(w.y2)) {
-        walls.push({ x1: w.x1, y1: w.y1, x2: w.x2, y2: w.y2 });
-      } else if (w.start && w.end && Number.isFinite(w.start.x) && Number.isFinite(w.end.x)) {
-        walls.push({ x1: w.start.x, y1: w.start.y, x2: w.end.x, y2: w.end.y });
-      } else if (w.a && w.b && Number.isFinite(w.a.x) && Number.isFinite(w.b.x)) {
-        walls.push({ x1: w.a.x, y1: w.a.y, x2: w.b.x, y2: w.b.y });
-      }
-    }
-    return walls;
-  }
-
-  _updateFromWallFallback(segments, walls) {
-    const R = [
-      [3.0 * 3.0, 0],
-      [0, 0.025 * 0.025]
-    ];
-
-    for (let i = 0; i < segments.length; i++) {
-      const seg = segments[i];
-      if (seg.length < 35 || seg.count < 4) continue;
-
-      const [x, y, theta] = this.state;
-      const c = Math.cos(theta);
-      const s = Math.sin(theta);
-      const midWx = x + seg.mid.x * c - seg.mid.y * s;
-      const midWy = y + seg.mid.x * s + seg.mid.y * c;
-
-      let bestD2 = this._chi2Gate2D;
-      let bestPayload = null;
-
-      for (let j = 0; j < walls.length; j++) {
-        const w = walls[j];
-        const wdx = w.x2 - w.x1;
-        const wdy = w.y2 - w.y1;
-        const wLen = Math.hypot(wdx, wdy);
-        if (wLen < 1e-4) continue;
-
-        const proj = ((midWx - w.x1) * wdx + (midWy - w.y1) * wdy) / (wLen * wLen);
-        if (proj < -0.1 || proj > 1.1) continue;
-
-        let nx = -wdy / wLen;
-        let ny = wdx / wLen;
-        let rhoHat = (w.x1 - x) * nx + (w.y1 - y) * ny;
-        if (rhoHat < 0) {
-          nx = -nx;
-          ny = -ny;
-          rhoHat = -rhoHat;
-        }
-        const alphaHat = this._wrapAngle(Math.atan2(ny, nx) - theta);
-
-        const v0 = seg.rho - rhoHat;
-        const v1 = this._wrapAngle(seg.alpha - alphaHat);
-
-        const H = [
-          [-nx, -ny, 0],
-          [0, 0, -1]
-        ];
-
-        const evalRes = this._evaluateInnovation2D(H, R, v0, v1);
-        if (evalRes && evalRes.d2 < bestD2) {
-          bestD2 = evalRes.d2;
-          bestPayload = { H, R, v0, v1, Sinv: evalRes.Sinv };
-        }
-      }
-
-      if (bestPayload) {
-        this._applyJosephUpdate2D(
-          bestPayload.H,
-          bestPayload.R,
-          bestPayload.Sinv,
-          bestPayload.v0,
-          bestPayload.v1
-        );
-      }
-    }
   }
 
   // =========================================================================

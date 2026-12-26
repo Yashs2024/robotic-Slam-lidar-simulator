@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SLAM Engine — Autonomous Robotics Simulator | VectraSim Suite</title>
-  <meta name="description" content="Interactive browser-based 3D SLAM simulator with 2D LiDAR raycasting, split-and-merge EKF localization, Bayesian occupancy grids, and A* / Dijkstra planning." />
+  <title>SLAM Studio — Autonomous Robotics Simulator | VectraSim Suite</title>
+  <meta name="description" content="Interactive browser-based SLAM Studio with ground-truth-isolated LiDAR raycasting, pure polar EKF localization, Nav2 inflated costmaps, DWA/Pure Pursuit navigation, and SE(2) loop closure." />
   <link rel="canonical" href="https://vectrasim.vercel.app/src/slam_landing.html" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#f8f9f7" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="VectraSim" />
-  <meta property="og:title" content="SLAM Localization &amp; Mapping Simulator — VectraSim" />
-  <meta property="og:description" content="Compare raw wheel odometry against an EKF using robot-frame polar LiDAR corners, Mahalanobis gating, and Joseph-form covariance updates." />
+  <meta property="og:title" content="SLAM Studio — LiDAR, EKF &amp; Nav2 Simulator | VectraSim" />
+  <meta property="og:description" content="Ground-truth-isolated polar LiDAR, corner-based EKF fusion, Nav2 costmaps, DWA/Pure Pursuit, and SE(2) loop closure in WebGL." />
   <meta property="og:url" content="https://vectrasim.vercel.app/src/slam_landing.html" />
   <meta property="og:image" content="https://vectrasim.vercel.app/sim-slam.png" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="SLAM Localization &amp; Mapping Simulator — VectraSim" />
-  <meta name="twitter:description" content="Live LiDAR raycasting, EKF sensor fusion, Bayesian occupancy mapping, and pathfinding in WebGL." />
+  <meta name="twitter:title" content="SLAM Studio — LiDAR, EKF &amp; Nav2 Simulator | VectraSim" />
+  <meta name="twitter:description" content="Ground-truth-isolated LiDAR raycasting, EKF sensor fusion, Nav2 costmaps, and SE(2) loop closure in WebGL." />
   <meta name="twitter:image" content="https://vectrasim.vercel.app/sim-slam.png" />
 
   <script type="application/ld+json">
@@ -58,24 +58,24 @@
       <div class="wrap hero__grid">
         <div class="hero__copy">
           <p class="kicker">Engine 02 / Autonomous Mobile Robotics</p>
-          <h1 class="hero__title">SLAM Localization, Mapping &amp; Drift Replay</h1>
+          <h1 class="hero__title">SLAM Studio: LiDAR, EKF &amp; Nav2 Workbench</h1>
           <p class="hero__lead">
-            Drive an industrial differential-drive AMR with live LiDAR scans, compare raw biased odometry against split-and-merge corner EKF fusion, and inspect 2σ covariance ellipses in real time.
+            Navigate Corridor Loop on pure robot-frame polar LiDAR scans, compare biased wheel odometry against EKF sensor fusion, inspect live SE(2) TF transforms, and trigger real pose-graph loop closure.
           </p>
           <div class="hero__actions">
-            <a class="btn btn--primary btn-hero-launch" href="../slam.html">Launch SLAM Simulator &#8599;</a>
+            <a class="btn btn--primary btn-hero-launch" href="../slam.html">Launch SLAM Studio &#8599;</a>
             <a class="btn btn--ghost" href="#engineering">Inspect verified metrics</a>
           </div>
           <ul class="hero__chips" aria-label="Runtime specifications">
-            <li>Three.js WebGL</li>
-            <li>EKF &amp; MCL Fusion</li>
+            <li>Ground-Truth Isolated</li>
+            <li>Nav2 Costmap &amp; DWA</li>
             <li>Zero Backend</li>
           </ul>
         </div>
 
         <figure class="media-frame">
           <div class="media-frame__bar">
-            <span>SLAM.HTML // 3D LIDAR &amp; EKF LOCALIZATION</span>
+            <span>SLAM.HTML // CORRIDOR LOOP &amp; EKF STUDIO</span>
             <span>CLIENT-SIDE WEBGL</span>
           </div>
           <div class="media-frame__viewport">
@@ -83,7 +83,7 @@
               <source srcset="../sim-slam.webp" type="image/webp" />
               <img
                 src="../sim-slam.png"
-                alt="SLAM simulator showing the industrial AMR, live LiDAR rays, believed-pose drift ghost, and sensor fusion controls"
+                alt="SLAM Studio running Corridor Loop at 60 FPS with live LiDAR rays, EKF Estimator HUD, drift ghost, SE(2) TF tree, and playback bar"
                 width="1440"
                 height="900"
                 loading="eager"
@@ -92,7 +92,7 @@
             </picture>
           </div>
           <figcaption class="media-frame__cap">
-            Robot-frame polar corner extraction with Mahalanobis innovation gating (d² &lt; 9.21) and Joseph-form covariance updates.
+            Ground-truth-isolated polar corner extraction with Mahalanobis gating (d² &lt; 9.21), Joseph-form covariance updates, and SE(2) loop closure.
           </figcaption>
         </figure>
       </div>
@@ -110,25 +110,25 @@
             <p class="test-card__num">01 / Localization</p>
             <h3 class="test-card__title">EKF Drift Replay</h3>
             <p class="test-card__desc">
-              Replay a deterministic 3.0 m corridor run with configurable encoder bias and watch the corner-based EKF reject raw odometry drift.
+              Replay a deterministic 3.0 m route with +5% encoder bias and watch the corner-based EKF reject raw wheel odometry drift without ground-truth leakage.
             </p>
-            <div class="test-card__spec">Pure robot-frame polar (r, φ)</div>
+            <div class="test-card__spec">Pure polar (r, φ) · Live EKF HUD</div>
           </article>
           <article class="test-card">
             <p class="test-card__num">02 / Mapping</p>
-            <h3 class="test-card__title">Bayesian Occupancy Grid</h3>
+            <h3 class="test-card__title">Nav2 Costmap &amp; Loop Closure</h3>
             <p class="test-card__desc">
-              Build log-odds maps live from 90-ray LiDAR scans, compare estimated vs. believed ghost pose, and visualize 2σ uncertainty ellipses.
+              Build incremental Bayesian log-odds costmaps from 360-ray LiDAR scans, close loops with correlative + Cauchy SE(2) ICP, and export ROS .pgm + .yaml maps.
             </p>
-            <div class="test-card__spec">MCL particle filter · 3D point cloud</div>
+            <div class="test-card__spec">Corridor Loop · ROS export</div>
           </article>
           <article class="test-card">
             <p class="test-card__num">03 / Navigation</p>
-            <h3 class="test-card__title">Pathfinding &amp; Controls</h3>
+            <h3 class="test-card__title">Global &amp; Local Stack</h3>
             <p class="test-card__desc">
-              Plan obstacle-free routes with A* and Dijkstra, click waypoints directly in 3D, or drive manually via keyboard or virtual joystick.
+              Plan with A*, Dijkstra, or Theta*, track using DWA or Pure Pursuit, explore autonomously via Yamauchi frontiers, and observe 4-stage Nav2 recovery.
             </p>
-            <div class="test-card__spec">A* · Dijkstra · Shared playback bar</div>
+            <div class="test-card__spec">Diff / Acker / Omni · Shared bar</div>
           </article>
         </div>
       </div>
@@ -138,13 +138,13 @@
       <div class="wrap">
         <div class="sec-head">
           <p class="kicker">Engineering Verification</p>
-          <h2 class="sec-title">Measured localization replay performance</h2>
-          <p class="sec-lead">Recorded from the 180-step, 3.0 m replay in <code>slam.html</code> and the zero-leakage Node self-test.</p>
+          <h2 class="sec-title">Measured localization &amp; loop-closure performance</h2>
+          <p class="sec-lead">Computed by <code>runReplayBenchmark()</code> in <code>src/slam/MetricsAndExport.js</code> and verified on <code>Corridor Loop</code>.</p>
         </div>
         <div class="metric-box">
           <div class="metric-box__head">
-            <h3 class="metric-box__title">SLAM Replay Benchmark</h3>
-            <p class="metric-box__note">3.0 m route · 5% encoder bias · 90 LiDAR rays · Truth-assisted init</p>
+            <h3 class="metric-box__title">SLAM Studio Replay Benchmark</h3>
+            <p class="metric-box__note">seed 42 · 3.0 m route · +5% encoder bias · Pure polar scans (no ground-truth leakage)</p>
           </div>
           <div class="metric-grid">
             <div class="metric-cell">
@@ -154,13 +154,13 @@
             </div>
             <div class="metric-cell">
               <span class="metric-cell__label">EKF Fused RMSE</span>
-              <span class="metric-cell__value">0.0019 m</span>
-              <span class="metric-cell__sub">−97.8% vs odom (noise-free replay)</span>
+              <span class="metric-cell__value">0.0113 m</span>
+              <span class="metric-cell__sub">−87.0% vs odom (4 corners locked)</span>
             </div>
             <div class="metric-cell">
-              <span class="metric-cell__label">Noisy Self-Test</span>
-              <span class="metric-cell__value">0.0170 m</span>
-              <span class="metric-cell__sub">σ = 1.5 px range noise (−80.4%)</span>
+              <span class="metric-cell__label">Loop Closure Snap</span>
+              <span class="metric-cell__value">0.004 m</span>
+              <span class="metric-cell__sub">From 0.906 m (Corridor Loop, RMSE 1.4 px)</span>
             </div>
             <div class="metric-cell">
               <span class="metric-cell__label">Innovation Gate</span>

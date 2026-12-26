@@ -1,0 +1,449 @@
+/* ==========================================================================
+   VectraSim — Studio Workbench Override (src/sim-studio.css)
+   Restyles nexus.html, slam.html, and hive.html into a calm Foxglove /
+   Isaac Sim / MuJoCo dark studio interface with full light-theme support.
+   ========================================================================== */
+
+:root {
+  --st-canvas: #080d14;
+  --st-panel: rgba(13, 19, 29, 0.90);
+  --st-elevated: #141d2b;
+  --st-hover: #1c283b;
+  --st-track: #1e293b;
+  --st-border: rgba(148, 163, 184, 0.16);
+  --st-border-strong: rgba(148, 163, 184, 0.28);
+
+  --st-text: #f1f5f9;
+  --st-text-2: #cbd5e1;
+  --st-muted: #8392a6;
+
+  --st-accent: #10b981;
+  --st-accent-soft: rgba(16, 185, 129, 0.15);
+  --st-accent-ink: #ecfdf5;
+  --st-sky: #38bdf8;
+  --st-warn: #f59e0b;
+  --st-danger: #ef4444;
+
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --st-radius: 6px;
+  --st-radius-lg: 8px;
+}
+
+/* Light / Day Mode Scope (NEXUS uses body.light-theme; keep body.day-mode alias) */
+body.day-mode,
+body.light-theme {
+  --st-canvas: #eef2ef;
+  --st-panel: rgba(248, 249, 247, 0.92);
+  --st-elevated: #ffffff;
+  --st-hover: #edf2ef;
+  --st-track: #d5ddd9;
+  --st-border: #d5ddd9;
+  --st-border-strong: #b6c4be;
+
+  --st-text: #16211e;
+  --st-text-2: #2e3e38;
+  --st-muted: #4c5e57;
+
+  --st-accent: #09674e;
+  --st-accent-soft: rgba(9, 103, 78, 0.12);
+  --st-accent-ink: #07533f;
+  --st-sky: #0284c7;
+  --st-warn: #b45309;
+  --st-danger: #dc2626;
+}
+
+/* Base Canvas & Global Orbitron / Scanline Override */
+body {
+  background-color: var(--st-canvas) !important;
+  color: var(--st-text);
+  font-family: var(--font-body) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body::after {
+  display: none !important;
+}
+
+#topbar, nav, .side-panel, #sidebar-left, #sidebar-right,
+.panel-title, .btn-ss, #hud-phase-pill, .tab-content,
+.kpi-tile, .demo-obj-btn, .pill-stat {
+  font-family: var(--font-body) !important;
+  text-shadow: none !important;
+  letter-spacing: 0.01em;
+}
+
+#topbar h1, nav h1, .brand, .logo, .app-title, .panel-header h2, .n-cx, .logo-text {
+  font-family: var(--font-display) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--st-text) !important;
+}
+
+.kpi-tile, .pill-stat, #hud-phase-pill, code, kbd,
+.val, .metric, .readout, .telemetry, [data-metric] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Top Bars (#topbar, nav) */
+#topbar, nav {
+  min-height: 46px;
+  height: 46px;
+  background: var(--st-panel) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--st-border) !important;
+  box-shadow: none !important;
+  color: var(--st-text);
+}
+
+#topbar::after, nav::after {
+  display: none !important;
+  content: none !important;
+  box-shadow: none !important;
+}
+
+/* Unified Calm Controls & Buttons */
+#topbar button, nav button, #topbar a.btn, nav a.btn,
+#back-hub, #back-hub-btn,
+.btn-ss, .demo-obj-btn, .tab-btn, .panel-section button {
+  background: var(--st-elevated) !important;
+  color: var(--st-text-2) !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: var(--st-radius) !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em !important;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+#topbar button:hover, nav button:hover, #topbar a.btn:hover, nav a.btn:hover,
+#back-hub:hover, #back-hub-btn:hover,
+.btn-ss:hover, .demo-obj-btn:hover, .tab-btn:hover, .panel-section button:hover {
+  background: var(--st-hover) !important;
+  border-color: var(--st-border-strong) !important;
+  color: var(--st-text) !important;
+}
+
+#topbar button:focus-visible, nav button:focus-visible,
+.btn-ss:focus-visible, .demo-obj-btn:focus-visible, .tab-btn:focus-visible {
+  outline: 2px solid var(--st-accent);
+  outline-offset: 1px;
+}
+
+/* Emerald Active / Primary Highlights */
+#topbar button.active, nav button.active, .btn-ss.active, .btn-ss.primary,
+.btn-primary, .tab-btn.active, .demo-obj-btn.active, .demo-obj-btn.selected,
+button[aria-pressed="true"], button[aria-selected="true"],
+#topbar .btn.primary {
+  background: var(--st-accent-soft) !important;
+  border-color: var(--st-accent) !important;
+  color: var(--st-accent-ink) !important;
+  font-weight: 600 !important;
+}
+
+button.danger, button.btn-danger, .btn-ss.danger, #topbar .btn.danger {
+  border-color: rgba(239, 68, 68, 0.45) !important;
+  color: var(--st-danger) !important;
+}
+
+button.danger:hover, button.btn-danger:hover, .btn-ss.danger:hover, #topbar .btn.danger:hover {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border-color: var(--st-danger) !important;
+}
+
+/* Side Panels & Sections */
+.side-panel, #sidebar-left, #sidebar-right {
+  background: var(--st-panel) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: var(--st-border) !important;
+  box-shadow: none !important;
+  color: var(--st-text-2);
+  scrollbar-width: thin;
+  scrollbar-color: var(--st-border-strong) transparent;
+}
+
+.side-panel::-webkit-scrollbar,
+#sidebar-left::-webkit-scrollbar,
+#sidebar-right::-webkit-scrollbar,
+.tab-content::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.side-panel::-webkit-scrollbar-track,
+#sidebar-left::-webkit-scrollbar-track,
+#sidebar-right::-webkit-scrollbar-track,
+.tab-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.side-panel::-webkit-scrollbar-thumb,
+#sidebar-left::-webkit-scrollbar-thumb,
+#sidebar-right::-webkit-scrollbar-thumb,
+.tab-content::-webkit-scrollbar-thumb {
+  background: var(--st-border-strong);
+  border-radius: 999px;
+}
+
+.panel-section {
+  border-bottom: 1px solid var(--st-border) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.panel-title, .panel-section > h3, .panel-section > h4, .section-title {
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+  color: var(--st-muted) !important;
+  border-color: var(--st-border) !important;
+}
+
+.side-panel select, .side-panel input[type="number"], .side-panel input[type="text"],
+#topbar select, nav select {
+  background: var(--st-elevated) !important;
+  color: var(--st-text) !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: var(--st-radius) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 12px;
+}
+
+/* Precision Range Sliders */
+.side-panel input[type="range"],
+#sidebar-left input[type="range"],
+#sidebar-right input[type="range"],
+.tab-content input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.side-panel input[type="range"]::-webkit-slider-runnable-track,
+#sidebar-left input[type="range"]::-webkit-slider-runnable-track,
+#sidebar-right input[type="range"]::-webkit-slider-runnable-track,
+.tab-content input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--st-track);
+  border: 1px solid var(--st-border);
+}
+
+.side-panel input[type="range"]::-webkit-slider-thumb,
+#sidebar-left input[type="range"]::-webkit-slider-thumb,
+#sidebar-right input[type="range"]::-webkit-slider-thumb,
+.tab-content input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--st-accent);
+  border: 2px solid var(--st-canvas);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s ease;
+}
+
+.side-panel input[type="range"]::-webkit-slider-thumb:hover,
+.tab-content input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.side-panel input[type="range"]::-moz-range-track,
+.tab-content input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--st-track);
+  border: 1px solid var(--st-border);
+}
+
+.side-panel input[type="range"]::-moz-range-thumb,
+.tab-content input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--st-accent);
+  border: 2px solid var(--st-canvas);
+}
+
+/* NEXUS Demo Panel & Phase Status Pill */
+#tab-demo {
+  color: var(--st-text-2);
+}
+
+#tab-demo .demo-obj-btn {
+  color: var(--st-text) !important;
+  font-weight: 500 !important;
+  padding: 7px 10px;
+}
+
+body.light-theme .demo-status-card,
+body.day-mode .demo-status-card {
+  background: var(--st-elevated) !important;
+  border: 1px solid var(--st-border) !important;
+  color: var(--st-text) !important;
+}
+
+body.light-theme .demo-status-card .demo-phase-chip,
+body.light-theme .demo-status-card .demo-metric-lbl,
+body.light-theme .demo-status-card .demo-reason,
+body.day-mode .demo-status-card .demo-phase-chip {
+  background: #f1f5f3 !important;
+  border-color: var(--st-border) !important;
+  color: var(--st-muted) !important;
+}
+
+body.light-theme .demo-status-card .demo-metric-val,
+body.light-theme #demo-state-badge,
+body.day-mode #demo-state-badge {
+  color: var(--st-accent-ink) !important;
+}
+
+body.light-theme .demo-tool-card {
+  background: var(--st-elevated) !important;
+  border-color: var(--st-border) !important;
+  color: var(--st-text) !important;
+}
+
+#hud-phase-pill {
+  background: var(--st-panel) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--st-border-strong) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24) !important;
+  color: var(--st-text) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.03em !important;
+  white-space: nowrap;
+}
+
+#hud-phase-pill .dot, #hud-phase-pill .status-dot, #hud-phase-pill .pp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--st-accent);
+  box-shadow: none !important;
+}
+
+#hud-phase-pill.warning .dot, #hud-phase-pill.warn .dot,
+#hud-phase-pill[data-state="warning"] .dot {
+  background: var(--st-warn);
+}
+
+#hud-phase-pill.error .dot, #hud-phase-pill.fault .dot,
+#hud-phase-pill.missed .pp-dot,
+#hud-phase-pill[data-state="error"] .dot {
+  background: var(--st-danger);
+}
+
+/* HIVE KPI Cards & Topbar Stat Pills (includes actual .lbl / .val selectors) */
+.kpi-mini-grid {
+  gap: 6px;
+}
+
+.kpi-tile {
+  background: var(--st-elevated) !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: var(--st-radius-lg) !important;
+  box-shadow: none !important;
+  color: var(--st-text) !important;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.kpi-tile .lbl, .kpi-tile .kpi-label, .kpi-tile small, .kpi-tile label {
+  font-family: var(--font-mono) !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em !important;
+  color: var(--st-muted) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpi-tile .val, .kpi-tile .kpi-val, .kpi-tile .kpi-value, .kpi-tile strong {
+  font-family: var(--font-mono) !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums;
+  color: var(--st-text) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#topbar .pill-stat {
+  background: var(--st-elevated) !important;
+  border: 1px solid var(--st-border) !important;
+  border-radius: var(--st-radius) !important;
+  box-shadow: none !important;
+  padding: 2px 5px;
+  color: var(--st-text-2) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#topbar .pill-stat strong, #topbar .pill-stat span.val {
+  color: var(--st-text) !important;
+  font-weight: 600;
+}
+
+/* Sensor Readout Accent */
+.sensor-val, .lidar-stat, .ekf-stat {
+  color: var(--st-sky) !important;
+  font-family: var(--font-mono) !important;
+}
+
+/* Mobile Safety (<= 768px: zero horizontal overflow, >= 36px touch targets) */
+@media (max-width: 768px) {
+  html, body {
+    overflow-x: clip;
+    max-width: 100vw;
+  }
+
+  #topbar, nav {
+    height: auto;
+    min-height: 48px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  #topbar::-webkit-scrollbar, nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  #topbar button, nav button, .btn-ss, .demo-obj-btn, .tab-btn,
+  .panel-section button, .side-panel select {
+    min-height: 36px;
+  }
+
+  .side-panel input[type="range"]::-webkit-slider-thumb,
+  .tab-content input[type="range"]::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    margin-top: -8px;
+  }
+
+  #hud-phase-pill {
+    max-width: calc(100vw - 24px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

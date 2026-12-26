@@ -1,86 +1,77 @@
 import { test, expect } from '@playwright/test';
 
-test('SLAM Simulator: verify EKF sensor fusion, 2-sigma covariance ellipse, and HUD stats', async ({ page }) => {
+test('SLAM Studio: verify EKF sensor fusion, 2-sigma covariance ellipse, replay, and HUD stats', async ({ page }) => {
+  test.setTimeout(60000);
   const errors = [];
   page.on('console', msg => {
     if (msg.type() === 'error') errors.push(msg.text());
   });
   page.on('pageerror', err => errors.push(err.message));
 
-  // Initialize session in sessionStorage before navigation
   await page.addInitScript(() => {
     window.sessionStorage.setItem('vectrasim_session', JSON.stringify({
       id: 'e2e-slam-test-user',
       email: 'test@vectrasim.edu',
-      isGuest: true
+      name: 'Guest',
+      isGuest: true,
+      ts: Date.now()
     }));
   });
 
   await page.goto('http://localhost:5173/slam.html');
-  await page.waitForLoadState('networkidle');
+  await page.waitForFunction(() => Boolean(window._slamStudio), { timeout: 20000 });
 
-  // Verify EKF UI elements exist
-  const chkEKF = page.locator('#chkEKF');
-  const chkCovariance = page.locator('#chkCovarianceEllipse');
-  const statEKF = page.locator('#statEKF');
-
+  // Switch left inspector to SENSOR tab to expose EKF & 2σ ellipse toggles
+  await page.click('.tab-btn[data-tab="left-sensor"]');
+  const chkEKF = page.locator('#chk-ekf');
+  const chkEllipse = page.locator('#chk-ellipse');
   await expect(chkEKF).toBeAttached();
-  await expect(chkCovariance).toBeAttached();
-  await expect(statEKF).toBeVisible();
+  await expect(chkEllipse).toBeAttached();
   await expect(chkEKF).toBeChecked();
-  await expect(chkCovariance).toBeChecked();
+  await expect(chkEllipse).toBeChecked();
 
-  // Launch simulation
-  const btnStartStop = page.locator('#btnStartStop');
-  await btnStartStop.click();
-  await expect(page.locator('#statusText')).toHaveText('Running');
+  // Verify live HUD status and telemetry card
+  await expect(page.locator('#status-pill-text')).toHaveText('LIVE');
+  const ekfHud = page.locator('.ekf-hud');
+  await expect(ekfHud).toBeVisible();
 
-  // Focus canvas and drive robot forward
-  await page.locator('#canvas-container').click();
+  // Focus viewport and drive robot forward with W
+  const initialPose = await page.locator('#pose-true').textContent();
+  await page.locator('#canvas-area canvas').click();
   await page.keyboard.down('w');
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(1600);
   await page.keyboard.up('w');
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(400);
 
-  // Verify distance or robot position and EKF uncertainty computed
-  const statDistance = await page.locator('#statDistance').textContent();
-  const ekfText = await statEKF.textContent();
-  console.log(`[EKF Test] Distance: ${statDistance}, EKF Uncertainty: ${ekfText}`);
+  const movedPose = await page.locator('#pose-true').textContent();
+  const ekfHudText = await ekfHud.textContent();
+  console.log(`[SLAM Studio EKF Test] Pose: ${initialPose} -> ${movedPose} | HUD: ${ekfHudText?.replace(/\s+/g, ' ').trim()}`);
+  expect(movedPose).not.toBe(initialPose);
+  expect(ekfHudText).toContain('±');
 
-  expect(ekfText).toContain('±');
-  expect(ekfText).toContain('m');
+  // Toggle 2σ ellipse and EKF checkboxes and verify UI state updates
+  await chkEllipse.uncheck();
+  await expect(chkEllipse).not.toBeChecked();
+  await chkEllipse.check();
+  await expect(chkEllipse).toBeChecked();
 
-  // Test toggling covariance ellipse and EKF via DOM events
-  await page.evaluate(() => {
-    const chk = document.getElementById('chkCovarianceEllipse');
-    chk.checked = false;
-    chk.dispatchEvent(new Event('change'));
-  });
-  expect(await chkCovariance.isChecked()).toBe(false);
+  await chkEKF.uncheck();
+  await expect(chkEKF).not.toBeChecked();
+  await expect(ekfHud).toContainText('BYPASSED');
+  await chkEKF.check();
+  await expect(chkEKF).toBeChecked();
 
-  await page.evaluate(() => {
-    const chk = document.getElementById('chkCovarianceEllipse');
-    chk.checked = true;
-    chk.dispatchEvent(new Event('change'));
-  });
-  expect(await chkCovariance.isChecked()).toBe(true);
+  // Switch back to RUN tab and verify deterministic 3.0 m replay benchmark
+  await page.click('.tab-btn[data-tab="left-run"]');
+  await page.click('#replay');
+  await expect(page.locator('#replay-result')).toContainText('0.0870 m');
+  await expect(page.locator('#replay-result')).toContainText('0.0113 m');
 
-  await page.evaluate(() => {
-    const chk = document.getElementById('chkEKF');
-    chk.checked = false;
-    chk.dispatchEvent(new Event('change'));
-  });
-  expect(await chkEKF.isChecked()).toBe(false);
-
-  await page.evaluate(() => {
-    const chk = document.getElementById('chkEKF');
-    chk.checked = true;
-    chk.dispatchEvent(new Event('change'));
-  });
-  expect(await chkEKF.isChecked()).toBe(true);
-
-  // Take screenshot as artifact
-  await page.screenshot({ path: 'smoke/ekf_slam_verified.png' });
+  // Verify Pause / Resume transport button
+  await page.click('#btnStartStop');
+  await expect(page.locator('#status-pill-text')).toHaveText('PAUSED');
+  await page.click('#btnStartStop');
+  await expect(page.locator('#status-pill-text')).toHaveText('LIVE');
 
   // Ensure zero runtime exceptions occurred
   const criticalErrors = errors.filter(e => !e.includes('ERR_NAME_NOT_RESOLVED') && !e.includes('Failed to fetch'));

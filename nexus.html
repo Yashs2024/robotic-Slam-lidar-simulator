@@ -875,19 +875,24 @@
             display: flex;
             align-items: center;
             padding: 0 14px;
-            gap: 18px;
+            gap: 14px;
             z-index: 150;
             font-size: 0.6rem;
             color: var(--text-2);
-            letter-spacing: 1px;
+            letter-spacing: 0.8px;
+            overflow: hidden;
+            white-space: nowrap;
         }
-        .sb-item { display: flex; gap: 5px; align-items: center; }
+        .sb-item { display: flex; gap: 5px; align-items: center; flex-shrink: 0; white-space: nowrap; }
         .sb-item .sb-key { color: var(--text-2); }
         .sb-item .sb-val { color: var(--cyan); font-family: var(--font-m); }
         .sb-item .sb-val.orange { color: var(--orange); }
         .sb-item .sb-val.red { color: var(--red); }
         .sb-item .sb-val.green { color: var(--green); }
-        .sb-sep { color: var(--text-2); opacity: 0.3; }
+        .sb-sep { color: var(--text-2); opacity: 0.3; flex-shrink: 0; }
+        @media (max-width: 1320px) {
+            #status-bar { gap: 10px; font-size: 0.56rem; padding: 0 10px; }
+        }
 
         /* DOF selector buttons */
         .dof-btn {
@@ -1605,13 +1610,17 @@
 
         .phase-steps {
           display: grid;
-          grid-template-columns: repeat(4, 1fr);
+          grid-template-columns: repeat(4, minmax(0, 1fr));
           gap: 4px;
           margin-bottom: 8px;
         }
         .phase-step {
+          min-width: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
           font-family: var(--font-m);
-          font-size: 0.56rem;
+          font-size: 0.54rem;
           text-align: center;
           padding: 3px 2px;
           border-radius: 3px;
@@ -1624,13 +1633,18 @@
 
         .demo-metrics {
           display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 4px 10px;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 4px 8px;
           font-family: var(--font-m);
-          font-size: 0.62rem;
+          font-size: 0.6rem;
           color: var(--text-2);
         }
-        .demo-metrics span strong { color: var(--text-0); font-weight: 600; }
+        .demo-metrics span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .demo-metrics span strong { color: var(--text-0); font-weight: 600; white-space: nowrap; }
+        @media (max-width: 1320px) {
+          .phase-step { font-size: 0.51rem; padding: 3px 1px; }
+          .demo-metrics { font-size: 0.57rem; gap: 4px 6px; }
+        }
         #demo-reason {
           margin-top: 6px;
           font-size: 0.66rem;
@@ -1703,6 +1717,10 @@
         }
     </style>
   <link rel="stylesheet" href="./src/theme.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="./src/sim-studio.css" />
 </head>
 <body class="demo-mode">
   <!-- Loading Overlay -->
@@ -1795,28 +1813,7 @@
     <!-- APP CONTAINER -->
     <div id="app">
 
-    <!-- ── WHAT TO TRY FIRST PANEL (NEXUS) ── -->
-    <div id="nexus-wtf-panel">
-      <div class="wtf-orb"></div>
-      <div class="wtf-header">
-        <div class="wtf-title"><span>🦾</span> What to Try First</div>
-        <div class="wtf-controls">
-          <button class="wtf-btn" id="nexus-wtf-toggle" title="Collapse" onclick="const p=document.getElementById('nexus-wtf-panel');p.classList.toggle('collapsed');this.textContent=p.classList.contains('collapsed')?'▸':'▾';">▾</button>
-          <button class="wtf-btn" title="Dismiss" onclick="document.getElementById('nexus-wtf-panel').style.display='none';">✕</button>
-        </div>
-      </div>
-      <div id="nexus-wtf-body">
-        <ol>
-          <li><strong style="color:#9B5DE5;">🦾 Drag Joint sliders</strong> — Move J1–J6 sliders to drive Forward Kinematics live</li>
-          <li><strong style="color:#00F5FF;">🎯 IK Target</strong> — Click the "IK" sub-tab, enter XYZ coords and hit Solve to inverse-kinematically reach a pose</li>
-          <li><strong style="color:#FF6B35;">📍 Teach Mode</strong> — Press <kbd style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:3px;padding:1px 4px;font-size:8px;">T</kbd> or open the PATH tab → record waypoints → play LSPB trajectory</li>
-          <li><strong style="color:#00FFB2;">🔢 Change DOF</strong> — Use the DOF selector (2–6 joints) to reconfigure the arm on the fly</li>
-          <li><strong style="color:#9B5DE5;">⚡ Check Torques</strong> — Open the DYN tab to view per-joint torque estimates during motion</li>
-          <li><strong style="color:#FFD166;">📊 Analytics</strong> — Hit the ANALYTICS button in the nav to see the Yoshikawa manipulability gauge</li>
-        </ol>
-        <div class="wtf-tip">💡 Tip: Near-zero manipulability = singularity — watch the gauge go red!</div>
-      </div>
-    </div>
+    <!-- Collapsible "? Guide" chip mounted via ./src/components/hint-chip.js -->
 
         <!-- ===================== MODULE 1: KINEMATICS ===================== -->
         <div id="mod-kine" class="module active">
@@ -2064,6 +2061,13 @@
                                     *Model rebuilds instantly on input change.
                                 </div>
                             </div>
+                        </div>
+                        <div class="panel-section" id="nexus-ros-tools" style="display:flex;flex-direction:column;gap:8px;padding:10px 6px 6px;">
+                          <button id="btn-export-urdf" class="btn violet sm" type="button">Export URDF</button>
+                          <label style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.65rem;cursor:pointer;">
+                            <span>Manipulability Ellipsoid</span>
+                            <input id="chk-singularity-overlay" type="checkbox" />
+                          </label>
                         </div>
 
                         <!-- Save / Load Custom DH Configs Redesigned in Compact Dual-Row -->
@@ -2698,6 +2702,7 @@ robot.moveTo(target="home")</textarea>
 
         const scene = new THREE.Scene();
         scene.fog = new THREE.FogExp2(0x020509, 0.018);
+        window.scene = scene;
 
         const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 1000);
         camera.position.set(19, 13.5, 22);
@@ -4212,6 +4217,10 @@ robot.moveTo(target="home")</textarea>
             
             scene.add(window.ghostRobotGroup);
             window.ghostRobotGroup.visible = false; // hidden by default
+            window.linkDefs = linkDefs;
+            window.numJoints = numJoints;
+            window.jointNodes = jointNodes;
+            window.endEffectorPnt = endEffectorPnt;
         }
         buildGhostRobot(); // Initialize the ghost arm
 
@@ -7842,6 +7851,62 @@ JOINTS [deg]:
                     pallet: { x: palletPos.x, y: PALLET_TOP_Y, z: palletPos.z },
                     objs
                 };
+            },
+            getJacobianSnapshot: () => {
+                if (!Array.isArray(jointNodes) || !jointNodes.length || !padCenterNode) return null;
+                const DEFAULT_AXES = ['y', 'z', 'z', 'x', 'z', 'x'];
+                const pEnd = new THREE.Vector3();
+                const pJoint = new THREE.Vector3();
+                const qJoint = new THREE.Quaternion();
+                const axisW = new THREE.Vector3();
+                const rVec = new THREE.Vector3();
+                const colVec = new THREE.Vector3();
+                padCenterNode.getWorldPosition(pEnd);
+                const n = jointNodes.length;
+                const matJ = [[], [], []];
+                const colLabels = [];
+                for (let i = 0; i < n; i++) {
+                    jointNodes[i].getWorldPosition(pJoint);
+                    jointNodes[i].getWorldQuaternion(qJoint);
+                    const ax = (linkDefs && linkDefs[i] && linkDefs[i].axis) || DEFAULT_AXES[i] || 'z';
+                    axisW.set(ax === 'x' ? 1 : 0, ax === 'y' ? 1 : 0, ax === 'z' ? 1 : 0).applyQuaternion(qJoint).normalize();
+                    rVec.subVectors(pEnd, pJoint);
+                    colVec.crossVectors(axisW, rVec);
+                    matJ[0].push(colVec.x);
+                    matJ[1].push(colVec.y);
+                    matJ[2].push(colVec.z);
+                    colLabels.push(`J${i}`);
+                }
+                // Symmetric 3x3 J*J^T via cyclic Jacobi eigensolver -> exact singular values
+                const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+                for (let r = 0; r < 3; r++) {
+                    for (let c = 0; c < 3; c++) {
+                        let sum = 0;
+                        for (let k = 0; k < n; k++) sum += matJ[r][k] * matJ[c][k];
+                        A[r][c] = sum;
+                    }
+                }
+                for (let iter = 0; iter < 18; iter++) {
+                    let p = 0, q = 1, maxOff = Math.abs(A[0][1]);
+                    if (Math.abs(A[0][2]) > maxOff) { p = 0; q = 2; maxOff = Math.abs(A[0][2]); }
+                    if (Math.abs(A[1][2]) > maxOff) { p = 1; q = 2; maxOff = Math.abs(A[1][2]); }
+                    if (maxOff < 1e-10) break;
+                    const app = A[p][p], aqq = A[q][q], apq = A[p][q];
+                    const tau = (aqq - app) / (2 * apq);
+                    const t = Math.sign(tau || 1) / (Math.abs(tau) + Math.sqrt(1 + tau * tau));
+                    const c = 1 / Math.sqrt(1 + t * t), s = t * c;
+                    A[p][p] = app - t * apq;
+                    A[q][q] = aqq + t * apq;
+                    A[p][q] = A[q][p] = 0;
+                    const k = 3 - p - q;
+                    const akp = A[k][p], akq = A[k][q];
+                    A[k][p] = A[p][k] = c * akp - s * akq;
+                    A[k][q] = A[q][k] = s * akp + c * akq;
+                }
+                const sv = [Math.sqrt(Math.max(0, A[0][0])), Math.sqrt(Math.max(0, A[1][1])), Math.sqrt(Math.max(0, A[2][2]))].sort((a, b) => b - a);
+                const manipulability = sv[0] * sv[1] * sv[2];
+                const invCondition = sv[0] > 1e-6 ? sv[2] / sv[0] : 0;
+                return { matJ, colLabels, count: n, singularValues: sv, manipulability, invCondition };
             }
         };
 
@@ -7851,6 +7916,7 @@ JOINTS [deg]:
         if (btnToggleTheme) {
             btnToggleTheme.addEventListener('click', () => {
                 isDayMode = !isDayMode;
+                document.body.classList.toggle('light-theme', isDayMode);
                 btnToggleTheme.textContent = isDayMode ? '🌙 NIGHT' : '☀️ DAY';
                 btnToggleTheme.style.background = isDayMode ? 'rgba(0, 245, 255, 0.3)' : 'rgba(0, 245, 255, 0.15)';
 
@@ -8533,28 +8599,28 @@ JOINTS [deg]:
                     <div class="dh-acc-body">
                         <div class="dh-grid">
                             <div class="dh-field">
-                                <label>θ_off (°)</label>
-                                <input type="number" class="dh-input" data-joint="${i}" data-param="toff" value="${joint.toff}">
+                                <label for="dh-j${i}-toff">θ_off (°)</label>
+                                <input id="dh-j${i}-toff" name="dh_j${i}_toff" type="number" class="dh-input" data-joint="${i}" data-param="toff" value="${joint.toff}">
                             </div>
                             <div class="dh-field">
-                                <label>d (mm)</label>
-                                <input type="number" class="dh-input" data-joint="${i}" data-param="d" value="${Math.round(joint.d)}">
+                                <label for="dh-j${i}-d">d (mm)</label>
+                                <input id="dh-j${i}-d" name="dh_j${i}_d" type="number" class="dh-input" data-joint="${i}" data-param="d" value="${Math.round(joint.d)}">
                             </div>
                             <div class="dh-field">
-                                <label>a (mm)</label>
-                                <input type="number" class="dh-input" data-joint="${i}" data-param="a" value="${Math.round(joint.a)}">
+                                <label for="dh-j${i}-a">a (mm)</label>
+                                <input id="dh-j${i}-a" name="dh_j${i}_a" type="number" class="dh-input" data-joint="${i}" data-param="a" value="${Math.round(joint.a)}">
                             </div>
                             <div class="dh-field">
-                                <label>α (°)</label>
-                                <input type="number" class="dh-input" data-joint="${i}" data-param="alpha" value="${joint.alpha}">
+                                <label for="dh-j${i}-alpha">α (°)</label>
+                                <input id="dh-j${i}-alpha" name="dh_j${i}_alpha" type="number" class="dh-input" data-joint="${i}" data-param="alpha" value="${joint.alpha}">
                             </div>
                             <div class="dh-field">
-                                <label>Min (°)</label>
-                                <input type="number" class="dh-input" data-joint="${i}" data-param="lmin" value="${joint.lmin}">
+                                <label for="dh-j${i}-lmin">Min (°)</label>
+                                <input id="dh-j${i}-lmin" name="dh_j${i}_lmin" type="number" class="dh-input" data-joint="${i}" data-param="lmin" value="${joint.lmin}">
                             </div>
                             <div class="dh-field">
-                                <label>Max (°)</label>
-                                <input type="number" class="dh-input" data-joint="${i}" data-param="lmax" value="${joint.lmax}">
+                                <label for="dh-j${i}-lmax">Max (°)</label>
+                                <input id="dh-j${i}-lmax" name="dh_j${i}_lmax" type="number" class="dh-input" data-joint="${i}" data-param="lmax" value="${joint.lmax}">
                             </div>
                         </div>
                     </div>
@@ -8952,6 +9018,7 @@ JOINTS [deg]:
     </script>
     <script type="module">
         import { SoundManager } from './src/SoundManager.js';
+        import { mountHintChip } from './src/components/hint-chip.js';
         const sound = new SoundManager({ volume: 0.45 });
         window._nexusSound = sound;
         const btn = document.getElementById('btn-nexus-sound');
@@ -8966,6 +9033,269 @@ JOINTS [deg]:
                 if (next) sound.playJawClick(true);
             });
         }
+        window._nexusHint = mountHintChip({
+            storageKey: 'vectrasim_nexus_guide_v1',
+            title: 'NEXUS 6-DOF Quick Start',
+            kicker: 'Manipulator Lab',
+            accent: '#10b981',
+            position: 'top-right',
+            offset: { x: 16, y: 58 },
+            steps: [
+                { title: 'Run Pick & Place', text: 'Select Box, Canister, or Gear in the Demo panel to run a contact-verified pallet cycle.' },
+                { title: 'Move the Arm', text: 'Open Move the arm to jog J1–J6 or solve custom XYZ targets with DLS IK.' },
+                { title: 'Teach a Path', text: 'Press T or open Teach a path to record waypoints and replay LSPB trajectories.' },
+                { title: 'Change DOF', text: 'Switch 2–6 joints live and inspect joint limits and manipulability.' },
+                { title: 'Inspect Forces', text: 'Open Inspect forces for live gravitational torque readouts during motion.' },
+                { title: 'Toggle Audio & Day Mode', text: 'Use Sound (muted by default) or Day mode in the top toolbar.' }
+            ],
+            tip: 'Missed grasps stay on the table with the exact pad clearance reason reported.'
+        });
     </script>
+
+  <script type="module">
+    import { generateURDF, openURDFModal } from './src/nexus/urdf-export.js';
+    import { createSingularityOverlay, computeLinearJacobianSVD } from './src/nexus/singularity-overlay.js';
+
+    const exportBtn = document.getElementById('btn-export-urdf');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        const defs = typeof linkDefs !== 'undefined' ? linkDefs : (window.linkDefs || []);
+        const dof = typeof numJoints !== 'undefined' ? numJoints : (window.numJoints || defs.length || 6);
+        const presetEl = document.getElementById('presetSelect') || document.querySelector('select[id*="preset"]');
+        const rawName = presetEl?.value || `nexus_${dof}dof`;
+        const xml = generateURDF({
+          name: rawName,
+          linkDefs: defs,
+          numJoints: dof,
+          includeGripper: true
+        });
+        openURDFModal(xml, `${rawName.toLowerCase().replace(/[^a-z0-9_-]+/g, '_')}.urdf`);
+      });
+    }
+
+    const overlayChk = document.getElementById('chk-singularity-overlay');
+    let overlay = null;
+    let overlayEnabled = false;
+
+    const DEFAULT_AXES = ['y', 'z', 'z', 'x', 'z', 'x'];
+    const _pEnd = new THREE.Vector3();
+    const _pJoint = new THREE.Vector3();
+    const _qJoint = new THREE.Quaternion();
+    const _axisW = new THREE.Vector3();
+    const _rVec = new THREE.Vector3();
+    const _colVec = new THREE.Vector3();
+
+    function ensureOverlay() {
+      if (overlay) return overlay;
+      const targetScene = typeof scene !== 'undefined' ? scene : window.scene;
+      if (!targetScene || typeof THREE === 'undefined') return null;
+      overlay = createSingularityOverlay(targetScene, { visible: false });
+      return overlay;
+    }
+
+    function updateSingularityFromChain() {
+      const ov = ensureOverlay();
+      if (!ov) return;
+      if (!overlayEnabled) {
+        ov.update({ visible: false });
+        return;
+      }
+
+      const nodes = typeof jointNodes !== 'undefined' ? jointNodes : window.jointNodes;
+      const ee = typeof endEffectorPnt !== 'undefined' ? endEffectorPnt : window.endEffectorPnt;
+      const defs = typeof linkDefs !== 'undefined' ? linkDefs : (window.linkDefs || []);
+      if (!Array.isArray(nodes) || nodes.length === 0 || !ee) return;
+
+      ee.getWorldPosition(_pEnd);
+      const cols = [];
+
+      for (let i = 0; i < nodes.length; i++) {
+        const node = nodes[i];
+        if (!node) continue;
+        node.getWorldPosition(_pJoint);
+        node.getWorldQuaternion(_qJoint);
+
+        const ax = (defs[i] && defs[i].axis) || DEFAULT_AXES[i] || 'z';
+        if (ax === 'x') _axisW.set(1, 0, 0);
+        else if (ax === 'y') _axisW.set(0, 1, 0);
+        else _axisW.set(0, 0, 1);
+        _axisW.applyQuaternion(_qJoint).normalize();
+
+        _rVec.subVectors(_pEnd, _pJoint);
+        _colVec.crossVectors(_axisW, _rVec);
+        cols.push([_colVec.x, _colVec.y, _colVec.z]);
+      }
+
+      const svd = computeLinearJacobianSVD(cols);
+      ov.update({
+        position: _pEnd,
+        singularValues: svd.singularValues,
+        eigenvectors: svd.eigenvectors,
+        visible: true
+      });
+    }
+
+    if (overlayChk) {
+      overlayChk.addEventListener('change', (e) => {
+        overlayEnabled = Boolean(e.target.checked);
+        updateSingularityFromChain();
+      });
+    }
+
+    window._updateSingularityOverlay = updateSingularityFromChain;
+
+    function syncLoop() {
+      if (overlayEnabled) updateSingularityFromChain();
+      requestAnimationFrame(syncLoop);
+    }
+    requestAnimationFrame(syncLoop);
+  </script>
+<script type="module">
+  import {
+    parseExperimentParams,
+    mountShareAndRecordControls
+  } from './src/components/experiment-link.js';
+  import { createDiagnosticsDrawer } from './src/components/diagnostics-drawer.js';
+
+  const urlParams = parseExperimentParams(window.location.search);
+  let activeObj = urlParams.obj || 'box';
+  let activeCam = urlParams.cam || '3q';
+  let activeDemo = urlParams.demo || null;
+
+  const kineCanvas = document.getElementById('kineCanvas');
+  const mountHost = kineCanvas?.parentElement || document.body;
+  const shareSlot = document.createElement('div');
+  shareSlot.style.cssText = 'position:absolute;bottom:34px;right:14px;z-index:125;';
+  mountHost.appendChild(shareSlot);
+
+  mountShareAndRecordControls(shareSlot, {
+    filePrefix: 'vectrasim-nexus',
+    defaults: { obj: 'box', cam: '3q', speed: 1 },
+    getCanvas: () => document.getElementById('kineCanvas') || document.querySelector('canvas'),
+    getParams: () => ({
+      obj: activeObj,
+      cam: activeCam,
+      demo: activeDemo,
+      speed: window.simSpeed ?? 1
+    })
+  });
+
+  const nexusDiag = createDiagnosticsDrawer(mountHost, {
+    title: 'Jacobian J(q) & SVD',
+    position: 'bottom-left',
+    offset: { x: 14, y: 34 },
+    collapsed: true,
+    hotkey: 'i',
+    sections: [
+      {
+        id: 'jacobian',
+        type: 'matrix',
+        label: 'Linear Jacobian Jv(q)',
+        caption: '3 × N (u/rad)',
+        rows: 3,
+        cols: 6,
+        rowLabels: ['vx', 'vy', 'vz'],
+        colLabels: ['J0', 'J1', 'J2', 'J3', 'J4', 'J5'],
+        precision: 2,
+        signed: true
+      },
+      {
+        id: 'svd',
+        type: 'bars',
+        label: 'Singular Values σ (SVD)',
+        caption: 'threshold σ_min',
+        items: [
+          { key: 's1', label: 'σ₁ max', max: 16, color: 'var(--vdd-sky)', precision: 2 },
+          { key: 's2', label: 'σ₂ mid', max: 16, color: 'var(--vdd-accent)', precision: 2 },
+          { key: 's3', label: 'σ₃ min', max: 16, threshold: 1.5, invertThreshold: true, precision: 2 }
+        ]
+      },
+      {
+        id: 'metrics',
+        type: 'kv',
+        label: 'Conditioning',
+        items: [
+          { key: 'kappa', label: 'Cond κ' },
+          { key: 'yoshikawa', label: 'Yoshikawa w', precision: 2 },
+          { key: 'invCond', label: 'σ₃ / σ₁', precision: 3 },
+          { key: 'state', label: 'Regime' }
+        ]
+      }
+    ]
+  });
+  window._nexusDiag = nexusDiag;
+
+  function pollNexusDiag() {
+    if (!nexusDiag.isCollapsed() && window._nexusDemo?.getJacobianSnapshot) {
+      const snap = window._nexusDemo.getJacobianSnapshot();
+      if (snap) {
+        const [s1, s2, s3] = snap.singularValues;
+        const kappa = s3 > 1e-4 ? s1 / s3 : Infinity;
+        const scaleMax = Math.max(4, s1 * 1.15);
+        const regime = snap.invCondition <= 0.12 ? 'SINGULAR' : (snap.invCondition < 0.28 ? 'CAUTION' : 'NOMINAL');
+        const regimeStatus = regime === 'SINGULAR' ? 'danger' : (regime === 'CAUTION' ? 'warn' : 'ok');
+        nexusDiag.update({
+          jacobian: { values: snap.matJ, colLabels: snap.colLabels, caption: `3 × ${snap.count} (u/rad)` },
+          svd: {
+            s1: { value: s1, max: scaleMax },
+            s2: { value: s2, max: scaleMax },
+            s3: { value: s3, max: scaleMax, threshold: s1 * 0.15 }
+          },
+          metrics: {
+            kappa: { value: Number.isFinite(kappa) ? kappa.toFixed(1) : '∞', status: regimeStatus },
+            yoshikawa: { value: snap.manipulability, status: 'sky' },
+            invCond: { value: snap.invCondition, status: regimeStatus },
+            state: { value: regime, status: regimeStatus }
+          }
+        });
+      }
+    }
+    requestAnimationFrame(pollNexusDiag);
+  }
+  requestAnimationFrame(pollNexusDiag);
+
+  document.addEventListener('click', (e) => {
+    const objBtn = e.target.closest?.('.demo-obj-btn, [data-obj]');
+    if (objBtn) {
+      const candidate = (objBtn.dataset.obj || objBtn.textContent || '').trim().toLowerCase();
+      if (candidate.includes('gear')) activeObj = 'gear';
+      else if (candidate.includes('can')) activeObj = 'canister';
+      else if (candidate.includes('box') || candidate.includes('crate')) activeObj = 'box';
+    }
+    const camBtn = e.target.closest?.('#btn-cam-3q, #btn-cam-side');
+    if (camBtn) {
+      activeCam = camBtn.id === 'btn-cam-side' ? 'side' : '3q';
+    }
+  });
+
+  function applyNexusUrlParams(retries = 20) {
+    const demoApi = window._nexusDemo;
+    if (!demoApi && retries > 0) {
+      setTimeout(() => applyNexusUrlParams(retries - 1), 120);
+      return;
+    }
+    if (urlParams.obj) {
+      const btn = document.querySelector(`.demo-obj-btn[data-obj="${urlParams.obj}"]`);
+      btn?.click();
+    }
+    if (urlParams.cam) {
+      if (demoApi && typeof demoApi.setCameraView === 'function') {
+        demoApi.setCameraView(urlParams.cam === '3q' ? 'threeQuarter' : urlParams.cam);
+      } else if (urlParams.cam === 'side') {
+        document.getElementById('btn-cam-side')?.click();
+      } else {
+        document.getElementById('btn-cam-3q')?.click();
+      }
+    }
+    if (urlParams.demo === 'pick') {
+      if (demoApi && typeof demoApi.pickAndPlace === 'function') {
+        demoApi.pickAndPlace(urlParams.obj || 'box');
+      } else {
+        document.getElementById('btn-demo-pick')?.click();
+      }
+    }
+  }
+  requestAnimationFrame(() => applyNexusUrlParams());
+</script>
 </body>
 </html>

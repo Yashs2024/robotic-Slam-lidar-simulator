@@ -3,35 +3,36 @@
 <h1>VectraSim Suite</h1>
 
 <p>
-  <strong>Unified Browser-Based WebGL &amp; Canvas Robotics Simulation Platform</strong><br />
-  Autonomous SLAM Mapping &bull; 6-DOF Manipulator Kinematics &amp; Dynamics &bull; Multi-AMR Swarm Logistics
+  <strong>A browser-based robotics workbench for robot arms, mobile navigation, and warehouse fleets.</strong><br />
+  NEXUS 6-DOF Manipulation &bull; SLAM Studio (LiDAR, EKF &amp; Nav2) &bull; HIVE 3D Swarm Logistics
 </p>
 
 <p>
   <a href="https://vectrasim.vercel.app">
-    <img src="https://img.shields.io/badge/LIVE_DEMO-vectrasim.vercel.app-00F5FF?style=for-the-badge&logo=vercel&logoColor=020509&labelColor=06090F" alt="Live Demo on Vercel" />
+    <img src="https://img.shields.io/badge/LIVE_DEMO-vectrasim.vercel.app-09674e?style=for-the-badge&logo=vercel&logoColor=white&labelColor=16211e" alt="Live Demo on Vercel" />
   </a>
-  <img src="https://img.shields.io/badge/Three.js-0.183_%2F_0.184_%2F_r128-9B5DE5?style=for-the-badge&logo=threedotjs&logoColor=white&labelColor=06090F" alt="Three.js" />
-  <img src="https://img.shields.io/badge/Vite-7.3.1-3B82F6?style=for-the-badge&logo=vite&logoColor=white&labelColor=06090F" alt="Vite 7.3.1" />
-  <img src="https://img.shields.io/badge/Playwright-1.58.2-10B981?style=for-the-badge&logo=playwright&logoColor=white&labelColor=06090F" alt="Playwright 1.58.2" />
-  <img src="https://img.shields.io/badge/Supabase-Auth_%2B_Guest_Mode-F59E0B?style=for-the-badge&logo=supabase&logoColor=white&labelColor=06090F" alt="Supabase Auth" />
+  <img src="https://img.shields.io/badge/Three.js-0.183.1_%2F_r128-0f766e?style=for-the-badge&logo=threedotjs&logoColor=white&labelColor=16211e" alt="Three.js" />
+  <img src="https://img.shields.io/badge/Vite-7.3.1-2563eb?style=for-the-badge&logo=vite&logoColor=white&labelColor=16211e" alt="Vite 7.3.1" />
+  <img src="https://img.shields.io/badge/Playwright-1.58.2-10b981?style=for-the-badge&logo=playwright&logoColor=white&labelColor=16211e" alt="Playwright 1.58.2" />
+  <img src="https://img.shields.io/badge/Zero_Backend-Guest_Mode_Ready-475569?style=for-the-badge&labelColor=16211e" alt="Zero Backend" />
 </p>
 
 <p>
   <a href="#visual-showcase">Showcase</a> &bull;
+  <a href="#unified-studio-ui">Studio UI</a> &bull;
   <a href="#platform-architecture">Architecture</a> &bull;
+  <a href="#verified-benchmarks">Benchmarks</a> &bull;
   <a href="#simulator-engines">Engines</a> &bull;
   <a href="#code-structure">Code Structure</a> &bull;
   <a href="#local-development">Quick Start</a> &bull;
-  <a href="#verification--testing">QA Suite</a> &bull;
-  <a href="#deployment">Vercel Deploy</a>
+  <a href="#verification--testing">QA</a>
 </p>
 
 <br />
 
-<img src="public/slam%20and%20lidar.png" alt="VectraSim Suite Platform Hero with Live SLAM, NEXUS 6-DOF, and HIVE 3D Previews" width="90%" />
+<img src="public/sim-slam.png" alt="VectraSim SLAM Studio running Corridor Loop at 60 FPS with live LiDAR rays, EKF Estimator HUD, Nav2 path, SE(2) TF tree, and shared playback bar" width="94%" />
 
-<p><sub><em>VectraSim Suite unified platform landing page featuring multi-engine live previews across SLAM Perception, NEXUS 6-DOF Arm, and HIVE 3D Swarm.</em></sub></p>
+<p><sub><em>SLAM Studio (<code>slam.html</code>) running Corridor Loop at 60 FPS — live LiDAR raycasting, EKF Estimator drift sparkline, Nav2 pathing, SE(2) TF tree, and shared playback bar.</em></sub></p>
 
 </div>
 
@@ -39,14 +40,11 @@
 
 ## Overview
 
-**VectraSim Suite** is a zero-backend, multi-page robotics education and engineering workbench built with **Vanilla ES Modules**, **HTML5 Canvas**, **Three.js**, **Chart.js**, and **GSAP**. Developed by **Yash Surve** (MESWCOE — Automation & Robotics Engineering), it brings three interactive simulation engines into one cohesive aerospace-inspired interface with optional Supabase authentication and instant Guest Demo access.
+**VectraSim Suite** is a zero-backend, multi-page robotics simulation workbench built with **Vanilla ES Modules** and **Three.js**. Created by **Yash Surve** (B.E. Automation &amp; Robotics Engineering, MESWCOE, Pune), it pairs a calm light-editorial landing site (`#f8f9f7` + `#09674e`) with three unified dark-studio simulation workbenches (`src/sim-studio.css`) that launch immediately in guest mode — with optional Supabase authentication for cloud-saved configurations.
 
-### Highlights at a Glance
-
-- **Three Dedicated Simulation Engines:** **SLAM Engine** (autonomous mapping & localization), **NEXUS 6-DOF** (robotic manipulator kinematics, planning & dynamics), and **HIVE 3D** (multi-robot warehouse logistics & fleet scheduling).
-- **Zero-Backend Ready:** Runs completely client-side in any modern browser; Supabase credentials (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`) unlock account sessions while automatically falling back to offline/guest mode when omitted.
-- **Latest NEXUS Kinematics & Physics Upgrades (Waves 1–3):** Redundant DLS Jacobian null-space posture optimization, Quintic ($C^2$) & LSPB blended trajectories, 3D RRT path planning with greedy shortcut smoothing, Monte Carlo reachable workspace point clouds, Newton-Euler payload/inertia torque dynamics, critically damped servo tracking, top-down wrist orientation lock, and grasp stability metrics.
-- **Automated Production & QA Pipeline:** Multi-page Vite build verified against `public/sitemap.xml`, native `404.html` routing tests, 20-case Playwright viewport checks (`320px`–`1440px`), and strict HTTP security headers via `vercel.json`.
+- **No install, no ROS setup, no login wall:** Click straight into any simulator as a guest from desktop or mobile.
+- **Honest, inspectable robotics math:** Ground-truth-isolated SLAM perception and Nav2 planning, world-space finger-pad grasp verification on NEXUS, and reproducible seed-42 multi-AMR dispatch trials on HIVE.
+- **One cohesive studio UX:** Shared floating transport bar, collapsible `? Guide` chips, live throttled EKF telemetry HUD, NEXUS Day Mode, and zero-file procedural Web Audio cues.
 
 ---
 
@@ -57,25 +55,25 @@
 <table>
   <tr>
     <td align="center" width="33.3%">
-      <a href="https://vectrasim.vercel.app/src/slam_landing.html">
-        <img src="public/slam_simulator.png" alt="SLAM Perception — Interactive Three.js WebGL LiDAR & EKF Preview" width="100%" />
+      <a href="https://vectrasim.vercel.app/nexus.html">
+        <img src="public/sim-nexus.png" alt="NEXUS 6-DOF Studio Workbench lifting the 8 kg box at 60 FPS" width="100%" />
       </a><br />
-      <strong>1. SLAM Perception</strong><br />
-      <sub>360&deg; Raycasting LiDAR &bull; 2&sigma; EKF Covariance &bull; 500 MCL Particles</sub>
+      <strong>NEXUS 6-DOF</strong><br />
+      <sub>Dark Studio &amp; Day Mode &bull; Verified Pad Contact &bull; 60 FPS</sub>
     </td>
     <td align="center" width="33.3%">
-      <a href="https://vectrasim.vercel.app/src/nexus_landing.html">
-        <img src="public/nexus_simulator.png" alt="NEXUS 6-DOF Arm — Interactive Three.js DLS IK & Jacobian Preview" width="100%" />
+      <a href="https://vectrasim.vercel.app/slam.html">
+        <img src="public/sim-slam.png" alt="SLAM Studio running Corridor Loop at 60 FPS with live EKF HUD and TF tree" width="100%" />
       </a><br />
-      <strong>2. NEXUS 6-DOF Arm</strong><br />
-      <sub>6-DOF Articulated Arm &bull; &lt;1.2ms DLS IK &bull; 3&times;N Analytical Jacobian</sub>
+      <strong>SLAM Studio</strong><br />
+      <sub>Ground-Truth-Isolated LiDAR &bull; EKF HUD &bull; Nav2 &amp; Loop Closure</sub>
     </td>
     <td align="center" width="33.3%">
-      <a href="https://vectrasim.vercel.app/src/hive_landing.html">
-        <img src="public/hive_simulator.png" alt="HIVE 3D Swarm — Interactive Three.js Multi-AMR Warehouse Preview" width="100%" />
+      <a href="https://vectrasim.vercel.app/hive.html">
+        <img src="public/sim-hive.png" alt="HIVE 3D Fleet Cockpit with lifting AMR and Space-Time A* paths" width="100%" />
       </a><br />
-      <strong>3. HIVE 3D Swarm</strong><br />
-      <sub>4 AMRs &bull; 90m&sup2; Grid &bull; 4D Space-Time A* &amp; Scissor-Lift Telemetry</sub>
+      <strong>HIVE 3D</strong><br />
+      <sub>Cleaned Cockpit &bull; Space-Time A* &bull; Live Fleet Cards</sub>
     </td>
   </tr>
 </table>
@@ -84,73 +82,95 @@
 
 ---
 
+## Unified Studio UI
+
+Every simulator shares a calm dark-studio design language inspired by Foxglove, Isaac Sim, and MuJoCo, while the homepage, landing pages, and legal pages share the light-editorial `#f8f9f7` + `#09674e` system:
+
+| Layer | Module | What It Provides |
+| :--- | :--- | :--- |
+| **Studio Theme** | `src/sim-studio.css` | Calm dark workbench surfaces, crisp tabular telemetry, and full NEXUS `body.day-mode` support |
+| **SLAM Shell** | `src/slam/slam-studio.css` | 3-column `100dvh` layout, `46px` top bar, dark-styled controls, and mobile slide-over drawers (`375px`–`1440px`) |
+| **Playback Bar** | `src/components/playback-bar.js` | Shared floating transport pill (Play/Pause, `0.5x` / `1x` / `2x`, Reset, camera presets, shortcut sheet) |
+| **Guide Chip** | `src/components/hint-chip.js` | Collapsible `? Guide` popover replacing always-open overlays across NEXUS, SLAM, and HIVE |
+| **EKF HUD** | `src/components/ekf-hud.js` | ~5 Hz throttled live EKF telemetry card (`ODOM` vs `EKF`, `2σ`, corner count, drift sparkline; auto-collapses `< 768px`) |
+| **Dispatch Chart** | `src/components/dispatch-chart.js` | Live inline SVG comparison across Nearest, Battery, Priority, and Auction allocation strategies |
+| **Editorial Charts** | `src/components/engineering-charts.js` | Zero-dependency light-editorial SVG charts powering the homepage engineering evidence section |
+| **Web Audio** | `src/SoundManager.js` | Procedural servo whirr, pneumatic jaw click, mass-scaled pallet thud, and completion chimes (muted by default) |
+
+---
+
 ## Platform Architecture
 
-Vite builds a **10-entry multi-page application** (`vite.config.js`): a unified entry hub (`index.html`), dedicated product landing pages (`src/*_landing.html`), standalone simulator workspaces (`slam.html`, `nexus.html`, `hive.html`), legal pages (`privacy.html`, `terms.html`), and an interactive `404.html` fallback powered by client-side search (`src/not_found.js`).
+Vite builds a **10-entry multi-page application** (`vite.config.js`): a light-editorial entry hub (`index.html`), three matching engine landing pages (`src/*_landing.html`), three standalone 3D simulators (`nexus.html`, `slam.html`, `hive.html`), legal pages (`privacy.html`, `terms.html`), and a searchable `404.html` fallback.
 
 ```mermaid
 flowchart LR
-    Hub["index.html<br/>Landing, Auth & Hub"] -->|"Auth / Guest"| SL["src/slam_landing.html"]
-    Hub -->|"Auth / Guest"| NL["src/nexus_landing.html"]
-    Hub -->|"Auth / Guest"| HL["src/hive_landing.html"]
-    SL --> S["slam.html<br/>SLAM Engine (WebGL)"]
-    NL --> N["nexus.html<br/>NEXUS 6-DOF Engine"]
-    HL --> H["hive.html<br/>HIVE 3D Swarm"]
-    S --- M["src/*.js<br/>Modular SLAM Modules"]
+    Hub["index.html<br/>Editorial Home, Charts &amp; Auth/Guest Hub"] -->|"Guest / Auth"| N["nexus.html<br/>NEXUS 6-DOF (r128 CDN)"]
+    Hub -->|"Guest / Auth"| S["slam.html<br/>SLAM Studio (Three 0.183.1)"]
+    Hub -->|"Guest / Auth"| H["hive.html<br/>HIVE 3D (Three 0.183.1)"]
+    Hub --> NL["src/nexus_landing.html"]
+    Hub --> SL["src/slam_landing.html"]
+    Hub --> HL["src/hive_landing.html"]
+    NL --> N
+    SL --> S
+    HL --> H
+    S --- SM["src/slam/*<br/>LiDAR · Kinematics · Mapper<br/>NavStack · LoopClosure · Scene"]
+    N & S & H --- UI["src/sim-studio.css + src/components/*<br/>playback-bar · hint-chip · ekf-hud · SoundManager"]
+    H --- DS["src/dispatch.js + dispatch-chart.js"]
     Hub --> L["privacy.html &bull; terms.html"]
-    Hub -.->|"Unknown Route"| NF["404.html<br/>not_found.js Search"]
+    Hub -.->|"Unknown Route"| NF["404.html<br/>not_found.js"]
 ```
 
 ### Multi-Page Route Map
 
-| Route / File | Role | Rendering Stack |
+| Route | Role | Stack |
 | :--- | :--- | :--- |
-| `/` (`index.html`) | Platform landing, Supabase Auth / Guest Demo modal & Engine Hub | HTML/CSS, `src/theme.css`, `src/supabase-client.js` |
-| `/src/slam_landing.html` | SLAM Engine overview, capabilities & launch gate | Shared tokens + `src/ui_enhancements.js` |
-| `/src/nexus_landing.html` | NEXUS 6-DOF overview, kinematics highlights & launch gate | Shared tokens + `src/ui_enhancements.js` |
-| `/src/hive_landing.html` | HIVE 3D swarm overview, scheduling highlights & launch gate | Shared tokens + `src/ui_enhancements.js` |
-| `/slam.html` | **SLAM Engine** — 3D WebGL LiDAR simulator + EKF & MCL HUD | Three.js `0.184.0` (`OrbitControls`, `EffectComposer`, `UnrealBloomPass`) |
-| `/nexus.html` | **NEXUS 6-DOF** — Self-contained 2–6 DOF manipulator & dynamics lab | Three.js `r128` (`OrbitControls`, `TransformControls`), Chart.js `3.9.1`, GSAP `3.12.2` |
-| `/hive.html` | **HIVE 3D** — Warehouse multi-AMR simulator & benchmark dashboard | Three.js `0.184.0` (`importmap`), Chart.js `3.9.1` |
-| `/privacy.html`, `/terms.html` | Legal documentation pages indexed in `public/sitemap.xml` | Shared UI enhancements & SEO meta tags |
-| `/404.html` | Branded recovery page (`noindex, follow`) with live route search | `src/not_found.css`, `src/not_found.js` |
+| `/` (`index.html`) | Light-editorial homepage, interactive SVG evidence charts, Auth/Guest drawer & Hub | `src/home.css`, `src/components/engineering-charts.js`, `src/supabase-client.js` |
+| `/src/nexus_landing.html` | NEXUS feature overview & launch gate | `src/engine-landing.css`, `public/sim-nexus.{webp,png}` |
+| `/src/slam_landing.html` | SLAM Studio overview & launch gate | `src/engine-landing.css`, `public/sim-slam.{webp,png}` |
+| `/src/hive_landing.html` | HIVE 3D overview & launch gate | `src/engine-landing.css`, `public/sim-hive.{webp,png}` |
+| `/nexus.html` | **NEXUS 6-DOF** — Pick-and-place cell, FK/IK/DH lab, RRT, torques & Day Mode | Three.js `r128` (CDN), Chart.js, GSAP, `src/sim-studio.css`, `src/SoundManager.js` |
+| `/slam.html` | **SLAM Studio** — Ground-truth-isolated LiDAR, EKF, Nav2 costmap & SE(2) loop closure | Bundled `three@0.183.1`, `src/slam/*`, `src/EKFEstimator.js`, `src/components/ekf-hud.js` |
+| `/hive.html` | **HIVE 3D** — Warehouse multi-AMR fleet cockpit & dispatch benchmark dashboard | Bundled `three@0.183.1`, `src/dispatch.js`, `src/components/dispatch-chart.js` |
+| `/privacy.html`, `/terms.html` | Legal pages indexed in `public/sitemap.xml` | `src/editorial-pages.css` |
+| `/404.html` | Branded recovery page (`noindex, follow`) with client-side route search | `src/editorial-pages.css`, `src/not_found.css`, `src/not_found.js` |
 
 ---
 
-## Reproducing the guest demos
+## Verified Benchmarks
 
-Run `npm run build` followed by `npm run verify:engines` with Playwright Chromium installed. Set DEMO_URL to test an existing deployment. Tests inject a guest session and exercise the three operating pages.
+Every number shown on the homepage and below comes directly from running the real solver and benchmark code:
 
-- **NEXUS** — Open `Move the arm` and solve `(12, 8, 0)` using DLS from the poised ready pose. In local Chromium (`npm run verify:engines`) the wrist flange reached `(11.993, 7.997, -0.004)`, residual `0.0089` model units in `7` iterations (tolerance `0.4`). Pick-and-place verifies actual world-space finger-pad positions before lifting: Box (`1.60 u` pad gap, `8.0 kg`) landed at `(8.500, 1.100, -4.500)`, Canister (`1.24 u`, `6.0 kg`) at `(8.500, 1.000, -4.500)`, Gear (`2.10 u`, `4.5 kg`) at `(8.500, 0.550, -4.500)`, and a `+1.80 u` offset box was rejected and left untouched on the table. Guest curriculum completion uses localStorage on the same origin. Custom cloud DH records require authentication.
-- **SLAM** — Pose Comparison → Replay uses 180 steps at 60 simulated Hz, moving from (1.5, 2) to (4.5, 2) m at heading zero. At 5% encoder bias the analytic final odometry error is 0.15 m. The EKF integrates identical forward increments and adds recorded noise-free 90-ray scans. The live default uses uniform range error up to 2% of 6 m once per step. One pixel is 1 cm. Map x/y correspond to scene x/z. Truth initializes the filter, generates world-space endpoints used for landmark association and bearing, and scores errors. This is a truth-assisted demonstration. Process variances are 0.04 px² and 0.002 rad², measurement variances 9 px² and 0.008 rad². A*, Dijkstra and frontier exploration run in 3D. Bug2 and loop closure are modular 2D implementations.
-- **HIVE** — Test All shares dispatch policies with live orders. Each isolated trial starts with 90/72/84/65% battery and seed 42. Robots travel one Manhattan cell per second and spend two seconds handling each delivery. Completion counts divided by three minutes give throughput. These trials exclude traffic, charging and worker interactions. The live warehouse journey checks an actual delivery separately.
+- **NEXUS 6-DOF (DLS IK &amp; Grasp Verification)**
+  - From the ready pose, `solveIK_DLS()` reached **`(11.993, 7.997, -0.004)`** for target **`(12.000, 8.000, 0.000)`** — residual **`0.0089 u`** in **`7` iterations** (`tol 0.4 u`).
+  - Pick-and-place checks actual world-space finger-pad positions before lifting: **Box** (`1.60 u`, `8.0 kg`) → `(8.500, 1.100, -4.500)`, **Canister** (`1.24 u`, `6.0 kg`) → `(8.500, 1.000, -4.500)`, **Gear** (`2.10 u`, `4.5 kg`) → `(8.500, 0.550, -4.500)`, and a **`+1.80 u` offset box** is honestly rejected and left untouched.
+- **SLAM Studio (Ground-Truth-Isolated Replay &amp; Loop Closure)**
+  - `runReplayBenchmark({ LidarSensor, EKFEstimator })` in `src/slam/MetricsAndExport.js` (`seed 42`, `3.0 m`, `180` steps, `+5%` encoder bias, polar scans only): **Raw Odom RMSE `0.0870 m`** vs **EKF RMSE `0.0113 m`** (**`−87.0%`**, `4` corners locked; final error **`0.150 m → 0.008 m`**).
+  - `Corridor Loop` SE(2) loop closure (`src/slam/LoopClosure.js` chamfer correlative search + Cauchy point-to-line Gauss-Newton ICP): `38` keyframes, `2` loop edges, pose error snapped **`0.906 m → 0.004 m`** (`RMSE 1.4 px`).
+  - ROS-compatible exports verified: `.pgm` + `.yaml` occupancy map, RGBA PNG map, 8-column trajectory CSV, and environment JSON round-trip.
+- **HIVE 3D (Multi-AMR Dispatch, `src/dispatch.js`)**
+  - Isolated `seed 42`, `180 s` trial (`90/72/84/65%` starting SOC, excluding traffic and charging): **Nearest** and **Battery-Aware** completed **`34` orders** (`11.3/min`), while **Priority** and **Auction (CNP)** completed **`32` orders** (`10.7/min`).
+
+---
 
 ## Simulator Engines
 
-### 1. SLAM Engine (`slam.html` & modular `src/*.js`)
-
-Real-time autonomous mobile robotics simulation combining 3D WebGL post-processing visualization with classical localization, mapping, and navigation modules:
-
-- **Localization & Uncertainty:** **EKF Sensor Fusion** with live $2\sigma$ covariance ellipse readout (`#chkEKF`, `#chkCovarianceEllipse`, `#statEKF`), togglable **Particle Filter (MCL)** (`src/ParticleFilter.js`), and keyframe scan-matching loop closure (`src/LoopClosureDetector.js`).
-- **Perception & Mapping:** Configurable 2D LiDAR raycasting with Gaussian noise (`src/Lidar.js`), optional 8-channel **3D LiDAR** & **3D Voxel Map** toggles in `slam.html`, Bayesian occupancy grid (`src/Mapper.js`), and 3D point cloud rendering (`src/PointCloudViewer.js`).
-- **Pathfinding & Exploration:** Interactive **A\*** (`src/AStar.js`), **Dijkstra** (`src/Dijkstra.js`), **Bug2** (`src/BugAlgorithm.js`), and **Auto-Explore (Frontier)** (`src/FrontierExplorer.js`) alongside **Dynamic Obstacles** (`src/DynamicObstacles.js`) and **Dynamic Humans** (`src/DynamicHumans.js`).
-- **Vehicle Kinematics & Workspace:** Differential, Ackermann, and Holonomic robot models (`src/Robot.js`), multi-camera modes (`Top-Down`, `Follow`, `Free`) in `slam.html`, mobile virtual joystick (`src/JoystickManager.js`), and modular Canvas telemetry/comparison support (`src/main.js`). Note: `slam.html` runs the 3D WebGL engine (`Three.js 0.184.0`), while `src/*.js` holds the modular 2D Canvas SLAM architecture.
+### 1. SLAM Studio (`slam.html` &amp; `src/slam/*`)
+- **Ground-Truth-Isolated Perception (`LidarSensor.js`):** 2D spinning LiDAR casting walls, dynamic obstacles, and humans in pure polar coordinates (`distance`, `angle`) with blind zone (`12 px`), range-dependent Gaussian noise, and grazing-angle dropouts.
+- **Kinematics &amp; Slip (`RobotKinematics.js`):** S-curve jerk/accel-limited Differential, Ackermann, and Holonomic models with configurable scale bias, wheel-radius asymmetry, slip noise, and subtle chassis pitch.
+- **Incremental Nav2 Costmap (`OccupancyMapper.js`):** Bayesian log-odds grid updated incrementally with exact inscribed/inflation cost layers and `flipY = true` texture alignment.
+- **Autonomous Navigation (`NavStack.js`):** Min-heap `A*`, `Dijkstra`, and `Theta*` global planners; `DWA` and `Pure Pursuit` local controllers; Yamauchi frontier exploration; and 4-stage Nav2 recovery (`CLEAR_COSTMAP → SPIN_360 → BACKUP → REPLAN`).
+- **EKF &amp; Loop Closure (`src/EKFEstimator.js`, `LoopClosure.js`):** Split-and-merge corner extraction, 2-DOF Mahalanobis gating (`d² < 9.21`), Joseph-form covariance updates, and chamfer correlative + Cauchy point-to-line SE(2) Gauss-Newton pose-graph optimization.
+- **Metrics, TF &amp; Exports (`MetricsAndExport.js`, `SceneManager.js`):** Live `ATE RMSE`, `RPE (1s)`, coverage %, scan Hz, replans, loop closures, SE(2) TF tree (`map → odom → base → laser`), and ROS `.pgm`+`.yaml` / PNG / CSV / JSON exports.
 
 ### 2. NEXUS 6-DOF (`nexus.html`)
+- **Phased Pick-and-Place Cell:** Clean entry screen (`Box` / `Canister` / `Gear`, `Pick and place`, `Pause`, `Reset`, live phase badge, `3/4 view` &amp; `Side close-up`) moving through `Approach → Descent → Close → Lift → Transfer → Place → Release → Retreat` with verified pad contact.
+- **Deeper Engineering Drawers:** Joint jogging (2–6 DOF), DH editor, DLS Jacobian &amp; Singularity-Damped CCD IK with null-space posture optimization, Quintic ($C^2$) &amp; LSPB trajectories, 3D RRT path planner with smoothing, Monte Carlo reachable workspace cloud, Newton-Euler payload/torque telemetry, and ghost-preview scripting.
+- **Studio Controls &amp; Audio:** Calm dark studio shell with full Day Mode toggle, `? Guide` chip, and procedural Web Audio cues (`src/SoundManager.js`).
 
-Interactive 2–6 DOF articulated robotic manipulator sandbox designed for kinematics, motion planning, grasp physics, and dynamics analysis:
-
-- **Dual Inverse Kinematics & Null-Space Optimization:** Switch live between **Damped Least Squares (Jacobian)** and **Singularity-Damped CCD**, with an analytical **DLS Null-Space Secondary Objective** that avoids joint limits and optionally biases wrist orientation downward while checking per-iteration safety collisions.
-- **SE(3) Transform & Workspace Analysis:** Live $T_0^N$ pose matrix panel, Yoshikawa manipulability & condition-number diagnostics, and an on-demand **Monte Carlo Reachable Workspace Point Cloud** (1,400 sampled configurations color-graded by radial reach).
-- **Motion Planning & Trajectory Profiling:** Choose **Quintic ($C^2$)** minimum-jerk polynomials or adjustable **LSPB** (`Blend tb` slider) profiles, or generate obstacle-avoiding 3D paths with the integrated **RRT Path Planner** (`planRRTPath` + `smoothRRTPath` with goal-biased sampling and greedy shortcutting).
-- **Newton-Euler Dynamics & Realistic Grasp Physics:** Computes recursive joint torques including gravitational link weights, carried payload wrench (`box: 8.0 kg`, `gear: 4.5 kg`, `canister: 6.0 kg`), and link inertia dynamics; drives pick-and-place motion with **critically damped servo tracking** ($k_{\text{spring}} = 1600$, $k_{\text{damping}} = 80$), top-down wrist pitch lock, aligned pallet placement, and an active **grasp stability metric** ($\varepsilon$ score with $\mu = 0.65$ friction cone & force-closure indicator).
-
-### 3. HIVE 3D (`hive.html`)
-
-3D multi-agent warehouse automation simulator built around conflict-free coordination and fleet dispatch optimization:
-
-- **Conflict-Free Space-Time Pathfinding:** Min-heap A\* paired with a `SpaceTimeReservations` vertex-and-edge reservation table (`isVertexReserved`, `isEdgeReserved`) to prevent swaps and head-on collisions, tracked via live `DECONFLICTS` / `DEADLOCKS` / `AVOIDS` telemetry.
-- **Four Selectable Dispatch Strategies & Live Benchmark Modal:** Compare fleet performance live across **Nearest-Robot**, **Battery-Aware** (SOC quadratic penalty), **Priority-Aware** (urgent SKU weighting), and **Auction-Based (CNP)** Contract Net Protocol bidding (`dist`, SOC, load, and urgency weights).
+### 3. HIVE 3D (`hive.html` &amp; `src/dispatch.js`)
+- **Conflict-Free Fleet Navigation:** Four lifting AMRs (beveled chassis, corner LiDAR cutouts, state-colored LED strips, cargo totes) navigating instanced high-bay steel racking with a 4D `(x, y, t)` vertex-and-edge reservation table (`Space-Time A*`) and dynamic human workers.
+- **Cleaned Mission Cockpit:** `46px` top bar with single-line KPIs, non-clipping `STATUS` / `CHARTS` / `POLICY` tabs, accent-bordered `R-01`–`R-04` cards, crisp `3×2` bottom-left KPI grid (`DONE`, `AVG`, `QUEUE`, `AVOIDS`, `RESOLVED`, `RATE/MIN`), live `dispatch-chart.js`, shared playback bar, and `? Guide` chip.
 
 ---
 
@@ -158,73 +178,69 @@ Interactive 2–6 DOF articulated robotic manipulator sandbox designed for kinem
 
 ```text
 slam-simulator/
-├── index.html                  # Unified landing page, Auth/Guest modal & simulator hub
-├── slam.html                   # Standalone SLAM Engine (Three.js 0.184.0 + UnrealBloom)
-├── nexus.html                  # Standalone NEXUS 6-DOF simulator (Three.js r128 + Chart.js + GSAP)
-├── hive.html                   # Standalone HIVE 3D swarm logistics simulator (Three.js 0.184.0 + Chart.js)
-├── 404.html                    # Branded 404 fallback page with client-side search (noindex, follow)
-├── privacy.html                # Privacy Policy page
-├── terms.html                  # Terms & Conditions page
-├── style.css                   # Shared layout stylesheet
-├── vite.config.js              # Multi-page Rollup build entries (10 HTML pages)
-├── vercel.json                 # Vercel static build config & 8 HTTP security headers
-├── package.json                # NPM scripts (dev, build, preview, verify, test:404) & deps
-├── PROJECT_CONTEXT.md          # Architectural reference & development history
+├── index.html                    # Editorial homepage, SVG evidence charts, Auth/Guest drawer & Hub
+├── slam.html                     # SLAM Studio workbench (bundled three@0.183.1)
+├── nexus.html                    # NEXUS 6-DOF manipulator lab (Three.js r128 CDN + Chart.js + GSAP)
+├── hive.html                     # HIVE 3D swarm cockpit (bundled three@0.183.1)
+├── 404.html                      # Searchable 404 recovery page (noindex, follow)
+├── privacy.html                  # Privacy Policy
+├── terms.html                    # Terms & Conditions
+├── style.css                     # Legacy shared layout stylesheet
+├── vite.config.js                # 10-entry multi-page Rollup build config
+├── vercel.json                   # Static build config & 8 HTTP security headers
+├── package.json                  # Scripts (dev, build, preview, verify, verify:engines, test:404)
 │
-├── public/                     # Static assets copied directly to dist/
-│   ├── robots.txt              # Crawler allow rules + sitemap location
-│   ├── sitemap.xml             # Canonical index of 9 public routes
-│   ├── slam_simulator.png      # SLAM Perception landing & WebGL preview screenshot
-│   ├── nexus_simulator.png     # NEXUS 6-DOF Arm landing & WebGL preview screenshot
-│   ├── hive_simulator.png      # HIVE 3D Swarm landing & WebGL preview screenshot
-│   ├── slam and lidar.png      # VectraSim Suite unified platform hero screenshot
-│   └── donate.jpeg             # Project support QR code
+├── public/                       # Static assets copied to dist/
+│   ├── sim-nexus.png / .webp     # Fresh 60 FPS NEXUS 6-DOF studio preview (1440×900)
+│   ├── sim-slam.png / .webp      # Fresh 60 FPS SLAM Studio preview (1440×900)
+│   ├── sim-hive.png / .webp      # Fresh HIVE 3D cockpit preview (1440×900)
+│   ├── nexus-arm-view.png / .webp# Homepage hero image (NEXUS lifting 8 kg box)
+│   ├── robots.txt                # Crawler directives
+│   ├── sitemap.xml               # Canonical index of 9 public routes
+│   └── donate.jpeg               # Optional project support QR
 │
 ├── src/
-│   ├── slam_landing.html       # SLAM Engine product landing page
-│   ├── nexus_landing.html      # NEXUS 6-DOF product landing page
-│   ├── hive_landing.html       # HIVE 3D product landing page
-│   ├── tokens.css              # Design tokens (colors, typography, radii, shadows)
-│   ├── theme.css               # Shared aerospace dark-mode UI utilities
-│   ├── ui_enhancements.css     # Scroll bar, cookie banner, back-to-top & FAQ styles
-│   ├── ui_enhancements.js      # HTTPS redirect, cookie consent, scroll & FAQ interactions
-│   ├── not_found.css           # Styles for branded 404 search experience
-│   ├── not_found.js            # Client-side SITE_INDEX fuzzy matcher for 404.html
-│   ├── supabase-client.js      # Optional Supabase auth client with offline fallback
+│   ├── slam/                     # Phase 1–4 SLAM Studio workbench
+│   │   ├── LidarSensor.js        # Ground-truth-isolated 2D polar LiDAR raycaster
+│   │   ├── RobotKinematics.js    # S-curve Diff/Ackermann/Omni kinematics & slip model
+│   │   ├── OccupancyMapper.js    # Bayesian log-odds grid + incremental Nav2 costmap
+│   │   ├── NavStack.js           # A*, Dijkstra, Theta*, DWA, Pure Pursuit, Frontier & recovery
+│   │   ├── LoopClosure.js        # Chamfer correlative search + Cauchy SE(2) Gauss-Newton ICP
+│   │   ├── MetricsAndExport.js   # ATE/RPE, 3.0 m replay benchmark, presets & ROS exports
+│   │   ├── SceneManager.js       # Three.js 3D scene, AMR, TF/path/costmap overlays
+│   │   └── slam-studio.css       # 3-column dark studio shell & mobile drawers
 │   │
-│   ├── main.js                 # Modular SLAM bootstrap, game loop & planner comparison
-│   ├── Renderer.js             # Multi-layer HTML5 Canvas renderer & fog-of-war
-│   ├── Environment.js          # Base, custom & dynamic wall map manager
-│   ├── Robot.js                # Differential, Ackermann & Holonomic kinematics
-│   ├── Lidar.js                # 2D raycaster with configurable Gaussian noise
-│   ├── Mapper.js               # Bayesian occupancy grid mapper
-│   ├── AStar.js                # Grid A* path planner
-│   ├── Dijkstra.js             # Dijkstra shortest-path planner
-│   ├── BugAlgorithm.js         # Bug2 reactive boundary-following planner
-│   ├── FrontierExplorer.js     # Autonomous frontier exploration selector
-│   ├── ParticleFilter.js       # Monte Carlo Localization (MCL)
-│   ├── LoopClosureDetector.js  # Keyframe scan-matching loop closure
-│   ├── PointCloudViewer.js     # Three.js 3D LiDAR point cloud visualizer
-│   ├── DynamicObstacles.js     # Moving geometric obstacles
-│   ├── DynamicHumans.js        # Moving pedestrian agents
-│   ├── ChartManager.js         # Chart.js polar LiDAR range plot
-│   ├── DynamicsChartManager.js # Chart.js linear/angular velocity plots
-│   ├── SensorVisualizer.js     # Pose, compass & sensor HUD widgets
-│   ├── StatsTracker.js         # Coverage %, travel distance & collision counters
-│   ├── TutorialManager.js      # Interactive step-by-step SLAM onboarding
-│   ├── JoystickManager.js      # Mobile virtual thumbstick controller
-│   └── SoundManager.js         # Web Audio synthesizer feedback cues
+│   ├── components/               # Shared zero-dependency UI components
+│   │   ├── playback-bar.js       # Floating transport bar (Play/Pause, speed, camera, ?)
+│   │   ├── hint-chip.js          # Collapsible ? Guide popover
+│   │   ├── ekf-hud.js            # ~5 Hz live EKF telemetry & drift sparkline HUD
+│   │   ├── dispatch-chart.js     # Live HIVE inline SVG dispatch comparison chart
+│   │   └── engineering-charts.js # Light-editorial homepage SVG evidence charts
+│   │
+│   ├── home.css                  # Light-editorial homepage styles (#f8f9f7 + #09674e)
+│   ├── engine-landing.css        # Shared styles for src/*_landing.html
+│   ├── editorial-pages.css       # Shared styles for privacy, terms & 404
+│   ├── sim-studio.css            # Dark studio workbench override + NEXUS Day Mode
+│   ├── EKFEstimator.js           # Corner-based EKF with Mahalanobis gating & Joseph update
+│   ├── dispatch.js               # Deterministic seed-42 multi-AMR dispatch evaluator
+│   ├── SoundManager.js           # Procedural Web Audio synthesizer cues
+│   ├── supabase-client.js        # Optional Supabase auth client with offline guest fallback
+│   ├── nexus_landing.html        # NEXUS overview page
+│   ├── slam_landing.html         # SLAM overview page
+│   ├── hive_landing.html         # HIVE overview page
+│   ├── not_found.css / .js       # Client-side search index for 404.html
+│   └── ...                       # Modular 2D Canvas SLAM modules (AStar, Mapper, MCL, etc.)
 │
 ├── scripts/
-│   ├── verify-build.js         # Audits dist/ against sitemap.xml, 404.html & vercel.json
-│   └── verify-viewports.js     # Playwright check across 5 viewports x 4 landing pages (20 checks)
+│   ├── verify-build.js           # Audits dist/ vs sitemap.xml, 404.html & vercel.json
+│   ├── verify-viewports.js       # 20 Playwright checks (320px–1440px × 4 landing pages)
+│   └── verify-engines.js         # Headless NEXUS / SLAM / HIVE benchmark & smoke checks
 │
 └── smoke/
-    ├── 404.spec.js             # HTTP 404/200 static server contract & legal route guards
-    ├── slam_ekf.spec.js        # SLAM EKF sensor fusion, 2σ ellipse & WASD drive E2E test
-    ├── smoke.spec.js           # Full registration, hub & landing E2E user journey
-    ├── launch.spec.js          # Initial console-error boot check
-    └── *.js                    # Ad-hoc browser/DOM verification helpers
+    ├── 404.spec.js               # HTTP 404/200 & legal route checks against dist/
+    ├── smoke.spec.js             # Guest launch flow across homepage & simulators
+    ├── launch.spec.js            # Boot console-error check
+    └── slam_ekf.spec.js          # SLAM Studio EKF, replay & HUD E2E test
 ```
 
 ---
@@ -233,8 +249,8 @@ slam-simulator/
 
 ### Prerequisites
 
-- **Node.js** `v18+` (with `npm`)
-- Optional for Playwright tests: Chromium installed via `npx playwright install chromium`
+- **Node.js** `v18+` and `npm`
+- Optional for Playwright verification: `npx playwright install chromium`
 
 ### Setup & Run
 
@@ -246,15 +262,15 @@ cd robotic-Slam-lidar-simulator
 # 2. Install dependencies
 npm install
 
-# 3. Start Vite development server (default: http://localhost:5173)
+# 3. Start Vite dev server (http://localhost:5173)
 npm run dev
 ```
 
-### Optional Supabase Authentication (`.env`)
+> **Windows tip:** Launch `npm run dev` using matching drive-letter casing (e.g., uppercase `C:\...`) to avoid Vite 7's Windows `?html-proxy` root-replacement mismatch on inline module scripts.
 
-Authentication is **optional**. When `.env` is absent or incomplete, `src/supabase-client.js` sets `window.supabase = null` and visitors can immediately enter via **Guest / Demo Access** or simulated local sessions.
+### Optional Supabase Auth (`.env`)
 
-To enable live Supabase Auth, create `.env` in the repository root (already gitignored):
+When `.env` is absent, `src/supabase-client.js` sets `window.supabase = null` and every simulator remains accessible in **Guest Mode**. To enable cloud accounts, add a `.env` file (gitignored):
 
 ```env
 VITE_SUPABASE_URL=https://your-project-id.supabase.co
@@ -265,44 +281,36 @@ VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 
 ## Verification & Testing
 
-Every script below is wired in `package.json`:
-
 | Command | Purpose |
 | :--- | :--- |
 | `npm run build` | Builds all 10 multi-page entries into `dist/` |
-| `npm run verify:build` | Validates `dist/` coverage against `public/sitemap.xml`, `404.html`, and `vercel.json` |
-| `npm run verify:viewports` | Validates overflow & primary CTA visibility across `320px`, `375px`, `768px`, `1024px`, and `1440px` on all 4 landing pages (`20` tests) |
-| `npm run test:404` | Runs Playwright `smoke/404.spec.js` against `dist/` verifying HTTP `404`, HTTP `200`, `privacy.html` / `terms.html`, and 404 search markup |
-| `npm run verify` | **Full release gate:** runs `build` &rarr; `verify:build` &rarr; `verify:viewports` |
-| `npx playwright test` | Runs Playwright E2E specs in `smoke/` (`launch.spec.js`, `smoke.spec.js`, `slam_ekf.spec.js`, `404.spec.js`) |
-
-> Note: `smoke.spec.js`, `launch.spec.js`, and `slam_ekf.spec.js` expect the Vite dev server running at `http://localhost:5173` (`npm run dev`).
+| `npm run verify:build` | Checks `dist/` against `public/sitemap.xml`, `404.html`, and `vercel.json` |
+| `npm run verify:viewports` | Runs 20 Playwright overflow & CTA checks across `320px`–`1440px` on all 4 landing pages |
+| `npm run verify` | **Release gate:** runs `build` &rarr; `verify:build` &rarr; `verify:viewports` |
+| `npm run test:404` | Verifies HTTP `404`/`200` behavior and legal routes against `dist/` |
+| `npm run verify:engines` | Runs deterministic dispatch & engine checks (`DEMO_URL` optional) |
 
 ---
 
 ## Deployment
 
-Production builds deploy cleanly on **Vercel** using `@vercel/static-build` configured in `vercel.json`:
+Deployed as a static multi-page build on **Vercel** (`vercel.json`):
 
-- **Build Command:** `npm run vercel-build` (`vite build`)
-- **Output Directory:** `dist`
-- **404 Routing:** Served natively by Vercel from `dist/404.html` (no `rewrites` overrides)
-- **Security Headers Applied Site-Wide:**
-  - `Content-Security-Policy` (restricted script, font, style, and connect sources)
-  - `Strict-Transport-Security` (`HSTS`)
-  - `X-Frame-Options: DENY` &bull; `X-Content-Type-Options: nosniff`
-  - `Referrer-Policy` &bull; `Permissions-Policy`
-  - `Cross-Origin-Opener-Policy` (`COOP`) &bull; `Cross-Origin-Resource-Policy` (`CORP`)
+- **Build command:** `npm run vercel-build` (`vite build`)
+- **Output directory:** `dist`
+- **404 handling:** Served natively from `dist/404.html`
+- **Security headers:** `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, and `CORP`
 
 ---
 
 <details>
-<summary><strong>Support the Project</strong> &mdash; Help keep VectraSim free and open for robotics students</summary>
+<summary><strong>About &amp; Support</strong> &mdash; Built by Yash Surve</summary>
 
 <div align="center">
   <br />
-  <img src="public/donate.jpeg" alt="Support VectraSim QR Code" width="220" />
-  <p><sub>Built by <strong>Yash Surve</strong> &bull; MESWCOE Automation &amp; Robotics Engineering</sub></p>
+  <img src="public/donate.jpeg" alt="Support VectraSim QR Code" width="200" />
+  <p><sub>Built over nine months by <strong>Yash Surve</strong> &bull; B.E. Automation &amp; Robotics Engineering, MESWCOE, Pune</sub></p>
+  <p><sub><a href="https://github.com/Yashs2024/robotic-Slam-lidar-simulator">GitHub</a> &bull; <a href="https://www.linkedin.com/in/yash-surve-3b6a72253">LinkedIn</a> &bull; <a href="mailto:yashusurve2005@gmail.com">Email</a></sub></p>
 </div>
 
 </details>

@@ -117,7 +117,7 @@
       <strong>Yash Surve</strong>
       <span class="proof-sep" aria-hidden="true">·</span>
       <span>Robotics Software · Kinematics · Navigation · WebGL</span>
-      <span class="proof-stack">ES Modules · Three.js · DLS IK · EKF / MCL · Space-Time A* · Playwright</span>
+      <span class="proof-stack">ES Modules · Three.js · DLS IK · EKF / Nav2 · Loop Closure · Space-Time A* · Playwright</span>
     </div>
     <div class="proof-links">
       <a href="https://github.com/Yashs2024/robotic-Slam-lidar-simulator">GitHub ↗</a>
@@ -144,7 +144,7 @@
       <figure class="preview">
         <picture style="display:contents">
           <source srcset="./sim-nexus.webp" type="image/webp">
-          <img src="./sim-nexus.png" alt="NEXUS 6-DOF pick-and-place simulator showing the compact task panel and robotic arm lifting the cargo box">
+          <img src="./sim-nexus.png" alt="NEXUS 6-DOF studio workbench showing the dark interface, Guide chip, Sound toggle, and robotic arm lifting the 8 kg box at 60 FPS after verifying pad contact">
         </picture>
       </figure>
     </article>
@@ -152,14 +152,14 @@
       <div class="engine-copy">
         <div class="engine-name"><b>SLAM</b><span>Mobile navigation</span></div>
         <h3>How far does the robot’s estimated position drift?</h3>
-        <p>Drive through a mapped environment with live LiDAR scans and compare raw odometry against EKF sensor fusion and ground truth.</p>
-        <div class="metric-line">Replay: <code>3 m</code> route · <code>5%</code> encoder bias → <code>0.15 m</code> analytic odometry drift</div>
+        <p>Navigate Corridor Loop with live LiDAR rays, Nav2 costmaps, loop closure, and a live EKF Estimator HUD comparing raw wheel odometry against sensor fusion.</p>
+        <div class="metric-line">Replay: <code>3 m</code> · <code>5%</code> bias → Odom <code>0.0870 m</code> vs EKF <code>0.0113 m</code> RMSE (−87.0%)</div>
         <a class="link" href="./slam.html" onclick="ensureGuest()">Launch SLAM ↗</a>
       </div>
       <figure class="preview">
         <picture style="display:contents">
           <source srcset="./sim-slam.webp" type="image/webp">
-          <img src="./sim-slam.png" alt="SLAM simulator showing the industrial AMR, live LiDAR rays, believed-pose drift ghost, and sensor controls">
+          <img src="./sim-slam.png" alt="SLAM Studio workbench showing the AMR navigating Corridor Loop at 60 FPS with live LiDAR rays, EKF Estimator drift sparkline, Nav2 path, SE(2) TF tree, and playback bar">
         </picture>
       </figure>
     </article>
@@ -167,14 +167,14 @@
       <div class="engine-copy">
         <div class="engine-name"><b>HIVE</b><span>Warehouse fleets</span></div>
         <h3>Which dispatch strategy completes more orders?</h3>
-        <p>Send urgent orders to four autonomous robots, inspect each assignment, and compare four allocation policies on the same order stream.</p>
+        <p>Send urgent orders to four autonomous robots, inspect each assignment across the cleaned cockpit, and compare four allocation policies on the same order stream.</p>
         <div class="metric-line">Seed 42 (180 s): Nearest / Battery <code>34</code> vs Priority / Auction <code>32</code> orders</div>
         <a class="link" href="./hive.html" onclick="ensureGuest()">Launch HIVE ↗</a>
       </div>
       <figure class="preview">
         <picture style="display:contents">
           <source srcset="./sim-hive.webp" type="image/webp">
-          <img src="./sim-hive.png" alt="HIVE 3D warehouse fleet simulator showing four lifting AMRs, instanced high-bay racking, and dispatch controls">
+          <img src="./sim-hive.png" alt="HIVE 3D fleet cockpit showing a lifting AMR following Space-Time A* paths through high-bay racking with R-01 to R-04 status cards, 3x2 KPI grid, and playback bar">
         </picture>
       </figure>
     </article>
@@ -229,7 +229,7 @@
       </figure>
       <figure class="chart-slot">
         <div id="chart-drift"></div>
-        <figcaption>Sampled from <code>slam.html</code>’s 180-step open-room replay (5% bias, noise-free scans, robot-frame polar only). Split-and-merge TLS corners, Mahalanobis gating (<code>d² &lt; 9.21</code>), and Joseph-form covariance cut RMSE by 97.8% (σ = 1.5 px noisy self-test: <code>0.0170 m</code>, −80.4%).</figcaption>
+        <figcaption>Computed by <code>runReplayBenchmark()</code> in <code>src/slam/MetricsAndExport.js</code> (seed 42, 3.0 m, +5% encoder bias, robot-frame polar scans only). Split-and-merge corners, Mahalanobis gating (<code>d² &lt; 9.21</code>), and Joseph-form covariance cut RMSE by 87.0% (4 corners locked; final error <code>0.150 m → 0.008 m</code>).</figcaption>
       </figure>
       <figure class="chart-slot span-full">
         <div id="chart-hive"></div>
@@ -239,25 +239,25 @@
 
     <div class="specs">
       <details>
-        <summary>NEXUS · Arm kinematics &amp; singularity damping</summary>
-        <p>Includes joint jogging (2–6 DOF), forward and inverse kinematics, Denavit-Hartenberg editing, teach-and-play trajectories, payload and torque telemetry, and null-space posture optimization. Near kinematic singularities (when Yoshikawa manipulability drops toward zero), Levenberg-Marquardt damping keeps joint updates bounded so the arm stays stable instead of spiking in velocity.</p>
+        <summary>NEXUS · Arm kinematics, studio UI &amp; singularity damping</summary>
+        <p>Styled in the calm dark studio shell (<code>src/sim-studio.css</code>) with a Day Mode theme, collapsible <code>? Guide</code> chip, and procedural Web Audio servo/jaw cues (<code>src/SoundManager.js</code>). Includes joint jogging (2–6 DOF), forward and inverse kinematics, Denavit-Hartenberg editing, teach-and-play trajectories, payload and torque telemetry, and null-space posture optimization. Near singularities, Levenberg-Marquardt damping keeps joint updates bounded so the arm stays stable instead of spiking in velocity.</p>
         <a class="link" href="./src/nexus_landing.html" onclick="ensureGuest()">Explore NEXUS features →</a>
       </details>
       <details>
-        <summary>SLAM · LiDAR raycasting &amp; localization</summary>
-        <p>Casts rays client-side against environment walls with configurable noise to build a Bayesian log-odds occupancy grid in real time. Compare raw odometry against EKF sensor fusion and Monte Carlo particle localization, and plan routes with A* and Dijkstra in 3D (Bug2 and scan-matching loop closure live in the modular 2D source).</p>
+        <summary>SLAM Studio · Ground-truth-isolated LiDAR, Nav2 &amp; loop closure</summary>
+        <p>Rebuilt as a 3-column dark studio workbench (<code>src/slam/</code>) with zero ground-truth leakage across <code>LidarSensor.js</code> (blind zone, Gaussian noise, grazing dropouts), S-curve <code>RobotKinematics.js</code> (Diff/Acker/Omni), incremental Nav2 costmaps (<code>OccupancyMapper.js</code>), and <code>NavStack.js</code> (<code>A*</code>, <code>Dijkstra</code>, <code>Theta*</code>, <code>DWA</code>, <code>Pure Pursuit</code>, Yamauchi frontier exploration, and 4-stage recovery). <code>LoopClosure.js</code> pairs correlative chamfer search with Cauchy point-to-line SE(2) Gauss-Newton ICP; <code>MetricsAndExport.js</code> tracks ATE/RPE and exports ROS <code>.pgm</code>+<code>.yaml</code>, PNG, CSV, and JSON alongside the live <code>EKF Estimator</code> HUD, SE(2) TF tree, shared playback bar, and <code>? Guide</code> chip.</p>
         <a class="link" href="./src/slam_landing.html" onclick="ensureGuest()">Explore SLAM features →</a>
       </details>
       <details>
-        <summary>HIVE · Space-Time A* &amp; dispatch benchmarks</summary>
-        <p>Coordinates four autonomous mobile robots using a space-time <code>(x, y, t)</code> vertex and edge reservation table so planned routes avoid head-on collisions and cell swaps. In the isolated seed-42, 180 s dispatch benchmark (excluding traffic and charging), Nearest and Battery-Aware completed 34 orders each (11.3/min), while Priority and Auction completed 32 each (10.7/min).</p>
+        <summary>HIVE · Space-Time A*, fleet cockpit &amp; dispatch benchmarks</summary>
+        <p>Coordinates four lifting AMRs using a space-time <code>(x, y, t)</code> vertex and edge reservation table inside a cleaned studio cockpit (3×2 KPI grid, non-clipping <code>STATUS</code>/<code>CHARTS</code>/<code>POLICY</code> tabs, accent-bordered fleet cards, live <code>dispatch-chart.js</code>, shared playback bar, and <code>? Guide</code> chip). In the isolated seed-42, 180 s dispatch benchmark (excluding traffic and charging), Nearest and Battery-Aware completed 34 orders each (11.3/min), while Priority and Auction completed 32 each (10.7/min).</p>
         <a class="link" href="./src/hive_landing.html" onclick="ensureGuest()">Explore HIVE features →</a>
       </details>
     </div>
 
     <div class="limits-box">
       <h3>Known limitations &amp; verification</h3>
-      <p>All three engines run client-side in a browser with WebGL 2.0 and hardware acceleration enabled; no account or backend is required. To keep the math inspectable: NEXUS is a kinematic simulation (no rigid-body solver), SLAM’s replay uses noise-free recorded scans with truth-assisted initialization (live mode adds uniform noise), and HIVE’s seed-42 comparison models dispatch without traffic or charging. Automated checks run via <code>npm run verify</code> (build, sitemap/404, 20 HTTP viewport tests), <code>npm run verify:engines</code>, and Playwright specs in <code>smoke/</code>.</p>
+      <p>All three engines run client-side in a browser with WebGL 2.0 and hardware acceleration enabled; no account or backend is required. To keep the math inspectable: NEXUS is a kinematic simulation (no rigid-body solver), SLAM Studio operates strictly on robot-frame polar scans and estimated pose (live mode adds noise, wheel slip, and grazing dropouts; the 3.0 m replay isolates +5% encoder bias), and HIVE’s seed-42 comparison models dispatch without traffic or charging. Automated checks run via <code>npm run verify</code> (build, sitemap/404, 20 viewport tests), Phase 1–3 headless physics checks, and Playwright smoke tests.</p>
     </div>
   </div>
 </section>
@@ -272,6 +272,7 @@
     <ul class="decision-list">
       <li><strong>Zero-framework ES modules + Three.js</strong> so anyone can launch all three engines immediately without installing ROS or creating an account.</li>
       <li><strong>World-space grasp verification over timer hacks</strong> after discovering the original objects sat outside vertical-wrist reach — replacing forced attachment with exact wrist-decoupled IK, pad checks, and honest miss reporting.</li>
+      <li><strong>Shared studio workbench UX</strong> built on <code>src/sim-studio.css</code>, a floating playback bar, collapsible <code>? Guide</code> chips, live EKF HUD, and zero-file Web Audio feedback so all three simulators feel like one cohesive tool.</li>
       <li><strong>Automated checks behind every claim</strong> with deterministic replay/benchmark scripts and Playwright WebGL verification across desktop and mobile.</li>
     </ul>
   </div>
@@ -305,7 +306,7 @@
     </div>
 
     <!-- Sign In Form -->
-    <div id="form-signin">
+    <form id="form-signin" onsubmit="return false;" novalidate>
       <div class="login-sub">Optional account for saving custom DH configurations. Guests can launch all simulators directly.</div>
       <div class="login-field">
         <label for="si-email">Email address</label>
@@ -321,13 +322,13 @@
         </div>
       </div>
       <div class="login-err" id="si-err"></div>
-      <button class="login-btn" id="si-submit">Sign in</button>
+      <button type="button" class="login-btn" id="si-submit">Sign in</button>
       <button type="button" class="login-btn" id="btn-guest-access">Continue as guest</button>
       <div class="login-note">No account? <span class="auth-switch-link" onclick="switchTab('signup')">Create one →</span></div>
-    </div>
+    </form>
 
     <!-- Sign Up Form -->
-    <div id="form-signup" style="display:none">
+    <form id="form-signup" style="display:none" onsubmit="return false;" novalidate>
       <div class="login-sub">Create an optional account to save custom configurations.</div>
       <div class="login-field">
         <label for="su-name">Full name</label>
@@ -356,9 +357,9 @@
         </div>
       </div>
       <div class="login-err" id="su-err"></div>
-      <button class="login-btn" id="su-submit">Create account</button>
+      <button type="button" class="login-btn" id="su-submit">Create account</button>
       <div class="login-note">Already registered? <span class="auth-switch-link" onclick="switchTab('signin')">Sign in →</span></div>
-    </div>
+    </form>
   </div>
 </div>
 
@@ -376,7 +377,7 @@
         <div class="hc-icon" style="color:var(--blue);display:flex;align-items:center;justify-content:center;"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke-opacity="0.3"/><circle cx="12" cy="12" r="6" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><path d="M12 12l6-6" stroke="currentColor" stroke-width="2"/><path d="m19 5 2-2"/></svg></div>
         <div class="hc-num">01 · Mobile Navigation</div>
         <div class="hc-name">SLAM</div>
-        <p class="hc-desc">LiDAR mapping, Monte Carlo localization, frontier exploration, and A* and Dijkstra.</p>
+        <p class="hc-desc">Ground-truth-isolated LiDAR mapping, EKF HUD, SE(2) loop closure, Nav2 costmaps, and A*/Dijkstra/Theta*.</p>
         <span class="hc-go"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="display:inline-block;vertical-align:middle;margin-right:6px;" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Open SLAM</span>
       </a>
       <a href="src/nexus_landing.html" class="hub-card hc-nexus">
@@ -834,12 +835,12 @@ document.addEventListener('keydown', event => { if(event.key === 'Escape') { clo
 
   if (driftEl) {
     renderDriftReplayChart(driftEl, {
-      distanceM:  [0, 0.017, 0.167, 0.317, 0.467, 0.617, 0.7, 0.767, 0.917, 1.067, 1.217, 1.367, 1.517, 1.667, 1.817, 1.967, 2.117, 2.267, 2.417, 2.567, 2.717, 2.867, 3],
-      odomErrorM: [0, 0.0008, 0.0083, 0.0158, 0.0233, 0.0308, 0.035, 0.0383, 0.0458, 0.0533, 0.0608, 0.0683, 0.0758, 0.0833, 0.0908, 0.0983, 0.1058, 0.1133, 0.1208, 0.1283, 0.1358, 0.1433, 0.15],
-      ekfErrorM:  [0, 0.0011, 0.001, 0.0018, 0.0017, 0.0024, 0.0039, 0.0002, 0.0016, 0.0012, 0.0028, 0.0001, 0.0015, 0.0021, 0.0011, 0.0029, 0.0016, 0.0022, 0.0015, 0.0018, 0.0019, 0.0025, 0.003]
+      distanceM:  [0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.2, 2.4, 2.6, 2.8, 3.0],
+      odomErrorM: [0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.11, 0.12, 0.13, 0.14, 0.15],
+      ekfErrorM:  [0, 0.0031, 0.0014, 0.0016, 0.0073, 0.0007, 0.0022, 0.027, 0.0197, 0.0168, 0.0112, 0.012, 0.0086, 0.0122, 0.0069, 0.0081]
     }, {
-      badge: '3.0 m · 5% bias',
-      rmseText: 'RMSE: Odom <strong>0.0870 m</strong> · EKF <strong>0.0019 m</strong>'
+      badge: '3.0 m · +5% bias',
+      rmseText: 'RMSE: Odom <strong>0.0870 m</strong> · EKF <strong>0.0113 m</strong>'
     });
   }
 
