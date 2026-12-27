@@ -1,0 +1,280 @@
+/* ==========================================================================
+   VectraSim — Homepage Motion & 3D Hero Stage (src/home-motion.css)
+   Clean Figure AI / Foxglove / Linear restraint — zero fake screenshot overlays.
+   ========================================================================== */
+
+:root {
+  --hm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hm-emerald: #09674e;
+  --hm-mint: #90edc7;
+  --hm-hero-bg: #070c15;
+}
+
+/* 1. Sticky Masthead Reading Progress Bar & Scroll-Spy Active Underline
+   ========================================================================== */
+.mast {
+  position: sticky;
+  top: 0;
+}
+
+.mast::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--hm-emerald);
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-progress, 0));
+  pointer-events: none;
+  will-change: transform;
+}
+
+.mast nav a {
+  position: relative;
+}
+
+.mast nav a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--hm-emerald);
+  transform-origin: center;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 0.22s var(--hm-ease), opacity 0.18s ease;
+  pointer-events: none;
+}
+
+.mast nav a.is-active {
+  color: var(--hm-emerald);
+}
+
+.mast nav a.is-active::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* 2. Standalone 3D Hero Stage (Right Half on Solid #070c15 — Zero Photo Behind)
+   ========================================================================== */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--hm-hero-bg);
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-stage {
+  display: none;
+}
+
+@media (min-width: 860px) {
+  .hero.hero--3d-active .hero-image,
+  .hero.hero--3d-active .hero-caption {
+    display: none;
+  }
+
+  .hero.hero--3d-active .hero-copy {
+    max-width: 44%;
+  }
+
+  .hero.hero--3d-active .hero-stage {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 54%;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--hm-hero-bg);
+    border-left: 1px solid rgba(148, 163, 184, 0.10);
+  }
+}
+
+.hero-stage__viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  background: var(--hm-hero-bg);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.hero-stage__viewport:active {
+  cursor: grabbing;
+}
+
+.hero-stage__canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Dedicated switcher footer bar below the 3D canvas (never overlaps model) */
+.hero-stage__bar {
+  flex-shrink: 0;
+  height: 44px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #0a101b;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.hero-stage__caption {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(248, 249, 247, 0.62);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-stage__switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.hero-stage__pill {
+  appearance: none;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: transparent;
+  color: rgba(248, 249, 247, 0.68);
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.hero-stage__pill:hover {
+  color: #f8f9f7;
+  border-color: rgba(144, 237, 199, 0.40);
+}
+
+.hero-stage__pill.is-active {
+  background: rgba(144, 237, 199, 0.14);
+  border-color: var(--hm-mint);
+  color: var(--hm-mint);
+}
+
+.hero-stage__pill:focus-visible {
+  outline: 2px solid var(--hm-mint);
+  outline-offset: 2px;
+}
+
+html.hm-ready .hero-copy > * {
+  animation: hm-hero-rise 0.48s var(--hm-ease) both;
+}
+html.hm-ready .hero-copy > *:nth-child(1) { animation-delay: 0.03s; }
+html.hm-ready .hero-copy > *:nth-child(2) { animation-delay: 0.09s; }
+html.hm-ready .hero-copy > *:nth-child(3) { animation-delay: 0.15s; }
+html.hm-ready .hero-copy > *:nth-child(4) { animation-delay: 0.20s; }
+
+@keyframes hm-hero-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 3. 100% Clean .engine-row .preview Cards (Pure Physical Hover + Video Ready)
+   ========================================================================== */
+.engine-row .preview {
+  overflow: hidden;
+  border: 1px solid var(--border, #d5ddd9);
+  transition:
+    transform 0.30s var(--hm-ease),
+    box-shadow 0.30s var(--hm-ease),
+    border-color 0.22s ease;
+}
+
+.engine-row .preview img,
+.engine-row .preview video {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: scale(1);
+  transition: transform 0.45s var(--hm-ease);
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .engine-row .preview:hover {
+    transform: translate3d(0, -2px, 0);
+    border-color: var(--hm-emerald);
+    box-shadow: 0 18px 36px -24px rgba(22, 33, 30, 0.34);
+  }
+
+  .engine-row .preview:hover img,
+  .engine-row .preview:hover video {
+    transform: scale(1.018);
+  }
+}
+
+/* 4. One-Shot Scroll Reveals (Progressive Enhancement via html.hm-ready)
+   ========================================================================== */
+html.hm-ready .hm-reveal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 0.45s var(--hm-ease) var(--hm-delay, 0ms),
+    transform 0.45s var(--hm-ease) var(--hm-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+html.hm-ready .hm-reveal.hm-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+/* 5. Full Reduced-Motion Accessibility Reset
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .mast nav a::after,
+  .engine-row .preview,
+  .engine-row .preview img,
+  .engine-row .preview video,
+  html.hm-ready .hm-reveal,
+  html.hm-ready .hero-copy > * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .engine-row .preview:hover,
+  .engine-row .preview:hover img,
+  .engine-row .preview:hover video,
+  html.hm-ready .hm-reveal {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .hero-stage {
+    display: none !important;
+  }
+}

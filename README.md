@@ -19,6 +19,7 @@
 
 <p>
   <a href="#visual-showcase">Showcase</a> &bull;
+  <a href="#feature-gallery">Gallery</a> &bull;
   <a href="#unified-studio-ui">Studio UI</a> &bull;
   <a href="#platform-architecture">Architecture</a> &bull;
   <a href="#verified-benchmarks">Benchmarks</a> &bull;
@@ -30,9 +31,9 @@
 
 <br />
 
-<img src="public/sim-slam.png" alt="VectraSim SLAM Studio running Corridor Loop at 60 FPS with live LiDAR rays, EKF Estimator HUD, Nav2 path, SE(2) TF tree, and shared playback bar" width="94%" />
+<img src="public/sim-slam.png" alt="VectraSim SLAM Studio running Corridor Loop at 60 FPS with live LiDAR rays, EKF Estimator HUD, TF tree, Inspector [I], Share Link, Record 8s, and shared playback bar" width="94%" />
 
-<p><sub><em>SLAM Studio (<code>slam.html</code>) running Corridor Loop at 60 FPS — live LiDAR raycasting, EKF Estimator drift sparkline, Nav2 pathing, SE(2) TF tree, and shared playback bar.</em></sub></p>
+<p><sub><em>SLAM Studio (<code>slam.html</code>) running Corridor Loop at 60 FPS — live LiDAR raycasting, EKF Estimator drift sparkline, SE(2) TF tree, <code>Inspector [I]</code>, <code>Share Link</code>, <code>Record 8s</code>, and shared playback bar.</em></sub></p>
 
 </div>
 
@@ -70,10 +71,71 @@
     </td>
     <td align="center" width="33.3%">
       <a href="https://vectrasim.vercel.app/hive.html">
-        <img src="public/sim-hive.png" alt="HIVE 3D Fleet Cockpit with lifting AMR and Space-Time A* paths" width="100%" />
+        <img src="public/sim-hive.png" alt="HIVE 3D Industrial Fulfillment Hall with lifting AMRs, charging pads, LED trusses, Share Link, Record 8s, and Space-Time A* paths" width="100%" />
       </a><br />
       <strong>HIVE 3D</strong><br />
-      <sub>Cleaned Cockpit &bull; Space-Time A* &bull; Live Fleet Cards</sub>
+      <sub>Industrial Hall &bull; Space-Time A* &bull; <code>Share Link</code> &amp; <code>Inspector [I]</code></sub>
+    </td>
+  </tr>
+</table>
+
+</div>
+
+---
+
+## Feature Gallery
+
+Closer looks at the latest studio upgrades — live matrix diagnostics (`I`), loop-closure FX, trajectory scrubbing, industrial fulfillment hall, Day Mode, and pick-and-place jaw alignment. *(Stored in `docs/images/` so Vercel's `dist/` bundle stays lean.)*
+
+<div align="center">
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/nexus-gear-closeup.jpg" alt="NEXUS 6-DOF side close-up showing parallel jaws descending over the spur gear" width="100%" /><br />
+      <strong>NEXUS Pick-and-Place Close-Up</strong><br />
+      <sub>Parallel jaws descending straight over the spur gear with <code>Share Link</code> &amp; <code>Record 8s</code></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/nexus-svd-dark.jpg" alt="NEXUS 6-DOF Dark Studio showing live 3x6 Jacobian Jv(q) and SVD heatmap" width="100%" /><br />
+      <strong>NEXUS Jacobian <code>J(q)</code> &amp; SVD (Dark Studio)</strong><br />
+      <sub>Live <code>3×6</code> Jacobian heatmap, singular values <code>σ₁..σ₃</code>, <code>Cond κ</code> &amp; Yoshikawa <code>w</code></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/nexus-svd-day.jpg" alt="NEXUS 6-DOF Day Mode showing live Jacobian and SVD diagnostics drawer" width="100%" /><br />
+      <strong>NEXUS Day Mode</strong><br />
+      <sub>Full light-studio theme parity across the arm cell, controls &amp; diagnostics drawer</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/slam-loop-closure.png" alt="SLAM Studio showing emerald loop-closure ripple ring and Δ0.91m to 0.01m toast pill" width="100%" /><br />
+      <strong>SLAM Loop-Closure FX</strong><br />
+      <sub>Pulsing emerald keyframe ring &amp; 4 s toast pill (<code>KF#0 → KF#24 · Δ0.91m → 0.01m</code>)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/slam-diagnostics.png" alt="SLAM Studio EKF Covariance P matrix and Mahalanobis chi-squared gate diagnostics drawer" width="100%" /><br />
+      <strong>SLAM EKF Covariance &amp; <code>χ²</code> Gate</strong><br />
+      <sub>Live <code>3×3</code> matrix <code>P</code>, Mahalanobis <code>d²</code> bars vs <code>9.21</code> &amp; accepted/rejected corner counts</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/slam-scrubber.png" alt="SLAM Studio Trajectory Scrubber and ROS PGM/YAML/CSV export tab" width="100%" /><br />
+      <strong>SLAM Trajectory Scrubber &amp; Exports</strong><br />
+      <sub>Replay live buffers or 8/10-col CSVs alongside ROS <code>.pgm</code> + <code>.yaml</code> &amp; PNG exports</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/images/hive-policy-auction.png" alt="HIVE 3D Industrial Fulfillment Hall with POLICY tab Auction Bids breakdown" width="100%" /><br />
+      <strong>HIVE Fulfillment Hall &amp; <code>POLICY</code> Tab</strong><br />
+      <sub>Instanced steel racking, charging bays, LED trusses &amp; live <code>Auction Bids</code> card</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/images/hive-diagnostics.png" alt="HIVE 3D live Auction Bid Math 4x4 decomposition diagnostics drawer" width="100%" /><br />
+      <strong>HIVE Live Auction Bid Math</strong><br />
+      <sub><code>4×4</code> <code>Dist / Batt / Load / Urg</code> breakdown &amp; winning dispatch margin</sub>
     </td>
   </tr>
 </table>
@@ -95,6 +157,8 @@ Every simulator shares a calm dark-studio design language inspired by Foxglove, 
 | **EKF HUD** | `src/components/ekf-hud.js` | ~5 Hz throttled live EKF telemetry card (`ODOM` vs `EKF`, `2σ`, corner count, drift sparkline; auto-collapses `< 768px`) |
 | **Dispatch Chart** | `src/components/dispatch-chart.js` | Live inline SVG comparison across Nearest, Battery, Priority, and Auction allocation strategies |
 | **Editorial Charts** | `src/components/engineering-charts.js` | Zero-dependency light-editorial SVG charts powering the homepage engineering evidence section |
+| **Deep Links & WebM** | `src/components/experiment-link.js` | Allowlist-validated experiment URLs, one-click `Share Link`, and muted 30 FPS `Record 8s` `.webm` clips |
+| **Diagnostics Drawer** | `src/components/diagnostics-drawer.js` | ~5 Hz throttled live `Inspector [I]` drawer (matrix heatmap, meter bars, KPI rows; pauses when collapsed) |
 | **Web Audio** | `src/SoundManager.js` | Procedural servo whirr, pneumatic jaw click, mass-scaled pallet thud, and completion chimes (muted by default) |
 
 ---
@@ -162,15 +226,19 @@ Every number shown on the homepage and below comes directly from running the rea
 - **Autonomous Navigation (`NavStack.js`):** Min-heap `A*`, `Dijkstra`, and `Theta*` global planners; `DWA` and `Pure Pursuit` local controllers; Yamauchi frontier exploration; and 4-stage Nav2 recovery (`CLEAR_COSTMAP → SPIN_360 → BACKUP → REPLAN`).
 - **EKF &amp; Loop Closure (`src/EKFEstimator.js`, `LoopClosure.js`):** Split-and-merge corner extraction, 2-DOF Mahalanobis gating (`d² < 9.21`), Joseph-form covariance updates, and chamfer correlative + Cauchy point-to-line SE(2) Gauss-Newton pose-graph optimization.
 - **Metrics, TF &amp; Exports (`MetricsAndExport.js`, `SceneManager.js`):** Live `ATE RMSE`, `RPE (1s)`, coverage %, scan Hz, replans, loop closures, SE(2) TF tree (`map → odom → base → laser`), and ROS `.pgm`+`.yaml` / PNG / CSV / JSON exports.
+- **Loop-Closure FX &amp; Scrubber (`LoopClosureFX.js`, `TrajectoryScrubber.js`):** Fading amber dashed pre-snap ghost trajectory, pulsing emerald Bezier arch, ripple rings, and 4 s toast pill on loop closure; `LOGS & IO` scrubber replays live samples or 8/10-column exported CSVs with 3D floor markers.
+- **Live Diagnostics (`diagnostics-drawer.js`):** Hotkey `I` opens a live 3×3 covariance matrix `P`, Mahalanobis `d²` bars vs `χ² = 9.21`, and accepted/rejected corner counts from `EKFEstimator.lastDiagnostics`.
 
 ### 2. NEXUS 6-DOF (`nexus.html`)
 - **Phased Pick-and-Place Cell:** Clean entry screen (`Box` / `Canister` / `Gear`, `Pick and place`, `Pause`, `Reset`, live phase badge, `3/4 view` &amp; `Side close-up`) moving through `Approach → Descent → Close → Lift → Transfer → Place → Release → Retreat` with verified pad contact.
 - **Deeper Engineering Drawers:** Joint jogging (2–6 DOF), DH editor, DLS Jacobian &amp; Singularity-Damped CCD IK with null-space posture optimization, Quintic ($C^2$) &amp; LSPB trajectories, 3D RRT path planner with smoothing, Monte Carlo reachable workspace cloud, Newton-Euler payload/torque telemetry, and ghost-preview scripting.
-- **Studio Controls &amp; Audio:** Calm dark studio shell with full Day Mode toggle, `? Guide` chip, and procedural Web Audio cues (`src/SoundManager.js`).
+- **URDF Export &amp; Live SVD (`src/nexus/`, `diagnostics-drawer.js`):** ROS 2 URDF export (`urdf-export.js`), singularity overlay (`singularity-overlay.js`), and hotkey `I` live `3×6` Jacobian `Jv(q)` heatmap with singular values `σ₁, σ₂, σ₃`, `Cond κ`, and Yoshikawa `w`.
+- **Studio Controls &amp; Audio:** Calm dark studio shell with full Day Mode toggle, `? Guide` chip, `Share Link` / `Record 8s`, and procedural Web Audio cues (`src/SoundManager.js`).
 
 ### 3. HIVE 3D (`hive.html` &amp; `src/dispatch.js`)
-- **Conflict-Free Fleet Navigation:** Four lifting AMRs (beveled chassis, corner LiDAR cutouts, state-colored LED strips, cargo totes) navigating instanced high-bay steel racking with a 4D `(x, y, t)` vertex-and-edge reservation table (`Space-Time A*`) and dynamic human workers.
-- **Cleaned Mission Cockpit:** `46px` top bar with single-line KPIs, non-clipping `STATUS` / `CHARTS` / `POLICY` tabs, accent-bordered `R-01`–`R-04` cards, crisp `3×2` bottom-left KPI grid (`DONE`, `AVG`, `QUEUE`, `AVOIDS`, `RESOLVED`, `RATE/MIN`), live `dispatch-chart.js`, shared playback bar, and `? Guide` chip.
+- **Industrial Fulfillment Hall (`src/hive/warehouse-shell.js`):** Instanced corrugated steel walls, I-beam columns with yellow safety base guards, `DOCK 01`–`DOCK 04` roll-up doors with amber beacons, `polygonOffset` floor lane chevrons &amp; crosswalks, and overhead steel trusses with cool-white LED strips.
+- **Conflict-Free Fleet Navigation:** Four lifting AMRs navigating instanced high-bay steel racking with a 4D `(x, y, t)` vertex-and-edge reservation table (`Space-Time A*`) and dynamic human workers whose caution pills clamp cleanly inside the viewport (`label-projector.js`).
+- **Cleaned Mission Cockpit &amp; Bid Math:** `46px` top bar, non-clipping `STATUS` / `CHARTS` / `POLICY` tabs, accent-bordered `R-01`–`R-04` cards, `3×2` bottom-left KPI grid, live `dispatch-chart.js`, `POLICY` tab `Auction Bids` card (`auction-breakdown.js`), hotkey `I` `4×4` `Dist`/`Batt`/`Load`/`Urg` diagnostics drawer, shared playback bar, `Share Link` / `Record 8s`, and `? Guide` chip.
 
 ---
 
@@ -189,15 +257,26 @@ slam-simulator/
 ├── vite.config.js                # 10-entry multi-page Rollup build config
 ├── vercel.json                   # Static build config & 8 HTTP security headers
 ├── package.json                  # Scripts (dev, build, preview, verify, verify:engines, test:404)
+├── AGENTS.md                     # Coding-agent rules & architecture constraints
 │
 ├── public/                       # Static assets copied to dist/
 │   ├── sim-nexus.png / .webp     # Fresh 60 FPS NEXUS 6-DOF studio preview (1440×900)
 │   ├── sim-slam.png / .webp      # Fresh 60 FPS SLAM Studio preview (1440×900)
-│   ├── sim-hive.png / .webp      # Fresh HIVE 3D cockpit preview (1440×900)
+│   ├── sim-hive.png / .webp      # Fresh HIVE 3D industrial hall preview (1440×900)
 │   ├── nexus-arm-view.png / .webp# Homepage hero image (NEXUS lifting 8 kg box)
 │   ├── robots.txt                # Crawler directives
 │   ├── sitemap.xml               # Canonical index of 9 public routes
 │   └── donate.jpeg               # Optional project support QR
+│
+├── docs/images/                  # README-only feature gallery (excluded from dist/)
+│   ├── nexus-gear-closeup.jpg    # Parallel jaws descending over spur gear
+│   ├── nexus-svd-dark.jpg        # NEXUS Dark Studio Jacobian J(q) & SVD heatmap
+│   ├── nexus-svd-day.jpg         # NEXUS Day Mode Jacobian J(q) & SVD heatmap
+│   ├── slam-loop-closure.png     # Loop-closure emerald ring & toast pill
+│   ├── slam-diagnostics.png      # EKF 3×3 covariance P & χ² gate drawer
+│   ├── slam-scrubber.png         # Trajectory scrubber & ROS exports (LOGS & IO)
+│   ├── hive-policy-auction.png   # Industrial hall & POLICY Auction Bids card
+│   └── hive-diagnostics.png      # Live 4×4 Auction Bid Math inspector
 │
 ├── src/
 │   ├── slam/                     # Phase 1–4 SLAM Studio workbench
@@ -206,14 +285,27 @@ slam-simulator/
 │   │   ├── OccupancyMapper.js    # Bayesian log-odds grid + incremental Nav2 costmap
 │   │   ├── NavStack.js           # A*, Dijkstra, Theta*, DWA, Pure Pursuit, Frontier & recovery
 │   │   ├── LoopClosure.js        # Chamfer correlative search + Cauchy SE(2) Gauss-Newton ICP
+│   │   ├── LoopClosureFX.js      # Pre-snap ghost line, pulsing emerald arc & 4 s toast pill
+│   │   ├── TrajectoryScrubber.js # Live buffer & 8/10-col CSV replay scrubber (LOGS & IO)
 │   │   ├── MetricsAndExport.js   # ATE/RPE, 3.0 m replay benchmark, presets & ROS exports
 │   │   ├── SceneManager.js       # Three.js 3D scene, AMR, TF/path/costmap overlays
 │   │   └── slam-studio.css       # 3-column dark studio shell & mobile drawers
+│   │
+│   ├── hive/                     # HIVE 3D industrial hall & dispatch inspection
+│   │   ├── warehouse-shell.js    # Instanced steel hall, I-beams, DOCK 01-04 & LED trusses
+│   │   ├── label-projector.js    # Safe edge-clamped, distance-faded 2D worker pills
+│   │   └── auction-breakdown.js  # POLICY tab live auctionBid() breakdown card
+│   │
+│   ├── nexus/                    # NEXUS 6-DOF ROS & singularity modules
+│   │   ├── urdf-export.js        # ROS 2 URDF XML exporter & modal preview
+│   │   └── singularity-overlay.js# Wrist manipulability ring & velocity ellipsoid
 │   │
 │   ├── components/               # Shared zero-dependency UI components
 │   │   ├── playback-bar.js       # Floating transport bar (Play/Pause, speed, camera, ?)
 │   │   ├── hint-chip.js          # Collapsible ? Guide popover
 │   │   ├── ekf-hud.js            # ~5 Hz live EKF telemetry & drift sparkline HUD
+│   │   ├── experiment-link.js    # Deep-link URL params, Share Link & Record 8s (.webm)
+│   │   ├── diagnostics-drawer.js # ~5 Hz live Inspector [I] (matrix, bars, kv)
 │   │   ├── dispatch-chart.js     # Live HIVE inline SVG dispatch comparison chart
 │   │   └── engineering-charts.js # Light-editorial homepage SVG evidence charts
 │   │
@@ -240,6 +332,7 @@ slam-simulator/
     ├── 404.spec.js               # HTTP 404/200 & legal route checks against dist/
     ├── smoke.spec.js             # Guest launch flow across homepage & simulators
     ├── launch.spec.js            # Boot console-error check
+    ├── nexus_urdf_overlay.spec.js# NEXUS URDF export & singularity overlay test
     └── slam_ekf.spec.js          # SLAM Studio EKF, replay & HUD E2E test
 ```
 

@@ -87,6 +87,7 @@
 .hub-signout:hover{border-color:var(--ink);color:var(--ink);}
 @media(max-width:768px){.hub-cards{grid-template-columns:1fr;}}
 </style><link rel="stylesheet" href="./src/home.css">
+  <link rel="stylesheet" href="./src/home-motion.css">
   <script type="module" src="./src/supabase-client.js"></script>
 </head>
 <body>
@@ -815,6 +816,9 @@ document.addEventListener('keydown', event => { if(event.key === 'Escape') { clo
     renderDriftReplayChart,
     renderHiveBenchmarkChart
   } from './src/components/engineering-charts.js';
+  import { initHomeMotion } from './src/components/home-motion.js';
+
+  initHomeMotion();
 
   // Verified telemetry measured directly from NEXUS solveIK_DLS(), SLAM open-room replay, and src/dispatch.js
   const ikEl = document.getElementById('chart-ik');

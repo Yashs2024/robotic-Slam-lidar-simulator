@@ -419,3 +419,33 @@ details p { margin: 10px 0 10px; font-size: 15px; }
   .section-head { margin-bottom: 24px; gap: 10px; }
   h2 { font-size: 28px; }
 }
+
+/* Compact Recruiter-Paced Vertical Rhythm */
+@media (min-width: 900px) {
+  .section {
+    padding-block: 56px;
+  }
+
+  .engine-row {
+    gap: 32px;
+    padding-bottom: 32px;
+  }
+}
+
+/* Balanced 3-Column Engineering Chart Strip (#chart-ik, #chart-drift, #chart-hive) */
+@media (min-width: 1100px) {
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .charts-grid .span-full {
+    grid-column: auto;
+  }
+
+  .chart-slot {
+    min-width: 0;
+  }
+}
